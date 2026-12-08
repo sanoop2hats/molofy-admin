@@ -16,6 +16,7 @@
             boatName: 'Maddalena Catamaran',
             boatSize: 'Large boat',
             capacity: 300,
+            maxOnlineSeats: 40,
             paymentMethods: ['Cash', 'Card terminal', 'Bank transfer'],
             scanLink: 'https://scan.molofy.com/o/mst-7f3a9c',
             scanPin: '482913'
@@ -29,6 +30,7 @@
             boatName: 'Gallura Sail',
             boatSize: 'Small boat',
             capacity: 12,
+            maxOnlineSeats: 12,
             paymentMethods: ['Cash', 'Card terminal'],
             scanLink: 'https://scan.molofy.com/o/gs-21bd84',
             scanPin: '719045'
@@ -42,6 +44,7 @@
             boatName: 'Smeralda Motor Yacht',
             boatSize: 'Small boat',
             capacity: 12,
+            maxOnlineSeats: 12,
             paymentMethods: ['Cash', 'Card terminal', 'Invoice'],
             scanLink: 'https://scan.molofy.com/o/sy-90e1c2',
             scanPin: '306278'
@@ -169,11 +172,41 @@
             </dl>
             <div class="provider-meta-chips" aria-hidden="true">
                 ${provider.paymentMethods.map((method) => `<span class="provider-chip">${escapeHtml(method)}</span>`).join('')}
-            </div>`;
+            </div>
+            <section class="provider-seat-limit" aria-labelledby="provider-seat-limit-title">
+                <h5 class="section-title" id="provider-seat-limit-title">Online seat limit</h5>
+                <form id="provider-seat-limit-form" autocomplete="off">
+                    <div class="form-field">
+                        <label class="form-label" for="provider-max-seats">Maximum seats bookable online per boat</label>
+                        <input type="number" class="form-control" id="provider-max-seats" name="maxOnlineSeats"
+                            min="1" max="${provider.capacity}" step="1" value="${provider.maxOnlineSeats}"
+                            placeholder="Enter seat limit" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save seat limit</button>
+                </form>
+            </section>`;
         modalFooter.innerHTML = `
             <button type="button" class="btn btn-light" data-modal-close>Close</button>
             <button type="button" class="btn btn-primary" data-action="copy-from-modal">Copy scan link</button>`;
         openModal();
+
+        const seatForm = document.getElementById('provider-seat-limit-form');
+        seatForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const value = Number(seatForm.elements.maxOnlineSeats.value);
+            if (!Number.isFinite(value) || value < 1 || !Number.isInteger(value)) {
+                showToast('Enter a whole-number seat limit of at least 1.');
+                seatForm.elements.maxOnlineSeats.focus();
+                return;
+            }
+            if (value > provider.capacity) {
+                showToast(`Seat limit cannot exceed boat capacity (${provider.capacity}).`);
+                seatForm.elements.maxOnlineSeats.focus();
+                return;
+            }
+            provider.maxOnlineSeats = value;
+            showToast(`Online seat limit saved for ${provider.boatName}.`);
+        });
     }
 
     function openRenew(provider) {

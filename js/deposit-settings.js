@@ -17,13 +17,13 @@
     ];
 
     const DEFAULT_SETTINGS = {
-        'boat-maddalena': { type: 'percentage', value: 30, maxSeats: 40 },
-        'boat-gallura': { type: 'percentage', value: 30, maxSeats: 12 },
-        'boat-smeralda': { type: 'fixed', value: 50, maxSeats: 12 },
-        'exp-caribbean': { type: 'percentage', value: 30, maxSeats: 40 },
-        'exp-island-hopping': { type: 'percentage', value: 25, maxSeats: 40 },
-        'exp-sailing': { type: 'percentage', value: 30, maxSeats: 12 },
-        'exp-yacht': { type: 'fixed', value: 60, maxSeats: 12 }
+        'boat-maddalena': { type: 'percentage', value: 30 },
+        'boat-gallura': { type: 'percentage', value: 30 },
+        'boat-smeralda': { type: 'fixed', value: 50 },
+        'exp-caribbean': { type: 'percentage', value: 30 },
+        'exp-island-hopping': { type: 'percentage', value: 25 },
+        'exp-sailing': { type: 'percentage', value: 30 },
+        'exp-yacht': { type: 'fixed', value: 60 }
     };
 
     const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -40,7 +40,6 @@
     const targetSelect = document.getElementById('deposit-target');
     const valueInput = document.getElementById('deposit-value');
     const valueSuffix = document.getElementById('deposit-value-suffix');
-    const maxSeatsInput = document.getElementById('deposit-max-seats');
     const previewHost = document.getElementById('deposit-preview');
     const auditHost = document.getElementById('deposit-audit');
 
@@ -64,16 +63,14 @@
         if (!target) {
             form.querySelector('input[name="deposit-type"][value="percentage"]').checked = true;
             valueInput.value = '';
-            maxSeatsInput.value = '';
             updateSuffix();
             renderPreview();
             renderAudit();
             return;
         }
-        const saved = settings[target.id] || { type: 'percentage', value: 30, maxSeats: 12 };
+        const saved = settings[target.id] || { type: 'percentage', value: 30 };
         form.querySelector(`input[name="deposit-type"][value="${saved.type}"]`).checked = true;
         valueInput.value = saved.value;
-        maxSeatsInput.value = saved.maxSeats;
         updateSuffix();
         renderPreview();
         renderAudit();
@@ -133,7 +130,6 @@
             return false;
         }
         const value = Number(valueInput.value);
-        const maxSeats = Number(maxSeatsInput.value);
         const type = currentType();
         if (!Number.isFinite(value) || value <= 0) {
             showToast('Enter a valid deposit value.');
@@ -143,11 +139,6 @@
         if (type === 'percentage' && value > 100) {
             showToast('Percentage deposit cannot exceed 100%.');
             valueInput.focus();
-            return false;
-        }
-        if (!Number.isFinite(maxSeats) || maxSeats < 1 || !Number.isInteger(maxSeats)) {
-            showToast('Enter a whole-number seat limit of at least 1.');
-            maxSeatsInput.focus();
             return false;
         }
         return true;
@@ -171,8 +162,7 @@
             const target = currentTarget();
             settings[target.id] = {
                 type: currentType(),
-                value: Number(valueInput.value),
-                maxSeats: Number(maxSeatsInput.value)
+                value: Number(valueInput.value)
             };
             audit[target.id] = {
                 admin: document.querySelector('[data-user-name]')?.textContent?.trim() || 'Test User',

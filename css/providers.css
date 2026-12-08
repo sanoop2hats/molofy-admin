@@ -209,6 +209,23 @@
     padding: 0 1.35rem 1.35rem;
 }
 
+.provider-seat-limit {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.provider-seat-limit .section-title {
+    margin: 0 0 12px;
+    font-size: var(--font-size-md);
+    color: var(--heading-color);
+}
+
+.provider-seat-limit .btn {
+    width: 100%;
+    justify-content: center;
+}
+
 body.modal-open {
     overflow: hidden;
 }
