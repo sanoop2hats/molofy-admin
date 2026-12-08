@@ -8,6 +8,9 @@
 }
 
 /* ---------- Page title bar ---------- */
+.page-main-title{
+    margin-bottom: 0px;
+}
 .page-title-head {
     display: flex;
     align-items: center;
@@ -15,7 +18,7 @@
     gap: 12px;
     min-height: 40px;
     margin: 0 -1.5rem var(--spacer);
-    padding: 0 1.5rem;
+    padding: 10px 1.5rem;
     background-color: var(--surface-bg);
     box-shadow: var(--card-shadow);
 }
