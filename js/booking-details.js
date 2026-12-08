@@ -634,80 +634,19 @@
         });
     }
 
-    function cancellationPolicyHtml() {
-        const rowsHtml = [
-            ['Cancellation at least 24 hours before departure', 'Full refund of the deposit'],
-            ['Cancellation less than 24 hours before departure', 'No refund by default'],
-            ['Guest does not show up', 'No refund by default'],
-            ['Exceptional circumstances', 'Administrator can approve a justified refund'],
-            ['Operator cancels due to bad weather or other reasons', 'Administrator handles cancellations and refunds under the approved procedure']
-        ].map(([scenario, policy]) => `
-            <tr>
-                <td>${escapeHtml(scenario)}</td>
-                <td>${escapeHtml(policy)}</td>
-            </tr>`).join('');
-
-        return `
-            <div class="detail-box cancel-info-box">
-                <h5 class="detail-box-title">Cancellation policy</h5>
-                <div class="table-responsive">
-                    <table class="policy-table">
-                        <thead><tr><th>Scenario</th><th>Policy</th></tr></thead>
-                        <tbody>${rowsHtml}</tbody>
-                    </table>
-                </div>
-                <p class="text-muted mb-0" style="margin-top:10px;font-size:12px;">MOLOFY bears the Stripe fees.</p>
-            </div>`;
-    }
-
-    function cancellationProcessHtml() {
-        const steps = [
-            'Guests must contact MOLOFY to request a cancellation.',
-            'Guests cannot cancel bookings themselves through the website.',
-            'Operators cannot directly cancel confirmed bookings.',
-            'Only the administrator can process cancellations.',
-            'A cancellation justification is mandatory.',
-            'The administrator can process a full, partial or no refund, subject to the applicable policy.',
-            'Cancelled seats are released back into availability.',
-            'The guest and operator receive cancellation notifications.',
-            'The cancelled booking’s QR ticket becomes invalid for cancelled tickets.'
-        ];
-        return `
-            <div class="detail-box cancel-info-box">
-                <h5 class="detail-box-title">Cancellation process</h5>
-                <ul class="info-list">${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ul>
-            </div>`;
-    }
-
-    function fullCancellationImpactHtml() {
+    function cancellationImpactHtml(ticketCount, { allTickets = false } = {}) {
+        const tickets = Number(ticketCount) || 0;
+        const ticketLabel = allTickets
+            ? `All ${booking.guests} tickets will be cancelled.`
+            : `${tickets} ticket${tickets === 1 ? '' : 's'} will be cancelled.`;
         return `
             <div class="detail-box cancel-info-box" id="cancel-impact">
                 <h5 class="detail-box-title">Cancellation impact</h5>
                 <ul class="info-list">
-                    <li>All ${booking.guests} tickets will be cancelled.</li>
-                    <li>${booking.guests} seats will be released.</li>
+                    <li>${ticketLabel}</li>
+                    <li>${tickets} seat${tickets === 1 ? '' : 's'} will be released.</li>
                     <li>QR ticket will become invalid.</li>
                     <li>Guest and operator will be notified.</li>
-                </ul>
-            </div>`;
-    }
-
-    function partialCancellationImpactHtml(cancelAdults, cancelChildren, remainAdults, remainChildren) {
-        const seats = cancelAdults + cancelChildren;
-        return `
-            <div class="detail-box cancel-info-box" id="cancel-impact">
-                <h5 class="detail-box-title">Cancellation impact</h5>
-                <ul class="info-list">
-                    <li>The original booking reference remains unchanged.</li>
-                    <li>Only the selected tickets are cancelled (${cancelAdults} adult${cancelAdults === 1 ? '' : 's'}, ${cancelChildren} child${cancelChildren === 1 ? '' : 'ren'}).</li>
-                    <li>The remaining ${remainAdults} adult${remainAdults === 1 ? '' : 's'} and ${remainChildren} child${remainChildren === 1 ? '' : 'ren'} retain their confirmed booking.</li>
-                    <li>${seats} seat${seats === 1 ? '' : 's'} will be released back into availability.</li>
-                    <li>The deposit refund is calculated using the original booking prices and deposit percentage.</li>
-                    <li>The balance payable before boarding is recalculated.</li>
-                    <li>The secure booking page and PDF ticket are updated.</li>
-                    <li>The original QR code remains valid for the remaining tickets.</li>
-                    <li>Updated confirmation emails are sent to the guest and operator.</li>
-                    <li>The cancellation reason and changes are recorded in the booking history.</li>
                 </ul>
             </div>`;
     }
@@ -739,8 +678,6 @@
                         </div>
                     </div>
                     <div id="cancel-fields"></div>
-                    ${cancellationPolicyHtml()}
-                    ${cancellationProcessHtml()}
                 </form>`,
             footer: footerButtons('Confirm cancellation', 'confirm-cancel', true)
         });
@@ -783,7 +720,7 @@
                     <label class="form-label" for="cancel-reason">Cancellation justification *</label>
                     <textarea class="form-control" id="cancel-reason" rows="3" required placeholder="Enter the reason for cancellation..."></textarea>
                 </div>
-                ${fullCancellationImpactHtml()}`;
+                ${cancellationImpactHtml(booking.guests, { allTickets: true })}`;
             const refundType = document.getElementById('refund-type');
             const amountField = document.getElementById('refund-amount-field');
             const sync = () => { amountField.hidden = refundType.value !== 'partial'; };
@@ -867,12 +804,8 @@
 
         const impactHost = document.getElementById('partial-impact-host');
         if (impactHost) {
-            impactHost.innerHTML = cancelAdults + cancelChildren > 0
-                ? partialCancellationImpactHtml(cancelAdults, cancelChildren, remainAdults, remainChildren)
-                : `<div class="detail-box cancel-info-box" id="cancel-impact">
-                    <h5 class="detail-box-title">Cancellation impact</h5>
-                    <p class="text-muted mb-0">Select ticket quantities to cancel to see the impact.</p>
-                   </div>`;
+            const seatsToCancel = cancelAdults + cancelChildren;
+            impactHost.innerHTML = seatsToCancel > 0 ? cancellationImpactHtml(seatsToCancel) : '';
         }
     }
 
