@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Booking list page
+   ========================================================================== */
+
+.page-subtitle {
+    margin-top: 2px;
+    font-size: var(--font-size-base);
+}
+
+.booking-stats-section {
+    margin-bottom: var(--spacer);
+}
+
+.booking-kpi-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kpi-value.is-success { color: var(--success); }
+.kpi-value.is-danger { color: var(--danger); }
+
+.booking-kpi-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.booking-kpi-link:hover {
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
+}
+
+.booking-kpi-link .kpi-value {
+    font-size: var(--font-size-lg);
+    color: var(--primary);
+}
+
+.booking-search {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.booking-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    display: flex;
+    color: var(--muted-color);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.booking-search .form-control {
+    padding-inline-start: 2.25rem;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.bookings-list-table {
+    max-height: 640px;
+    overflow: auto;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.bookings-list-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.bookings-list-table .booking-ref {
+    font-weight: var(--font-weight-semibold);
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.bookings-list-table .booking-ref:hover {
+    text-decoration: underline;
+}
+
+.bookings-list-table tr.is-unresolved {
+    background-color: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.bookings-list-table tr.is-unresolved td:first-child {
+    box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.btn-view {
+    --btn-color: var(--primary);
+    --btn-bg: color-mix(in srgb, var(--primary) 8%, transparent);
+    --btn-border: transparent;
+    --btn-hover-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+/* ---------- Details drawer ---------- */
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1095;
+    background-color: #0c234066;
+}
+
+.booking-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    width: min(440px, 100%);
+    height: 100%;
+    background-color: var(--surface-bg);
+    box-shadow: var(--box-shadow-lg);
+    transform: translateX(0);
+}
+
+.booking-drawer-header,
+.booking-drawer-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.booking-drawer-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 0;
+    margin-top: auto;
+}
+
+.booking-drawer-actions .btn {
+    flex: 1 1 calc(50% - 6px);
+}
+
+.booking-drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+}
+
+.detail-list {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 1.25rem;
+    padding: 0;
+}
+
+.detail-list div {
+    display: grid;
+    gap: 2px;
+}
+
+.detail-list dt {
+    color: var(--muted-color);
+}
+
+.detail-list dd {
+    margin: 0;
+    color: var(--heading-color);
+    font-weight: var(--font-weight-medium);
+}
+
+.detail-notes {
+    margin: 0;
+    padding: 12px;
+    color: var(--body-color);
+    background-color: var(--tertiary-bg);
+    border-radius: var(--radius);
+}
+
+@media (min-width: 768px) {
+    .booking-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Dashboard page: page title, cards, stat widgets, footer
+   ========================================================================== */
+
+.container-fluid {
+    width: 100%;
+    padding-inline: 0.75rem;
+}
+
+/* ---------- Page title bar ---------- */
+.page-title-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    margin: 0 -1.5rem var(--spacer);
+    padding: 0 1.5rem;
+    background-color: var(--surface-bg);
+    box-shadow: var(--card-shadow);
+}
+
+.page-main-title {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.breadcrumb-item {
+    display: flex;
+    align-items: center;
+}
+
+.breadcrumb-item a {
+    color: var(--body-color);
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary);
+}
+
+.breadcrumb-item + .breadcrumb-item {
+    padding-inline-start: 0.25rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin: 0.25em;
+    padding-inline-end: 0.25rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E") 50% / contain no-repeat;
+}
+
+.breadcrumb-item.active {
+    color: var(--muted-color);
+}
+
+/* ---------- Cards ---------- */
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: var(--spacer);
+    color: var(--body-color);
+    word-wrap: break-word;
+    background-color: var(--surface-bg);
+    border: var(--card-border-width) solid var(--card-border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--card-shadow);
+}
+
+.card-body {
+    flex: 1 1 auto;
+    padding: 1.5rem;
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.125rem 1.5rem;
+}
+
+.card-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Gradient accent bar shown at the left edge of every card title */
+.card-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 3px;
+    height: 20px;
+    background: linear-gradient(180deg, var(--secondary), var(--primary));
+}
+
+/* ---------- Deposits ---------- */
+.deposits-header {
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.deposit-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.deposit-filters .form-field {
+    min-width: 150px;
+}
+
+.deposit-filters .form-field:has(select) {
+    min-width: 190px;
+}
+
+.overview-box {
+    margin-bottom: var(--spacer);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.kpi {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    background-color: var(--surface-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.kpi-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 18px;
+    color: var(--tone);
+    background-color: color-mix(in srgb, var(--tone) 12%, transparent);
+    border-radius: var(--radius);
+}
+
+.kpi-body {
+    min-width: 0;
+}
+
+.kpi-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted-color);
+}
+
+.kpi-value {
+    margin: 0;
+    font-size: var(--font-size-xxl);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
+    color: var(--heading-color);
+    overflow-wrap: anywhere;
+}
+
+.kpi-value.is-positive {
+    color: var(--success);
+}
+
+.kpi-caption {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted-color);
+}
+
+.section-title {
+    margin-bottom: 12px;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.operator-overview .table-responsive {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.operator-link {
+    padding: 0;
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    color: var(--heading-color);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.operator-link:hover,
+.operator-link:focus-visible {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.section-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+/* ---------- Underlying bookings ---------- */
+#underlying-bookings {
+    scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+
+#underlying-bookings .card-header {
+    gap: 12px;
+}
+
+.bookings-table {
+    max-height: 480px;
+    overflow-y: auto;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.bookings-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto -0.75rem 0;
+    padding: 0.75rem;
+    color: var(--emphasis-color);
+    text-align: center;
+    background-color: var(--surface-bg);
+    border-top: 1px solid var(--card-border-color);
+}
+
+/* ---------- Toast (feedback for demo-only actions) ---------- */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 1090;
+    padding: 10px 18px;
+    color: #fff;
+    background-color: var(--dark);
+    border-radius: var(--radius);
+    box-shadow: var(--box-shadow-lg);
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}

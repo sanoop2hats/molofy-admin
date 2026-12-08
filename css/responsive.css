@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Responsive rules (breakpoints match the reference: 576 / 768 / 992 / 1200)
+   The sidebar mode itself (offcanvas <= 992px, condensed <= 1140px) is set by JS.
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+    .kpi-grid,
+    .booking-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    .nav-user-avatar {
+        margin-inline-end: 12px;
+    }
+
+    .nav-user-name {
+        display: flex;
+    }
+}
+
+@media (min-width: 1200px) {
+    html[data-sidenav-size="offcanvas"] .logo-topbar {
+        min-width: 200px;
+    }
+}
+
+/* Tablets and phones */
+@media (max-width: 767.98px) {
+    .logo-topbar .logo-lg {
+        display: none;
+    }
+
+    .details-grid,
+    .form-row-2,
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .change-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+    .kpi-grid,
+    .booking-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-menu {
+        position: static;
+        padding-inline: 1rem;
+    }
+
+    .topbar-group {
+        gap: 8px;
+    }
+
+    .topbar-item .dropdown {
+        position: static;
+    }
+
+    .topbar-item .dropdown-menu,
+    .topbar-item .dropdown-menu-end {
+        left: 5%;
+        right: auto;
+        width: 90%;
+        min-width: 0;
+    }
+
+    .deposit-filters,
+    .deposit-filters .form-field {
+        width: 100%;
+    }
+
+    .page-title-head {
+        flex-wrap: wrap;
+        padding-block: 8px;
+        row-gap: 2px;
+    }
+}
+
+@media (max-width: 375px) {
+    .logo-topbar {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    .sidenav-menu,
+    .page-title-head,
+    .app-topbar,
+    .footer {
+        display: none !important;
+    }
+
+    .content-page {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}

@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Dashboard: deposit overview (filters, KPIs, operator table, CSV export)
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    const { icon, escapeHtml, showToast } = window.MolofyUI;
+
+    /* Same rule as the public site: 10% paid online, the rest on board. */
+    const DEPOSIT_RATE = 0.1;
+
+    const USER = { name: 'Test User', email: 'test@example.com' };
+
+    const OPERATORS = {
+        'maddalena-sea-tours': 'Maddalena Sea Tours',
+        'gallura-sailing': 'Gallura Sailing',
+        'smeralda-yachts': 'Smeralda Yachts'
+    };
+
+    const EXPERIENCES = {
+        caribbean: { name: 'Discover the Caribbean of Europe', operator: 'maddalena-sea-tours', priceAdult: 150, priceChild: 130 },
+        sailing: { name: 'Maddalena Sailing Day', operator: 'gallura-sailing', priceAdult: 135, priceChild: 95 },
+        yacht: { name: 'Private Motor Yacht', operator: 'smeralda-yachts', priceAdult: 240, priceChild: 160 }
+    };
+
+    const STATUSES = {
+        'confirmed': { label: 'Confirmed', tone: 'info', kind: 'active' },
+        'completed': { label: 'Completed', tone: 'success', kind: 'active' },
+        'cancelled-late': { label: 'Cancelled', tone: 'danger', kind: 'cancelled' },
+        'refunded-free': { label: 'Refunded', tone: 'secondary', kind: 'refunded' },
+        'refunded-weather': { label: 'Refunded (weather)', tone: 'primary', kind: 'refunded' }
+    };
+
+    const BOOKINGS = [
+        { ref: 'MLF-2026-0307', date: '2026-04-27', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0314', date: '2026-04-30', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0321', date: '2026-05-02', experience: 'yacht', adults: 2, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0328', date: '2026-05-03', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0335', date: '2026-05-05', experience: 'sailing', adults: 2, children: 1, status: 'refunded-weather' },
+        { ref: 'MLF-2026-0342', date: '2026-05-06', experience: 'sailing', adults: 1, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0349', date: '2026-05-10', experience: 'yacht', adults: 4, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0356', date: '2026-05-11', experience: 'yacht', adults: 4, children: 2, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0363', date: '2026-05-12', experience: 'sailing', adults: 5, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0370', date: '2026-05-26', experience: 'caribbean', adults: 3, children: 1, status: 'refunded-free' },
+        { ref: 'MLF-2026-0377', date: '2026-06-11', experience: 'yacht', adults: 2, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0384', date: '2026-06-18', experience: 'yacht', adults: 4, children: 2, status: 'completed' },
+        { ref: 'MLF-2026-0391', date: '2026-07-09', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0398', date: '2026-07-20', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0405', date: '2026-07-28', experience: 'caribbean', adults: 5, children: 0, status: 'refunded-free' },
+        { ref: 'MLF-2026-0412', date: '2026-08-03', experience: 'caribbean', adults: 2, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0419', date: '2026-08-04', experience: 'caribbean', adults: 2, children: 0, status: 'refunded-free' },
+        { ref: 'MLF-2026-0426', date: '2026-08-07', experience: 'caribbean', adults: 2, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0433', date: '2026-08-25', experience: 'sailing', adults: 5, children: 0, status: 'refunded-weather' },
+        { ref: 'MLF-2026-0440', date: '2026-09-02', experience: 'caribbean', adults: 5, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0447', date: '2026-09-06', experience: 'yacht', adults: 4, children: 0, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0454', date: '2026-09-09', experience: 'sailing', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0461', date: '2026-09-14', experience: 'yacht', adults: 6, children: 0, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0468', date: '2026-10-01', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2027-0475', date: '2027-04-29', experience: 'caribbean', adults: 2, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0482', date: '2027-04-30', experience: 'caribbean', adults: 2, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0489', date: '2027-05-01', experience: 'caribbean', adults: 5, children: 2, status: 'confirmed' },
+        { ref: 'MLF-2027-0496', date: '2027-05-09', experience: 'caribbean', adults: 3, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0503', date: '2027-05-11', experience: 'caribbean', adults: 2, children: 1, status: 'refunded-free' },
+        { ref: 'MLF-2027-0510', date: '2027-05-22', experience: 'yacht', adults: 4, children: 2, status: 'confirmed' },
+        { ref: 'MLF-2027-0517', date: '2027-05-22', experience: 'yacht', adults: 4, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0524', date: '2027-05-31', experience: 'yacht', adults: 2, children: 1, status: 'confirmed' },
+        { ref: 'MLF-2027-0531', date: '2027-06-13', experience: 'yacht', adults: 6, children: 1, status: 'confirmed' },
+        { ref: 'MLF-2027-0538', date: '2027-06-16', experience: 'sailing', adults: 4, children: 0, status: 'refunded-free' }
+    ].map((booking) => {
+        const experience = EXPERIENCES[booking.experience];
+        const value = booking.adults * experience.priceAdult + booking.children * experience.priceChild;
+        const deposit = Math.round(value * DEPOSIT_RATE);
+        return {
+            ...booking,
+            operator: experience.operator,
+            experienceName: experience.name,
+            value,
+            deposit,
+            refund: booking.status.startsWith('refunded') ? deposit : 0
+        };
+    });
+
+    const money = new Intl.NumberFormat('en-IE', {
+        style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
+    });
+    const shortDate = new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+    const form = document.getElementById('deposit-filters');
+    const fromInput = form.elements.from;
+    const toInput = form.elements.to;
+    const operatorSelect = form.elements.operator;
+    const sum = (bookings, key) => bookings.reduce((total, booking) => total + booking[key], 0);
+    const formatDate = (iso) => shortDate.format(new Date(`${iso}T00:00:00`));
+    const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+    const isCancelled = (booking) => STATUSES[booking.status].kind === 'cancelled';
+    const isRefunded = (booking) => STATUSES[booking.status].kind === 'refunded';
+
+    function bookingsInPeriod() {
+        return BOOKINGS.filter((booking) =>
+            booking.date >= fromInput.value &&
+            booking.date <= toInput.value &&
+            (!operatorSelect.value || booking.operator === operatorSelect.value));
+    }
+
+    /* ---------- Rendering ---------- */
+    function renderKpis(bookings) {
+        const totalValue = sum(bookings, 'value');
+        const deposits = sum(bookings, 'deposit');
+        const refunds = sum(bookings, 'refund');
+        const cancelled = bookings.filter(isCancelled).length;
+        const refunded = bookings.filter(isRefunded).length;
+
+        /* Balance due to operators = booking value minus the online deposit. */
+        const kpis = [
+            { label: 'Total bookings', value: bookings.length, icon: 'ticket', tone: 'primary' },
+            { label: 'Total booking value', value: money.format(totalValue), icon: 'bank-card', tone: 'info' },
+            { label: 'Deposits collected', value: money.format(deposits), icon: 'wallet', tone: 'success', emphasize: true },
+            { label: 'Refunds', value: money.format(refunds), icon: 'arrow-go-back', tone: 'danger',
+                caption: plural(refunded, 'refunded booking') },
+            { label: 'Balance due to operators', value: money.format(totalValue - deposits), icon: 'money-euro', tone: 'secondary' },
+            { label: 'Cancelled bookings', value: cancelled, icon: 'calendar-close', tone: 'danger',
+                caption: plural(refunded, 'refund') + ' shown separately' }
+        ];
+
+        document.getElementById('deposit-kpis').innerHTML = kpis.map((kpi) => `
+            <div class="kpi">
+                <span class="kpi-icon tone-${kpi.tone}">${icon(kpi.icon)}</span>
+                <div class="kpi-body">
+                    <span class="kpi-label">${escapeHtml(kpi.label)}</span>
+                    <p class="kpi-value${kpi.emphasize ? ' is-positive' : ''}">${escapeHtml(kpi.value)}</p>
+                    ${kpi.caption ? `<p class="kpi-caption">${escapeHtml(kpi.caption)}</p>` : ''}
+                </div>
+            </div>`).join('');
+    }
+
+    function renderOperatorOverview(bookings) {
+        const rows = Object.entries(OPERATORS)
+            .map(([id, name]) => {
+                const matches = bookings.filter((booking) => booking.operator === id);
+                return { id, name, count: matches.length, deposits: sum(matches, 'deposit') };
+            })
+            .filter((row) => row.count > 0 || !operatorSelect.value);
+
+        document.getElementById('operator-overview').innerHTML = rows.length
+            ? rows.map((row) => `
+                <tr>
+                    <td>
+                        <button type="button" class="operator-link" data-operator="${row.id}">
+                            ${escapeHtml(row.name)}
+                        </button>
+                    </td>
+                    <td class="text-end">${row.count}</td>
+                    <td class="text-end">${money.format(row.deposits)}</td>
+                </tr>`).join('')
+            : `<tr><td colspan="3" class="table-empty">No operators match these filters.</td></tr>`;
+
+    }
+
+    function renderBookings(bookings) {
+        document.getElementById('bookings-body').innerHTML = bookings.length
+            ? bookings.map((booking) => {
+                const status = STATUSES[booking.status];
+                return `
+                <tr>
+                    <td class="fw-semibold">${escapeHtml(booking.ref)}</td>
+                    <td>${formatDate(booking.date)}</td>
+                    <td>${escapeHtml(OPERATORS[booking.operator])}</td>
+                    <td>${escapeHtml(booking.experienceName)}</td>
+                    <td class="text-end">${booking.adults + booking.children}</td>
+                    <td class="text-end">${money.format(booking.value)}</td>
+                    <td class="text-end">${money.format(booking.deposit)}</td>
+                    <td class="text-end">${booking.refund ? money.format(booking.refund) : '–'}</td>
+                    <td><span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span></td>
+                </tr>`;
+            }).join('')
+            : `<tr><td colspan="9" class="table-empty">No bookings match these filters.</td></tr>`;
+
+        document.getElementById('bookings-caption').textContent = plural(bookings.length, 'booking');
+    }
+
+    function render() {
+        toInput.min = fromInput.value;
+        fromInput.max = toInput.value;
+        const bookings = bookingsInPeriod();
+        renderKpis(bookings);
+        renderOperatorOverview(bookings);
+        renderBookings(bookings);
+    }
+
+    /* ---------- CSV export ---------- */
+    function csvCell(value) {
+        const text = String(value);
+        return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function exportCsv() {
+        const bookings = bookingsInPeriod();
+        if (!bookings.length) {
+            showToast('There are no bookings to export for these filters.');
+            return;
+        }
+
+        const header = [
+            'Booking', 'Trip date', 'Operator', 'Experience', 'Adults', 'Children',
+            'Booking value (EUR)', 'Deposit (EUR)', 'Refund (EUR)', 'Status'
+        ];
+        const rows = bookings.map((booking) => [
+            booking.ref, booking.date, OPERATORS[booking.operator], booking.experienceName,
+            booking.adults, booking.children, booking.value, booking.deposit, booking.refund,
+            STATUSES[booking.status].label
+        ]);
+        const csv = [header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+
+        /* The byte-order mark makes Excel read the file as UTF-8. */
+        const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `molofy-deposits-${fromInput.value}-to-${toInput.value}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${plural(bookings.length, 'booking')}.`);
+    }
+
+    /* ---------- Setup ---------- */
+    function initFilters() {
+        const dates = BOOKINGS.map((booking) => booking.date).sort();
+        fromInput.value = dates[0];
+        toInput.value = dates[dates.length - 1];
+        operatorSelect.insertAdjacentHTML('beforeend', Object.entries(OPERATORS)
+            .map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`).join(''));
+
+        form.addEventListener('change', (event) => {
+            if (!event.target.value && event.target.type === 'date') {
+                event.target.value = event.target === fromInput ? dates[0] : dates[dates.length - 1];
+            }
+            render();
+        });
+        form.addEventListener('submit', (event) => event.preventDefault());
+
+        document.getElementById('export-deposits').addEventListener('click', exportCsv);
+        document.getElementById('operator-overview').addEventListener('click', (event) => {
+            const button = event.target.closest('[data-operator]');
+            if (!button) return;
+            operatorSelect.value = button.dataset.operator;
+            render();
+            document.getElementById('underlying-bookings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = USER.name; });
+    document.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = USER.email; });
+    initFilters();
+    render();
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+})();

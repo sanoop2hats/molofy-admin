@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-sidenav-size="on-hover-active">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Departures & Availability | Molofy Admin</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Momo+Trust+Sans:wght@200..800&family=Playfair+Display:wght@700&display=swap">
+
+    <script>
+        /* Applies the saved sidebar size before first paint so the page never flashes the wrong layout. */
+        (function () {
+            var STORAGE_KEY = 'molofy-admin-layout';
+            var DEFAULTS = { sidenavSize: 'on-hover-active' };
+            var root = document.documentElement;
+
+            function load() {
+                try {
+                    return Object.assign({}, DEFAULTS, JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}'));
+                } catch (e) {
+                    return Object.assign({}, DEFAULTS);
+                }
+            }
+
+            function responsiveSidenavSize(config) {
+                var width = window.innerWidth;
+                if (width <= 992) return 'offcanvas';
+                if (width <= 1140) return 'condensed';
+                return config.sidenavSize;
+            }
+
+            function apply(config) {
+                root.setAttribute('data-sidenav-size', responsiveSidenavSize(config));
+            }
+
+            window.MolofyLayout = {
+                STORAGE_KEY: STORAGE_KEY,
+                load: load,
+                apply: apply
+            };
+            apply(load());
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/sidebar.css?v=10">
+    <link rel="stylesheet" href="css/dashboard.css?v=10">
+    <link rel="stylesheet" href="css/departures.css?v=19">
+    <link rel="stylesheet" href="css/responsive.css?v=10">
+
+    <script src="js/components.js?v=17" defer></script>
+    <script src="js/departures.js?v=17" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+    <div class="wrapper">
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+            <div class="topbar-menu">
+                <div class="topbar-group">
+                    <a href="index.html" class="logo-topbar brand" aria-label="Molofy home">
+                        <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
+                        <span class="brand-name logo-lg">MOLOFY</span>
+                    </a>
+
+                    <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
+                        data-action="toggle-sidenav" aria-label="Toggle sidebar">
+                        <svg class="icon"><use href="#ri-menu"></use></svg>
+                    </button>
+                </div>
+
+                <div class="topbar-group">
+                    <div class="topbar-item" id="language-selector">
+                        <div class="dropdown">
+                            <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
+                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
+                                <span id="selected-language-code">EN</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en" data-flag="us"><img src="assets/images/flags/us.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>English</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de" data-flag="de"><img src="assets/images/flags/de.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Deutsch</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it" data-flag="it"><img src="assets/images/flags/it.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Italiano</span></button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="topbar-item nav-user">
+                        <div class="dropdown">
+                            <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
+                                <img src="assets/images/users/user-1.jpg" width="32" height="32" class="rounded-circle nav-user-avatar" alt="">
+                                <span class="nav-user-name">
+                                    <span class="nav-user-title" data-user-name>Test User</span>
+                                    <svg class="icon"><use href="#ri-arrow-down"></use></svg>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu">
+                                <li class="dropdown-header"><h6 class="text-overflow" data-user-email>test@example.com</h6></li>
+                                <li><a href="#profile" class="dropdown-item" role="menuitem">
+                                        <svg class="icon me-1 fs-lg"><use href="#ri-user"></use></svg><span>Profile</span></a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem" data-action="logout">
+                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Log out</span></button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidenav-menu" id="sidenav" aria-label="Main navigation">
+            <a href="index.html" class="logo brand" aria-label="Molofy home">
+                <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
+                <span class="brand-name logo-lg">MOLOFY</span>
+            </a>
+
+            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Pin or unpin sidebar">
+                <span class="btn-on-hover-icon"></span>
+            </button>
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
+                <svg class="icon"><use href="#ri-menu"></use></svg>
+            </button>
+
+            <div class="sidenav-scroll">
+                <ul class="side-nav">
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="index.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-dashboard"></use></svg></span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="bookings.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-file-list"></use></svg></span>
+                            <span class="menu-text">Booking list</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item active">
+                        <a class="side-nav-link active" href="departures.html" aria-current="page">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar"></use></svg></span>
+                            <span class="menu-text">Departures &amp; Availability</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="providers.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-ship"></use></svg></span>
+                            <span class="menu-text">Providers</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="deposit-settings.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-percent"></use></svg></span>
+                            <span class="menu-text">Deposit Settings</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="#profile">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-user"></use></svg></span>
+                            <span class="menu-text">Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Page content -->
+        <div class="content-page">
+            <main class="container-fluid">
+                <div class="page-title-head">
+                    <div>
+                        <h4 class="page-title">Departures &amp; Availability</h4>
+                        <p class="page-subtitle text-muted mb-0">Manage seat allocation, departure status and availability by boat.</p>
+                    </div>
+                    <nav aria-label="Breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="index.html">Molofy</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Departures &amp; Availability</li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <div class="boat-tabs" role="tablist" aria-label="Boats" id="boat-tabs"></div>
+
+                <section class="card" aria-labelledby="departures-toolbar-title">
+                    <div class="card-body departures-toolbar">
+                        <h5 class="visually-hidden" id="departures-toolbar-title">Departure filters</h5>
+                        <div class="view-toggle" role="group" aria-label="View mode">
+                            <button type="button" class="btn btn-light is-active" data-view="calendar" id="view-calendar">Calendar view</button>
+                            <button type="button" class="btn btn-light" data-view="list" id="view-list">List view</button>
+                        </div>
+                        <div class="form-field departures-experience-filter mb-0">
+                            <label class="form-label" for="filter-experience">Experience</label>
+                            <select class="form-control" id="filter-experience">
+                                <option value="">All experiences</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <div id="calendar-view">
+                    <section class="card">
+                        <div class="card-body">
+                            <div class="cal" id="departures-calendar"></div>
+                        </div>
+                    </section>
+
+                    <section class="card" id="day-departures-card">
+                        <div class="card-header">
+                            <h4 class="card-title" id="day-departures-title">Departures</h4>
+                        </div>
+                        <div class="card-body" id="day-departures"></div>
+                    </section>
+                </div>
+
+                <div id="list-view" hidden>
+                    <section class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">Departure list</h4>
+                            <span class="text-muted" id="list-caption"></span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Experience</th>
+                                        <th>Boat</th>
+                                        <th>Operator</th>
+                                        <th>Departure</th>
+                                        <th>Return</th>
+                                        <th class="text-end">Allocated</th>
+                                        <th class="text-end">Sold</th>
+                                        <th class="text-end">Held</th>
+                                        <th class="text-end">Remaining</th>
+                                        <th class="text-end">Checked in</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="departures-list-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+            </main>
+
+            <footer class="footer">
+                <span><span id="footer-year">2026</span> © Molofy - By <span class="fw-semibold">Coderthemes</span></span>
+            </footer>
+        </div>
+    </div>
+
+    <div class="sidenav-backdrop" data-action="close-sidenav"></div>
+
+    <div class="modal-root" id="departure-modal" hidden>
+        <div class="modal-backdrop" data-modal-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="departure-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h4 class="modal-title" id="departure-modal-title">Departure details</h4>
+                    <p class="text-muted mb-0" id="departure-modal-subtitle"></p>
+                </div>
+                <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Close">
+                    <svg class="icon"><use href="#ri-close"></use></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="departure-modal-body"></div>
+        </div>
+    </div>
+</body>
+
+</html>
