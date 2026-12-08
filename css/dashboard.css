@@ -121,14 +121,28 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 12px;
+    margin-left: auto;
 }
 
 .deposit-filters .form-field {
+    margin-bottom: 0;
     min-width: 150px;
 }
 
 .deposit-filters .form-field:has(select) {
     min-width: 190px;
+}
+
+.deposit-filter-actions {
+    display: grid;
+    align-content: end;
+    min-width: 0;
+}
+
+.deposit-filter-actions .btn {
+    min-width: 9.5rem;
+    min-height: calc(0.9064rem + 1.5em + 2px);
+    box-sizing: border-box;
 }
 
 .overview-box {
@@ -237,9 +251,59 @@
 }
 
 .bookings-table {
-    max-height: 480px;
-    overflow-y: auto;
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    overflow-x: auto;
+}
+
+.table-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pagination-pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pagination-page {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    color: var(--heading-color);
+    background: var(--surface-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.pagination-page:hover,
+.pagination-page:focus-visible {
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
+    background: var(--tertiary-bg);
+}
+
+.pagination-page.is-active {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.pagination .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .bookings-table th {

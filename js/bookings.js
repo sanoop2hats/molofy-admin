@@ -98,6 +98,8 @@
 
     const form = document.getElementById('booking-filters');
     const searchInput = form.elements.q;
+    const PAGE_SIZE = 10;
+    let currentPage = 1;
     let applied = readFilters();
     function readFilters() {
         return {
@@ -160,8 +162,13 @@
     }
 
     function renderTable(bookings) {
-        document.getElementById('bookings-list-body').innerHTML = bookings.length
-            ? bookings.map((booking) => `
+        const totalPages = Math.max(1, Math.ceil(bookings.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = bookings.slice(start, start + PAGE_SIZE);
+
+        document.getElementById('bookings-list-body').innerHTML = pageItems.length
+            ? pageItems.map((booking) => `
                 <tr class="${booking.unresolved ? 'is-unresolved' : ''}">
                     <td><a class="booking-ref" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}">${escapeHtml(booking.ref)}</a></td>
                     <td>
@@ -190,6 +197,41 @@
         document.getElementById('booking-table-caption').textContent = unresolved
             ? `${bookings.length} bookings · ${unresolved} need payment attention`
             : `${bookings.length} bookings`;
+        renderPagination(bookings.length, totalPages, start);
+    }
+
+    function renderPagination(total, totalPages, start) {
+        const host = document.getElementById('bookings-list-pagination');
+        const meta = document.getElementById('bookings-list-pagination-meta');
+        const pagesHost = document.getElementById('bookings-list-pagination-pages');
+        const prevBtn = host.querySelector('[data-page="prev"]');
+        const nextBtn = host.querySelector('[data-page="next"]');
+
+        if (!total) {
+            host.hidden = true;
+            return;
+        }
+
+        const end = Math.min(start + PAGE_SIZE, total);
+        host.hidden = false;
+        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+
+        const pageNumbers = [];
+        for (let page = 1; page <= totalPages; page += 1) {
+            if (totalPages <= 7 || page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1) {
+                pageNumbers.push(page);
+            } else if (pageNumbers[pageNumbers.length - 1] !== '…') {
+                pageNumbers.push('…');
+            }
+        }
+
+        pagesHost.innerHTML = pageNumbers.map((page) => (
+            page === '…'
+                ? '<span class="text-muted" aria-hidden="true">…</span>'
+                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
+        )).join('');
     }
 
     function fillSelect(select, entries, selected) {
@@ -214,24 +256,24 @@
         }));
     }
 
-    function render() {
+    function render(resetPage = false) {
+        if (resetPage) currentPage = 1;
         const bookings = filteredBookings();
         renderStats(bookings);
         renderTable(bookings);
     }
 
-
     function bindEvents() {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             applied = readFilters();
-            render();
+            render(true);
         });
 
         document.getElementById('reset-filters').addEventListener('click', () => {
             form.reset();
             applied = readFilters();
-            render();
+            render(true);
         });
 
         document.getElementById('booking-stats').addEventListener('click', (event) => {
@@ -240,8 +282,21 @@
             event.preventDefault();
             form.reset();
             applied = readFilters();
-            render();
+            render(true);
             document.getElementById('booking-table').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('bookings-list-pagination').addEventListener('click', (event) => {
+            const pageNumber = event.target.closest('[data-page-number]')?.dataset.pageNumber;
+            const direction = event.target.closest('[data-page]')?.dataset.page;
+            const totalPages = Math.max(1, Math.ceil(filteredBookings().length / PAGE_SIZE));
+
+            if (pageNumber) currentPage = Number(pageNumber);
+            else if (direction === 'prev' && currentPage > 1) currentPage -= 1;
+            else if (direction === 'next' && currentPage < totalPages) currentPage += 1;
+            else return;
+
+            renderTable(filteredBookings());
         });
     }
 

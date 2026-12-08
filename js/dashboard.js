@@ -91,6 +91,8 @@
     const fromInput = form.elements.from;
     const toInput = form.elements.to;
     const operatorSelect = form.elements.operator;
+    const PAGE_SIZE = 10;
+    let currentPage = 1;
     const sum = (bookings, key) => bookings.reduce((total, booking) => total + booking[key], 0);
     const formatDate = (iso) => shortDate.format(new Date(`${iso}T00:00:00`));
     const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -159,8 +161,13 @@
     }
 
     function renderBookings(bookings) {
-        document.getElementById('bookings-body').innerHTML = bookings.length
-            ? bookings.map((booking) => {
+        const totalPages = Math.max(1, Math.ceil(bookings.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = bookings.slice(start, start + PAGE_SIZE);
+
+        document.getElementById('bookings-body').innerHTML = pageItems.length
+            ? pageItems.map((booking) => {
                 const status = STATUSES[booking.status];
                 const detailsHref = `booking-details.html?ref=${encodeURIComponent(booking.ref)}`;
                 return `
@@ -184,9 +191,45 @@
             : `<tr><td colspan="10" class="table-empty">No bookings match these filters.</td></tr>`;
 
         document.getElementById('bookings-caption').textContent = plural(bookings.length, 'booking');
+        renderPagination(bookings.length, totalPages, start);
     }
 
-    function render() {
+    function renderPagination(total, totalPages, start) {
+        const host = document.getElementById('bookings-pagination');
+        const meta = document.getElementById('bookings-pagination-meta');
+        const pagesHost = document.getElementById('bookings-pagination-pages');
+        const prevBtn = host.querySelector('[data-page="prev"]');
+        const nextBtn = host.querySelector('[data-page="next"]');
+
+        if (!total) {
+            host.hidden = true;
+            return;
+        }
+
+        const end = Math.min(start + PAGE_SIZE, total);
+        host.hidden = false;
+        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        prevBtn.disabled = currentPage <= 1;
+        nextBtn.disabled = currentPage >= totalPages;
+
+        const pageNumbers = [];
+        for (let page = 1; page <= totalPages; page += 1) {
+            if (totalPages <= 7 || page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1) {
+                pageNumbers.push(page);
+            } else if (pageNumbers[pageNumbers.length - 1] !== '…') {
+                pageNumbers.push('…');
+            }
+        }
+
+        pagesHost.innerHTML = pageNumbers.map((page) => (
+            page === '…'
+                ? '<span class="text-muted" aria-hidden="true">…</span>'
+                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
+        )).join('');
+    }
+
+    function render(resetPage = false) {
+        if (resetPage) currentPage = 1;
         toInput.min = fromInput.value;
         fromInput.max = toInput.value;
         const bookings = bookingsInPeriod();
@@ -241,17 +284,34 @@
             if (!event.target.value && event.target.type === 'date') {
                 event.target.value = event.target === fromInput ? dates[0] : dates[dates.length - 1];
             }
-            render();
+            toInput.min = fromInput.value;
+            fromInput.max = toInput.value;
         });
-        form.addEventListener('submit', (event) => event.preventDefault());
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            render(true);
+        });
 
         document.getElementById('export-deposits').addEventListener('click', exportCsv);
         document.getElementById('operator-overview').addEventListener('click', (event) => {
             const button = event.target.closest('[data-operator]');
             if (!button) return;
             operatorSelect.value = button.dataset.operator;
-            render();
+            render(true);
             document.getElementById('underlying-bookings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('bookings-pagination').addEventListener('click', (event) => {
+            const pageNumber = event.target.closest('[data-page-number]')?.dataset.pageNumber;
+            const direction = event.target.closest('[data-page]')?.dataset.page;
+            const totalPages = Math.max(1, Math.ceil(bookingsInPeriod().length / PAGE_SIZE));
+
+            if (pageNumber) currentPage = Number(pageNumber);
+            else if (direction === 'prev' && currentPage > 1) currentPage -= 1;
+            else if (direction === 'next' && currentPage < totalPages) currentPage += 1;
+            else return;
+
+            renderBookings(bookingsInPeriod());
         });
     }
 

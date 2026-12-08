@@ -44,6 +44,17 @@
 }
 
 /* Phones */
+@media (max-width: 767.98px) {
+    .table-pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination {
+        justify-content: space-between;
+    }
+}
+
 @media (max-width: 575.98px) {
     .kpi-grid,
     .booking-kpi-grid {
@@ -73,6 +84,10 @@
 
     .deposit-filters,
     .deposit-filters .form-field {
+        width: 100%;
+    }
+
+    .deposit-filter-actions .btn {
         width: 100%;
     }
 

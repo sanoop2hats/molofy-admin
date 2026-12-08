@@ -70,6 +70,29 @@
     color: color-mix(in srgb, #fff 72%, var(--secondary));
 }
 
+.departures-list-table {
+    overflow: auto;
+}
+
+.departures-list-table .is-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 12.5rem;
+    max-width: 16rem;
+    background-color: var(--surface-bg);
+    box-shadow: 6px 0 10px -8px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.departures-list-table thead .is-sticky-col {
+    z-index: 3;
+    background-color: var(--tertiary-bg);
+}
+
+.departures-list-table tbody tr:hover .is-sticky-col {
+    background-color: color-mix(in srgb, var(--tertiary-bg) 55%, #fff);
+}
+
 .departures-toolbar {
     display: flex;
     flex-wrap: wrap;

@@ -69,15 +69,7 @@
 }
 
 .bookings-list-table {
-    max-height: 640px;
-    overflow: auto;
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-}
-
-.bookings-list-table th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    overflow-x: auto;
 }
 
 .bookings-list-table .booking-ref {

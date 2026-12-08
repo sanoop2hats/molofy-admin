@@ -251,7 +251,7 @@
         document.getElementById('departures-list-body').innerHTML = items.length
             ? items.map((item) => `
                 <tr>
-                    <td>
+                    <td class="is-sticky-col">
                         <div class="fw-semibold">${escapeHtml(item.experienceShort)}</div>
                         <div class="text-muted">${escapeHtml(item.experienceName)}</div>
                     </td>
