@@ -95,6 +95,13 @@
     background: none;
     border: 0;
     cursor: pointer;
+    .icon{
+        width: 2em;
+        height: 2em;
+    }
+}
+.action-item.is-open .action-toggle{
+    background-color: var(--tertiary-bg);
 }
 
 .action-toggle:hover,
@@ -145,7 +152,7 @@
 .action-panel {
     display: none;
     border-top: 1px solid var(--border-color);
-    background-color: color-mix(in srgb, var(--tertiary-bg) 55%, #fff);
+    /* background-color: color-mix(in srgb, var(--tertiary-bg) 55%, #fff); */
 }
 
 .action-item.is-open .action-panel {

@@ -243,11 +243,12 @@ ol {
 }
 
 .btn-primary {
-    --btn-color: #fff;
-    --btn-bg: var(--primary);
-    --btn-border: var(--primary);
-    --btn-hover-bg: var(--primary-hover);
-    --btn-hover-border: var(--primary-hover);
+    --btn-color: var(--primary);
+    --btn-bg: #d4a63c;
+    --btn-border: #d4a63c;
+    --btn-hover-color: var(--primary);
+    --btn-hover-bg: #c99a2f;
+    --btn-hover-border: #c99a2f;
 }
 
 .btn-light {
