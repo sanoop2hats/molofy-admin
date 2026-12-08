@@ -103,6 +103,84 @@
         { ref: 'MLF-2026-00020', firstName: 'David', lastName: 'Klein', email: 'david.klein@example.com', phoneCode: '+49', phone: '17622334455', experience: 'sailing', date: '2026-12-21', time: '09:30', adults: 4, children: 0, bookingStatus: 'confirmed', paymentStatus: 'partially-refunded', boardingStatus: 'not-checked-in', checkedInAt: null, stripe: 'pi_3MolofyDavid20', note: 'One adult cancelled after booking.' }
     ];
 
+    /* Dashboard deposit overview uses a separate historical set — include it so dashboard links open. */
+    const DASHBOARD_RAW = [
+        { ref: 'MLF-2026-0307', date: '2026-04-27', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0314', date: '2026-04-30', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0321', date: '2026-05-02', experience: 'yacht', adults: 2, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0328', date: '2026-05-03', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0335', date: '2026-05-05', experience: 'sailing', adults: 2, children: 1, status: 'refunded-weather' },
+        { ref: 'MLF-2026-0342', date: '2026-05-06', experience: 'sailing', adults: 1, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0349', date: '2026-05-10', experience: 'yacht', adults: 4, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0356', date: '2026-05-11', experience: 'yacht', adults: 4, children: 2, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0363', date: '2026-05-12', experience: 'sailing', adults: 5, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0370', date: '2026-05-26', experience: 'caribbean', adults: 3, children: 1, status: 'refunded-free' },
+        { ref: 'MLF-2026-0377', date: '2026-06-11', experience: 'yacht', adults: 2, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0384', date: '2026-06-18', experience: 'yacht', adults: 4, children: 2, status: 'completed' },
+        { ref: 'MLF-2026-0391', date: '2026-07-09', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0398', date: '2026-07-20', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0405', date: '2026-07-28', experience: 'caribbean', adults: 5, children: 0, status: 'refunded-free' },
+        { ref: 'MLF-2026-0412', date: '2026-08-03', experience: 'caribbean', adults: 2, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0419', date: '2026-08-04', experience: 'caribbean', adults: 2, children: 0, status: 'refunded-free' },
+        { ref: 'MLF-2026-0426', date: '2026-08-07', experience: 'caribbean', adults: 2, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0433', date: '2026-08-25', experience: 'sailing', adults: 5, children: 0, status: 'refunded-weather' },
+        { ref: 'MLF-2026-0440', date: '2026-09-02', experience: 'caribbean', adults: 5, children: 1, status: 'completed' },
+        { ref: 'MLF-2026-0447', date: '2026-09-06', experience: 'yacht', adults: 4, children: 0, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0454', date: '2026-09-09', experience: 'sailing', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2026-0461', date: '2026-09-14', experience: 'yacht', adults: 6, children: 0, status: 'cancelled-late' },
+        { ref: 'MLF-2026-0468', date: '2026-10-01', experience: 'yacht', adults: 6, children: 0, status: 'completed' },
+        { ref: 'MLF-2027-0475', date: '2027-04-29', experience: 'caribbean', adults: 2, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0482', date: '2027-04-30', experience: 'caribbean', adults: 2, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0489', date: '2027-05-01', experience: 'caribbean', adults: 5, children: 2, status: 'confirmed' },
+        { ref: 'MLF-2027-0496', date: '2027-05-09', experience: 'caribbean', adults: 3, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0503', date: '2027-05-11', experience: 'caribbean', adults: 2, children: 1, status: 'refunded-free' },
+        { ref: 'MLF-2027-0510', date: '2027-05-22', experience: 'yacht', adults: 4, children: 2, status: 'confirmed' },
+        { ref: 'MLF-2027-0517', date: '2027-05-22', experience: 'yacht', adults: 4, children: 0, status: 'confirmed' },
+        { ref: 'MLF-2027-0524', date: '2027-05-31', experience: 'yacht', adults: 2, children: 1, status: 'confirmed' },
+        { ref: 'MLF-2027-0531', date: '2027-06-13', experience: 'yacht', adults: 6, children: 1, status: 'confirmed' },
+        { ref: 'MLF-2027-0538', date: '2027-06-16', experience: 'sailing', adults: 4, children: 0, status: 'refunded-free' }
+    ];
+
+    const DEPARTURE_TIMES = { caribbean: '09:00', sailing: '09:30', yacht: '10:00' };
+    const GUEST_POOL = [
+        ['Anna', 'Müller', '+49'], ['Peter', 'Weber', '+49'], ['Laura', 'Bianchi', '+39'],
+        ['Jonas', 'Keller', '+49'], ['Sophie', 'Martin', '+33'], ['Marco', 'Rossi', '+39'],
+        ['Elena', 'Fischer', '+49'], ['Giulia', 'Conti', '+39'], ['Hans', 'Richter', '+49'],
+        ['Clara', 'Novak', '+49']
+    ];
+
+    function mapDashboardStatus(status) {
+        if (status === 'cancelled-late') return { bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null };
+        if (status.startsWith('refunded')) return { bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null };
+        if (status === 'completed') return { bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' };
+        return { bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'not-checked-in' };
+    }
+
+    function dashboardToRaw(item, index) {
+        const [firstName, lastName, phoneCode] = GUEST_POOL[index % GUEST_POOL.length];
+        const mapped = mapDashboardStatus(item.status);
+        const checkedIn = mapped.boardingStatus === 'checked-in';
+        return {
+            ref: item.ref,
+            firstName,
+            lastName,
+            email: `${firstName.toLowerCase()}.${lastName.toLowerCase().replace(/[^a-z]/g, '')}@example.com`,
+            phoneCode,
+            phone: String(15000000000 + index),
+            experience: item.experience,
+            date: item.date,
+            time: DEPARTURE_TIMES[item.experience] || '09:00',
+            adults: item.adults,
+            children: item.children,
+            bookingStatus: mapped.bookingStatus,
+            paymentStatus: mapped.paymentStatus,
+            boardingStatus: mapped.boardingStatus,
+            checkedInAt: checkedIn ? `${item.date}T08:30:00` : null,
+            stripe: `pi_3MolofyDash${String(index + 1).padStart(2, '0')}`,
+            note: item.status === 'refunded-weather' ? 'Refunded due to weather cancellation.' : ''
+        };
+    }
+
     const money = new Intl.NumberFormat('en-IE', {
         style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
     });
@@ -114,7 +192,7 @@
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
-    const BOOKINGS = RAW.map(enrichBooking);
+    const BOOKINGS = [...RAW, ...DASHBOARD_RAW.map(dashboardToRaw)].map(enrichBooking);
     let booking = null;
 
     const root = document.getElementById('booking-details-root');
