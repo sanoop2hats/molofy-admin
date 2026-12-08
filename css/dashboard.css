@@ -245,6 +245,23 @@
     z-index: 1;
 }
 
+.bookings-table .booking-ref {
+    font-weight: var(--font-weight-semibold);
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.bookings-table .booking-ref:hover {
+    text-decoration: underline;
+}
+
+.bookings-table .btn-view {
+    --btn-color: var(--primary);
+    --btn-bg: color-mix(in srgb, var(--primary) 8%, transparent);
+    --btn-border: transparent;
+    --btn-hover-bg: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
 /* ---------- Footer ---------- */
 .footer {
     display: flex;

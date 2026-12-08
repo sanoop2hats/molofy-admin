@@ -162,9 +162,10 @@
         document.getElementById('bookings-body').innerHTML = bookings.length
             ? bookings.map((booking) => {
                 const status = STATUSES[booking.status];
+                const detailsHref = `booking-details.html?ref=${encodeURIComponent(booking.ref)}`;
                 return `
                 <tr>
-                    <td class="fw-semibold">${escapeHtml(booking.ref)}</td>
+                    <td><a class="booking-ref" href="${detailsHref}">${escapeHtml(booking.ref)}</a></td>
                     <td>${formatDate(booking.date)}</td>
                     <td>${escapeHtml(OPERATORS[booking.operator])}</td>
                     <td>${escapeHtml(booking.experienceName)}</td>
@@ -173,9 +174,14 @@
                     <td class="text-end">${money.format(booking.deposit)}</td>
                     <td class="text-end">${booking.refund ? money.format(booking.refund) : '–'}</td>
                     <td><span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-view btn-icon" href="${detailsHref}" aria-label="View ${escapeHtml(booking.ref)}">
+                            ${icon('eye')}
+                        </a>
+                    </td>
                 </tr>`;
             }).join('')
-            : `<tr><td colspan="9" class="table-empty">No bookings match these filters.</td></tr>`;
+            : `<tr><td colspan="10" class="table-empty">No bookings match these filters.</td></tr>`;
 
         document.getElementById('bookings-caption').textContent = plural(bookings.length, 'booking');
     }
