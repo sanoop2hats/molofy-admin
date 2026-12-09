@@ -73,10 +73,10 @@
     --sidenav-item-active-color: #fff;
     --sidenav-item-active-bg: rgba(255, 255, 255, 0.12);
 
-    --topbar-bg: var(--primary);
-    --topbar-brand-color: #fff;
-    --topbar-item-color: rgba(255, 255, 255, 0.75);
-    --topbar-item-hover-color: #fff;
+    --topbar-bg: #fff;
+    --topbar-brand-color: var(--primary);
+    --topbar-item-color: #6c757d;
+    --topbar-item-hover-color: var(--primary);
 }
 
 /* ---------- Base ---------- */
@@ -261,9 +261,9 @@ ol {
     --btn-color: var(--topbar-item-color);
     --btn-hover-color: var(--topbar-item-hover-color);
     --btn-bg: transparent;
-    --btn-hover-bg: rgba(255, 255, 255, 0.1);
-    --btn-border: color-mix(in srgb, #fff 18%, transparent);
-    --btn-hover-border: color-mix(in srgb, #fff 28%, transparent);
+    --btn-hover-bg: var(--tertiary-bg);
+    --btn-border: var(--border-color);
+    --btn-hover-border: var(--border-color);
 }
 
 .btn-primary {
@@ -500,7 +500,7 @@ textarea.form-control {
     display: flex;
     justify-content: space-between;
     padding-inline: 1.5rem;
-    border-bottom: var(--card-border-width) solid color-mix(in srgb, #fff 10%, transparent);
+    border-bottom: var(--card-border-width) dashed var(--card-border-color);
 }
 
 .topbar-group {
