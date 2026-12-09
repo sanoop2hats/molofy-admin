@@ -45,8 +45,11 @@
     --card-border-color: #e7e9eb;
     --card-border-width: 1px;
 
+    /* Dhonu radius scale (form-validation / Bootstrap theme) */
+    --radius-sm: 0.3rem;
     --radius: 0.5rem;
-    --radius-xl: 1rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 0.5rem;
     --box-shadow: 0 1px 2px 0 rgba(130, 143, 163, 0.15);
     --card-shadow: var(--box-shadow);
     --box-shadow-sm: 0 0.75rem 6rem rgba(56, 65, 74, 0.03);
@@ -282,7 +285,7 @@ ol {
 .btn-sm {
     padding: 0.32rem 0.7rem;
     font-size: 11.4px;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-sm);
 }
 
 .btn-default {

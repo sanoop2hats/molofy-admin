@@ -102,6 +102,10 @@
     margin-top: 16px;
 }
 
+.side-nav > .side-nav-title:first-child {
+    margin-top: 4px;
+}
+
 .side-nav > .side-nav-item {
     padding: 0 10px;
 }
@@ -118,7 +122,7 @@
     line-height: calc(var(--sidenav-item-font-size) * 1.25);
     color: var(--sidenav-item-color);
     white-space: nowrap;
-    border-radius: 5px;
+    border-radius: var(--radius);
     transition: color 0.25s ease-in-out;
 }
 
@@ -315,7 +319,7 @@ html[data-sidenav-size="condensed"] .side-nav > .side-nav-item:hover > .side-nav
     width: calc(var(--sidenav-width) + var(--sidenav-width-sm) * 0.35);
     color: var(--sidenav-item-active-color);
     background: var(--sidenav-bg);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--box-shadow);
 }
 

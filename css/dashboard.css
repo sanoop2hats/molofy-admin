@@ -77,7 +77,7 @@
     word-wrap: break-word;
     background-color: var(--surface-bg);
     border: var(--card-border-width) solid var(--card-border-color);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius);
     box-shadow: var(--card-shadow);
 }
 
