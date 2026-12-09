@@ -5,21 +5,10 @@
     'use strict';
 
     const { icon, escapeHtml } = window.MolofyUI;
+    const { OPERATORS, EXPERIENCES, operatorName } = window.MolofyCatalog;
     const DEPOSIT_RATE = 0.1;
 
     const USER = { name: 'Test User', email: 'test@example.com' };
-
-    const OPERATORS = {
-        'maddalena-sea-tours': 'Maddalena Sea Tours',
-        'gallura-sailing': 'Gallura Sailing',
-        'smeralda-yachts': 'Smeralda Yachts'
-    };
-
-    const EXPERIENCES = {
-        caribbean: { name: 'Discover the Caribbean of Europe', short: 'Island Tour', operator: 'maddalena-sea-tours', priceAdult: 150, priceChild: 130 },
-        sailing: { name: 'Maddalena Sailing Day', short: 'Coastal Tour', operator: 'gallura-sailing', priceAdult: 135, priceChild: 95 },
-        yacht: { name: 'Private Motor Yacht', short: 'Private Yacht', operator: 'smeralda-yachts', priceAdult: 240, priceChild: 160 }
-    };
 
     const BOOKING_STATUS = {
         confirmed: { label: 'Confirmed', tone: 'success' },
@@ -175,9 +164,9 @@
                         <div class="fw-semibold">${escapeHtml(booking.guest)}</div>
                         <div class="text-muted">${escapeHtml(booking.email)}</div>
                     </td>
-                    <td>${escapeHtml(booking.experienceShort)}</td>
+                    <td>${escapeHtml(booking.experienceName)}</td>
                     <td>${escapeHtml(formatDeparture(booking))}</td>
-                    <td>${escapeHtml(OPERATORS[booking.operator])}</td>
+                    <td>${escapeHtml(operatorName(booking.operator))}</td>
                     <td class="text-end">${booking.guests}</td>
                     <td class="text-end">${money.format(booking.total)}</td>
                     <td class="text-end">${money.format(booking.deposit)}</td>
@@ -243,7 +232,7 @@
 
     function initFilterOptions() {
         fillSelect(form.elements.experience, Object.entries(EXPERIENCES).map(([id, item]) => [id, item.name]));
-        fillSelect(form.elements.operator, Object.entries(OPERATORS));
+        fillSelect(form.elements.operator, Object.entries(OPERATORS).map(([id, operator]) => [id, operator.name]));
         fillSelect(form.elements.bookingStatus, Object.entries(BOOKING_STATUS).map(([id, item]) => [id, item.label]));
         fillSelect(form.elements.paymentStatus, Object.entries(PAYMENT_STATUS).map(([id, item]) => [id, item.label]));
         fillSelect(form.elements.boardingStatus, Object.entries(BOARDING_STATUS).map(([id, item]) => [id, item.label]));

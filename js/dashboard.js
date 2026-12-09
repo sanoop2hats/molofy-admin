@@ -5,23 +5,12 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
+    const { OPERATORS, EXPERIENCES, operatorName } = window.MolofyCatalog;
 
     /* Same rule as the public site: 10% paid online, the rest on board. */
     const DEPOSIT_RATE = 0.1;
 
     const USER = { name: 'Test User', email: 'test@example.com' };
-
-    const OPERATORS = {
-        'maddalena-sea-tours': 'Maddalena Sea Tours',
-        'gallura-sailing': 'Gallura Sailing',
-        'smeralda-yachts': 'Smeralda Yachts'
-    };
-
-    const EXPERIENCES = {
-        caribbean: { name: 'Discover the Caribbean of Europe', operator: 'maddalena-sea-tours', priceAdult: 150, priceChild: 130 },
-        sailing: { name: 'Maddalena Sailing Day', operator: 'gallura-sailing', priceAdult: 135, priceChild: 95 },
-        yacht: { name: 'Private Motor Yacht', operator: 'smeralda-yachts', priceAdult: 240, priceChild: 160 }
-    };
 
     const STATUSES = {
         'confirmed': { label: 'Confirmed', tone: 'info', kind: 'active' },
@@ -139,9 +128,9 @@
 
     function renderOperatorOverview(bookings) {
         const rows = Object.entries(OPERATORS)
-            .map(([id, name]) => {
+            .map(([id, operator]) => {
                 const matches = bookings.filter((booking) => booking.operator === id);
-                return { id, name, count: matches.length, deposits: sum(matches, 'deposit') };
+                return { id, name: operator.name, count: matches.length, deposits: sum(matches, 'deposit') };
             })
             .filter((row) => row.count > 0 || !operatorSelect.value);
 
@@ -174,7 +163,7 @@
                 <tr>
                     <td><a class="booking-ref" href="${detailsHref}">${escapeHtml(booking.ref)}</a></td>
                     <td>${formatDate(booking.date)}</td>
-                    <td>${escapeHtml(OPERATORS[booking.operator])}</td>
+                    <td>${escapeHtml(operatorName(booking.operator))}</td>
                     <td>${escapeHtml(booking.experienceName)}</td>
                     <td class="text-end">${booking.adults + booking.children}</td>
                     <td class="text-end">${money.format(booking.value)}</td>
@@ -256,7 +245,7 @@
             'Booking value (EUR)', 'Deposit (EUR)', 'Refund (EUR)', 'Status'
         ];
         const rows = bookings.map((booking) => [
-            booking.ref, booking.date, OPERATORS[booking.operator], booking.experienceName,
+            booking.ref, booking.date, operatorName(booking.operator), booking.experienceName,
             booking.adults, booking.children, booking.value, booking.deposit, booking.refund,
             STATUSES[booking.status].label
         ]);
@@ -278,7 +267,7 @@
         fromInput.value = dates[0];
         toInput.value = dates[dates.length - 1];
         operatorSelect.insertAdjacentHTML('beforeend', Object.entries(OPERATORS)
-            .map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`).join(''));
+            .map(([id, operator]) => `<option value="${id}">${escapeHtml(operator.name)}</option>`).join(''));
 
         form.addEventListener('change', (event) => {
             if (!event.target.value && event.target.type === 'date') {

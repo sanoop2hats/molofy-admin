@@ -5,26 +5,28 @@
     'use strict';
 
     const { escapeHtml, showToast } = window.MolofyUI;
+    const { BOATS, EXPERIENCES } = window.MolofyCatalog;
 
     const TARGETS = [
-        { id: 'boat-maddalena', label: 'Maddalena Catamaran (boat)', kind: 'boat', sampleTotal: 150 },
-        { id: 'boat-gallura', label: 'Gallura Sail (boat)', kind: 'boat', sampleTotal: 135 },
-        { id: 'boat-smeralda', label: 'Smeralda Motor Yacht (boat)', kind: 'boat', sampleTotal: 240 },
-        { id: 'exp-caribbean', label: 'Discover the Caribbean of Europe', kind: 'experience', sampleTotal: 150 },
-        { id: 'exp-island-hopping', label: 'Maddalena Island Hopping', kind: 'experience', sampleTotal: 150 },
-        { id: 'exp-sailing', label: 'Maddalena Sailing Day', kind: 'experience', sampleTotal: 135 },
-        { id: 'exp-yacht', label: 'Private Motor Yacht', kind: 'experience', sampleTotal: 240 }
+        ...BOATS.map((boat) => ({
+            id: `boat-${boat.id}`,
+            label: `${boat.boatName} (boat)`,
+            kind: 'boat',
+            sampleTotal: EXPERIENCES[boat.experiences[0]].priceAdult
+        })),
+        ...Object.values(EXPERIENCES).map((experience) => ({
+            id: `exp-${experience.id}`,
+            label: experience.name,
+            kind: 'experience',
+            sampleTotal: experience.priceAdult
+        }))
     ];
 
-    const DEFAULT_SETTINGS = {
-        'boat-maddalena': { type: 'percentage', value: 30 },
-        'boat-gallura': { type: 'percentage', value: 30 },
-        'boat-smeralda': { type: 'fixed', value: 50 },
-        'exp-caribbean': { type: 'percentage', value: 30 },
-        'exp-island-hopping': { type: 'percentage', value: 25 },
-        'exp-sailing': { type: 'percentage', value: 30 },
-        'exp-yacht': { type: 'fixed', value: 60 }
-    };
+    const DEFAULT_SETTINGS = Object.fromEntries(TARGETS.map((target) => [
+        target.id,
+        { type: target.kind === 'boat' && target.id.includes('smeralda') ? 'fixed' : 'percentage',
+          value: target.kind === 'boat' && target.id.includes('smeralda') ? 50 : (target.id.includes('island') ? 25 : (target.id.includes('yacht') && target.kind === 'experience' ? 60 : 30)) }
+    ]));
 
     const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
     const stampFmt = new Intl.DateTimeFormat('en-GB', {
@@ -33,7 +35,7 @@
 
     const settings = structuredClone(DEFAULT_SETTINGS);
     const audit = {
-        'boat-maddalena': { admin: 'Test User', at: '2026-12-01T10:15:00' }
+        [`boat-${BOATS[0].id}`]: { admin: 'Test User', at: '2026-12-01T10:15:00' }
     };
 
     const form = document.getElementById('deposit-settings-form');

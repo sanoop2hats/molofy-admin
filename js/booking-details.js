@@ -5,23 +5,9 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
+    const { OPERATORS, EXPERIENCES } = window.MolofyCatalog;
     const DEPOSIT_RATE = 0.1;
     const USER = { name: 'Test User', email: 'test@example.com' };
-
-    const OPERATORS = {
-        'maddalena-sea-tours': { name: 'Maddalena Sea Tours', boatType: 'Catamaran' },
-        'gallura-sailing': { name: 'Gallura Sailing', boatType: 'Sailing yacht' },
-        'smeralda-yachts': { name: 'Smeralda Yachts', boatType: 'Motor yacht' }
-    };
-
-    const EXPERIENCES = {
-        caribbean: { name: 'Discover the Caribbean of Europe', short: 'Island Tour', operator: 'maddalena-sea-tours', priceAdult: 150, priceChild: 130, returnTime: '16:30' },
-        'island-hopping': { name: 'Maddalena Island Hopping', short: 'Island Hopping', operator: 'maddalena-sea-tours', priceAdult: 150, priceChild: 130, returnTime: '15:30' },
-        sailing: { name: 'Maddalena Sailing Day', short: 'Coastal Tour', operator: 'gallura-sailing', priceAdult: 135, priceChild: 95, returnTime: '17:00' },
-        'coastal-breeze': { name: 'Coastal Breeze Sail', short: 'Coastal Breeze', operator: 'gallura-sailing', priceAdult: 135, priceChild: 95, returnTime: '16:15' },
-        yacht: { name: 'Private Motor Yacht', short: 'Private Yacht', operator: 'smeralda-yachts', priceAdult: 240, priceChild: 160, returnTime: '18:00' },
-        'yacht-sunset': { name: 'Sunset Motor Yacht', short: 'Sunset Yacht', operator: 'smeralda-yachts', priceAdult: 240, priceChild: 160, returnTime: '19:00' }
-    };
 
     const BOOKING_STATUS = {
         confirmed: { label: 'Confirmed', tone: 'success' },
@@ -141,7 +127,9 @@
         { ref: 'MLF-2027-0538', date: '2027-06-16', experience: 'sailing', adults: 4, children: 0, status: 'refunded-free' }
     ];
 
-    const DEPARTURE_TIMES = { caribbean: '09:00', sailing: '09:30', yacht: '10:00' };
+    const DEPARTURE_TIMES = Object.fromEntries(
+        Object.values(EXPERIENCES).map((experience) => [experience.id, experience.time])
+    );
     const GUEST_POOL = [
         ['Anna', 'Müller', '+49'], ['Peter', 'Weber', '+49'], ['Laura', 'Bianchi', '+39'],
         ['Jonas', 'Keller', '+49'], ['Sophie', 'Martin', '+33'], ['Marco', 'Rossi', '+39'],

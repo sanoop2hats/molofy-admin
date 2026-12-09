@@ -5,51 +5,46 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
+    const { OPERATORS } = window.MolofyCatalog;
 
-    const PROVIDERS = [
-        {
-            id: 'maddalena-sea-tours',
-            name: 'Maddalena Sea Tours',
+    const PROVIDER_EXTRAS = {
+        'maddalena-sea-tours': {
             contactName: 'Giulia Serra',
             email: 'ops@maddalenaseatours.it',
             phone: '+39 0789 123456',
-            boatName: 'Maddalena Catamaran',
-            boatSize: 'Large boat',
-            capacity: 300,
             maxOnlineSeats: 40,
             paymentMethods: ['Cash', 'Card terminal', 'Bank transfer'],
             scanLink: 'https://scan.molofy.com/o/mst-7f3a9c',
             scanPin: '482913'
         },
-        {
-            id: 'gallura-sailing',
-            name: 'Gallura Sailing',
+        'gallura-sailing': {
             contactName: 'Marco Piras',
             email: 'crew@gallurasailing.it',
             phone: '+39 0789 654321',
-            boatName: 'Gallura Sail',
-            boatSize: 'Small boat',
-            capacity: 12,
             maxOnlineSeats: 12,
             paymentMethods: ['Cash', 'Card terminal'],
             scanLink: 'https://scan.molofy.com/o/gs-21bd84',
             scanPin: '719045'
         },
-        {
-            id: 'smeralda-yachts',
-            name: 'Smeralda Yachts',
+        'smeralda-yachts': {
             contactName: 'Elena Contini',
             email: 'desk@smeraldayachts.it',
             phone: '+39 0789 998877',
-            boatName: 'Smeralda Motor Yacht',
-            boatSize: 'Small boat',
-            capacity: 12,
             maxOnlineSeats: 12,
             paymentMethods: ['Cash', 'Card terminal', 'Invoice'],
             scanLink: 'https://scan.molofy.com/o/sy-90e1c2',
             scanPin: '306278'
         }
-    ];
+    };
+
+    const PROVIDERS = Object.values(OPERATORS).map((operator) => ({
+        id: operator.id,
+        name: operator.name,
+        boatName: operator.boatName,
+        boatSize: operator.boatSize,
+        capacity: operator.capacity,
+        ...PROVIDER_EXTRAS[operator.id]
+    }));
 
     let selectedId = null;
     let modalMode = null;

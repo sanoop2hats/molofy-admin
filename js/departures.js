@@ -5,46 +5,8 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
+    const { BOATS, EXPERIENCES } = window.MolofyCatalog;
     const USER = { name: 'Test User', email: 'test@example.com' };
-
-    const BOATS = [
-        {
-            id: 'catamaran',
-            label: 'Catamaran',
-            boatName: 'Maddalena Catamaran',
-            boatType: 'Catamaran',
-            operator: 'Maddalena Sea Tours',
-            capacity: 12,
-            experiences: ['caribbean', 'island-hopping']
-        },
-        {
-            id: 'sailing',
-            label: 'Sailing yacht',
-            boatName: 'Gallura Sail',
-            boatType: 'Sailing yacht',
-            operator: 'Gallura Sailing',
-            capacity: 10,
-            experiences: ['sailing', 'coastal-breeze']
-        },
-        {
-            id: 'motor',
-            label: 'Motor yacht',
-            boatName: 'Smeralda Motor Yacht',
-            boatType: 'Motor yacht',
-            operator: 'Smeralda Yachts',
-            capacity: 12,
-            experiences: ['yacht', 'yacht-sunset']
-        }
-    ];
-
-    const EXPERIENCES = {
-        caribbean: { name: 'Discover the Caribbean of Europe', short: 'Island Tour', time: '09:00', returnTime: '16:30' },
-        'island-hopping': { name: 'Maddalena Island Hopping', short: 'Island Hopping', time: '10:30', returnTime: '15:30' },
-        sailing: { name: 'Maddalena Sailing Day', short: 'Coastal Tour', time: '09:30', returnTime: '17:00' },
-        'coastal-breeze': { name: 'Coastal Breeze Sail', short: 'Coastal Breeze', time: '11:00', returnTime: '16:15' },
-        yacht: { name: 'Private Motor Yacht', short: 'Private Yacht', time: '10:00', returnTime: '18:00' },
-        'yacht-sunset': { name: 'Sunset Motor Yacht', short: 'Sunset Yacht', time: '16:00', returnTime: '19:00' }
-    };
 
     const STATUS = {
         available: { label: 'Available', tone: 'success' },
@@ -252,8 +214,8 @@
             ? items.map((item) => `
                 <tr>
                     <td class="is-sticky-col">
-                        <div class="fw-semibold">${escapeHtml(item.experienceShort)}</div>
-                        <div class="text-muted">${escapeHtml(item.experienceName)}</div>
+                        <div class="fw-semibold">${escapeHtml(item.experienceName)}</div>
+                        <div class="text-muted">${escapeHtml(item.experienceShort)}</div>
                     </td>
                     <td>${escapeHtml(item.boatName)}</td>
                     <td>${escapeHtml(item.operator)}</td>
