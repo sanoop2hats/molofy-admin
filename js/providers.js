@@ -278,11 +278,11 @@
                                 </div>
                             </div>
                         </fieldset>`).join('')}
-                    <button type="submit" class="btn btn-primary">Save experience settings</button>
                 </form>
             </section>`;
         modalFooter.innerHTML = `
-            <button type="button" class="btn btn-light" data-modal-close>Cancel</button>`;
+            <button type="button" class="btn btn-light" data-modal-close>Cancel</button>
+            <button type="submit" class="btn btn-primary" form="provider-experience-form">Save experience settings</button>`;
         openModal();
 
         const form = document.getElementById('provider-experience-form');

@@ -235,12 +235,6 @@
     margin: 0;
 }
 
-.provider-experience-editor .btn {
-    width: 100%;
-    justify-content: center;
-    margin-top: 4px;
-}
-
 @media (max-width: 640px) {
     .provider-edit-grid {
         grid-template-columns: 1fr;
