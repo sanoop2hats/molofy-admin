@@ -28,14 +28,15 @@
 }
 
 .provider-avatar {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 10%, transparent);
-    border-radius: var(--radius);
-    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--icon-accent);
+    background: var(--icon-box-bg);
+}
+
+.provider-avatar .icon {
+    width: 1.35rem;
+    height: 1.35rem;
 }
 
 .provider-card-copy {
@@ -104,11 +105,15 @@
 }
 
 .provider-boat-icon {
-    display: grid;
-    place-items: center;
-    color: var(--primary);
-    flex-shrink: 0;
-    margin-top: 1px;
+    width: 2.35rem;
+    height: 2.35rem;
+    color: var(--icon-accent);
+    background: var(--icon-box-bg);
+}
+
+.provider-boat-icon .icon {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 .provider-boat-copy {
@@ -132,7 +137,7 @@
     display: grid;
     gap: 6px;
     margin: 0;
-    padding: 0 0 0 1.85rem;
+    padding: 0 0 0 2.85rem;
     list-style: none;
 }
 
@@ -166,7 +171,7 @@
 }
 
 .provider-experience-seats {
-    color: var(--primary);
+    color: var(--icon-accent);
     font-size: 12px;
     font-weight: var(--font-weight-medium);
 }
@@ -264,7 +269,7 @@
 .provider-cred-icon {
     display: grid;
     place-items: center;
-    color: var(--primary);
+    color: var(--icon-accent);
     flex-shrink: 0;
 }
 

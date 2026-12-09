@@ -322,12 +322,7 @@
     text-decoration: underline;
 }
 
-.bookings-table .btn-view {
-    --btn-color: var(--primary);
-    --btn-bg: color-mix(in srgb, var(--primary) 8%, transparent);
-    --btn-border: transparent;
-    --btn-hover-bg: color-mix(in srgb, var(--primary) 14%, transparent);
-}
+/* View-details icon buttons inherit shared gold styling from style.css */
 
 /* ---------- Footer ---------- */
 .footer {

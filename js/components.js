@@ -41,17 +41,30 @@
         'lock': 'M19 10h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1V9a7 7 0 0 1 14 0zm-2 0V9A5 5 0 0 0 7 9v1zm-6 4v4h2v-4z',
         'refresh': 'M5.463 4.433A9.96 9.96 0 0 1 12 2c5.523 0 10 4.477 10 10c0 2.136-.67 4.116-1.81 5.74L17 12h3a8 8 0 0 0-6.29-7.81l-.69-1.757zm13.074 15.134A9.96 9.96 0 0 1 12 22C6.477 22 2 17.523 2 12c0-2.136.67-4.116 1.81-5.74L7 12H4a8 8 0 0 0 6.29 7.81l.69 1.757z',
         'file-copy': 'M7 6V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3v3c0 .552-.45 1-1.007 1H3.007A1 1 0 0 1 2 21l.003-14c0-.552.45-1 1.007-1zM4.003 8L4 20h10V8zM9 6h8v10h2V4H9z',
-        'ship': 'M4 21a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 .4-.8l8-6a1 1 0 0 1 1.2 0l8 6a1 1 0 0 1 .4.8V20a1 1 0 0 1-1 1zm2-2h12v-5.667L12 8.8l-6 4.533zm5-11V4h2v4z',
+        /* Same boat mark used on the public Molofy site (stroke icon). */
+        'ship': [
+            'M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+            'M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76',
+            'M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6',
+            'M12 10v4M12 2v3'
+        ],
         'phone': 'M9.366 10.682a10.56 10.56 0 0 0 3.952 3.952l.884-1.238a1 1 0 0 1 1.294-.296l2.865 1.433a1 1 0 0 1 .547.89v3.072a1 1 0 0 1-.912.995A16 16 0 0 1 2.5 5.912a1 1 0 0 1 .995-.912h3.072a1 1 0 0 1 .89.547l1.433 2.865a1 1 0 0 1-.295 1.295z',
         'eye-off': 'M17.882 19.297A10.95 10.95 0 0 1 12 21c-5.392 0-9.878-3.88-10.819-9a10.98 10.98 0 0 1 3.34-6.066L1.392 2.808l1.415-1.415l19.799 19.8l-1.415 1.414zM5.935 7.35A8.97 8.97 0 0 0 3.223 12a9.005 9.005 0 0 0 13.201 5.9l-2.028-2.028A4.5 4.5 0 0 1 8.12 9.604zm8.979 2.121L7.572 16.803l-.002.002l-.002.001zm2.618 2.618a4.5 4.5 0 0 0-5.735-5.735L9.55 9.6A2.5 2.5 0 0 1 14.5 12a2.48 2.48 0 0 1-.23 1.05zm3.5-3.5l1.415-1.414A10.95 10.95 0 0 1 22.819 12c-.94 5.12-5.427 9-10.819 9a10.95 10.95 0 0 1-2.087-.2l1.6-1.6A9.005 9.005 0 0 0 20.777 12a8.97 8.97 0 0 0-2.266-4.41z',
         'percent': 'M17.5 21a3.5 3.5 0 1 1 0-7a3.5 3.5 0 0 1 0 7m0-2a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m-11-8a3.5 3.5 0 1 1 0-7a3.5 3.5 0 0 1 0 7m0-2a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3m12.071 11.485l-12-12l1.414-1.414l12 12z',
     };
 
+    const STROKE_ICONS = new Set(['ship']);
     const VIEWPORT_MARGIN = 8;
 
     function injectIconSprite() {
         const symbols = Object.entries(ICON_PATHS)
-            .map(([name, path]) => `<symbol id="ri-${name}" viewBox="0 0 24 24"><path d="${path}"/></symbol>`)
+            .map(([name, def]) => {
+                if (Array.isArray(def)) {
+                    const paths = def.map((path) => `<path d="${path}"/>`).join('');
+                    return `<symbol id="ri-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</symbol>`;
+                }
+                return `<symbol id="ri-${name}" viewBox="0 0 24 24"><path d="${def}"/></symbol>`;
+            })
             .join('');
         document.body.insertAdjacentHTML(
             'afterbegin',
@@ -60,7 +73,8 @@
     }
 
     function icon(name, className = '') {
-        return `<svg class="icon ${className}" aria-hidden="true"><use href="#ri-${name}"></use></svg>`;
+        const strokeClass = STROKE_ICONS.has(name) ? ' is-stroke' : '';
+        return `<svg class="icon${strokeClass} ${className}" aria-hidden="true"><use href="#ri-${name}"></use></svg>`;
     }
 
     function escapeHtml(value) {

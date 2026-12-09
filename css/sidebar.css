@@ -136,6 +136,7 @@
     display: block;
     font-size: var(--sidenav-item-icon-size);
     line-height: var(--sidenav-item-icon-size);
+    color: #fff;
 }
 
 .menu-icon .icon {

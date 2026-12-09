@@ -139,8 +139,8 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    color: var(--primary);
-    background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+    color: var(--icon-accent);
+    background-color: var(--icon-box-bg);
     border-radius: var(--radius);
 }
 

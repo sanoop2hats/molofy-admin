@@ -116,12 +116,7 @@
     background-color: color-mix(in srgb, var(--danger) 10%, var(--tertiary-bg));
 }
 
-.btn-view {
-    --btn-color: var(--primary);
-    --btn-bg: color-mix(in srgb, var(--primary) 8%, transparent);
-    --btn-border: transparent;
-    --btn-hover-bg: color-mix(in srgb, var(--primary) 14%, transparent);
-}
+/* View-details icon buttons inherit shared gold styling from style.css */
 
 /* ---------- Details drawer ---------- */
 .drawer-backdrop {

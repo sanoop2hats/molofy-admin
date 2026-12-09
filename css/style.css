@@ -6,6 +6,10 @@
 :root {
     --primary: #0c2340;
     --secondary: #d4a63c;
+    --gold: #d4a63c;
+    --gold-soft: color-mix(in srgb, #d4a63c 16%, transparent);
+    --icon-accent: var(--gold);
+    --icon-box-bg: var(--gold-soft);
     --success: #24924f;
     --info: #3c5675;
     --danger: #c43d3d;
@@ -161,6 +165,24 @@ ol {
     vertical-align: -0.125em;
 }
 
+.icon.is-stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Shared soft gold icon tiles used across pages */
+.icon-box {
+    display: grid;
+    place-items: center;
+    color: var(--icon-accent);
+    background: var(--icon-box-bg);
+    border-radius: var(--radius);
+    flex-shrink: 0;
+}
+
 .visually-hidden {
     position: absolute !important;
     width: 1px !important;
@@ -253,9 +275,27 @@ ol {
 
 .btn-light {
     --btn-color: var(--heading-color);
-    --btn-bg: var(--tertiary-bg);
-    --btn-border: var(--tertiary-bg);
-    --btn-hover-border: var(--border-color);
+    --btn-bg: #fff;
+    --btn-border: var(--border-color);
+    --btn-hover-color: var(--heading-color);
+    --btn-hover-bg: var(--icon-box-bg);
+    --btn-hover-border: color-mix(in srgb, var(--gold) 40%, var(--border-color));
+}
+
+.btn-light.btn-icon,
+.btn-view.btn-icon {
+    --btn-color: var(--icon-accent);
+    --btn-bg: #fff;
+    --btn-border: var(--border-color);
+    --btn-hover-color: var(--primary);
+    --btn-hover-bg: var(--icon-box-bg);
+    --btn-hover-border: color-mix(in srgb, var(--gold) 40%, var(--border-color));
+}
+
+.btn-light.btn-icon .icon,
+.btn-view.btn-icon .icon {
+    width: 1.15rem;
+    height: 1.15rem;
 }
 
 .btn-link {
@@ -338,7 +378,7 @@ textarea.form-control {
 }
 
 /* ---------- Badges and tones ---------- */
-.tone-primary { --tone: var(--primary); }
+.tone-primary { --tone: var(--gold); }
 .tone-secondary { --tone: var(--secondary); }
 .tone-success { --tone: var(--success); }
 .tone-info { --tone: var(--info); }

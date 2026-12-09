@@ -141,7 +141,7 @@
                 ${provider.boats.map((boat) => `
                     <li class="provider-boat">
                         <div class="provider-boat-head">
-                            <span class="provider-boat-icon" aria-hidden="true">${icon('ship')}</span>
+                            <span class="provider-boat-icon icon-box" aria-hidden="true">${icon('ship')}</span>
                             <div class="provider-boat-copy">
                                 <strong>${escapeHtml(boat.boatName)}</strong>
                                 <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.boatSize)} · Up to ${boat.capacity} guests</span>
@@ -169,7 +169,7 @@
         listHost.innerHTML = PROVIDERS.map((provider) => `
             <article class="provider-card" data-provider="${escapeHtml(provider.id)}">
                 <div class="provider-card-head">
-                    <span class="provider-avatar" aria-hidden="true">${icon('ship')}</span>
+                    <span class="provider-avatar icon-box" aria-hidden="true">${icon('ship')}</span>
                     <div class="provider-card-copy">
                         <h3>${escapeHtml(provider.name)}</h3>
                         <p>${escapeHtml(fleetSummary(provider))}</p>
