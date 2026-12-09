@@ -1,7 +1,7 @@
 /* ==========================================================================
    Shared operators, boats and experiences used across admin pages.
-   Currently one boat per operator with multiple experiences; helpers already
-   support multiple boats per operator when that data is added.
+   Currently one boat and one experience per operator; helpers already
+   support multiple boats/experiences when that data is added.
    ========================================================================== */
 (function () {
     'use strict';
@@ -29,7 +29,7 @@
             boatType: 'Catamaran',
             boatSize: 'Large boat',
             capacity: 300,
-            experiences: ['caribbean', 'island-hopping']
+            experiences: ['caribbean']
         },
         {
             id: 'gallura',
@@ -38,7 +38,7 @@
             boatType: 'Sailing yacht',
             boatSize: 'Small boat',
             capacity: 12,
-            experiences: ['sailing', 'coastal-breeze']
+            experiences: ['sailing']
         },
         {
             id: 'smeralda',
@@ -47,7 +47,7 @@
             boatType: 'Motor yacht',
             boatSize: 'Small boat',
             capacity: 12,
-            experiences: ['yacht', 'yacht-sunset']
+            experiences: ['yacht']
         }
     ];
 
@@ -64,18 +64,6 @@
             returnTime: '16:30',
             onlineLimit: 40
         },
-        'island-hopping': {
-            id: 'island-hopping',
-            name: 'Maddalena Island Hopping',
-            short: 'Island Hopping',
-            operator: 'maddalena-sea-tours',
-            boatId: 'maddalena',
-            priceAdult: 150,
-            priceChild: 130,
-            time: '10:30',
-            returnTime: '15:30',
-            onlineLimit: 35
-        },
         sailing: {
             id: 'sailing',
             name: 'Maddalena Sailing Day',
@@ -88,18 +76,6 @@
             returnTime: '17:00',
             onlineLimit: 12
         },
-        'coastal-breeze': {
-            id: 'coastal-breeze',
-            name: 'Coastal Breeze Sail',
-            short: 'Coastal Breeze',
-            operator: 'gallura-sailing',
-            boatId: 'gallura',
-            priceAdult: 135,
-            priceChild: 95,
-            time: '11:00',
-            returnTime: '16:15',
-            onlineLimit: 10
-        },
         yacht: {
             id: 'yacht',
             name: 'Private Motor Yacht',
@@ -111,18 +87,6 @@
             time: '10:00',
             returnTime: '18:00',
             onlineLimit: 12
-        },
-        'yacht-sunset': {
-            id: 'yacht-sunset',
-            name: 'Sunset Motor Yacht',
-            short: 'Sunset Yacht',
-            operator: 'smeralda-yachts',
-            boatId: 'smeralda',
-            priceAdult: 240,
-            priceChild: 160,
-            time: '16:00',
-            returnTime: '19:00',
-            onlineLimit: 10
         }
     };
 

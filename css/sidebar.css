@@ -99,6 +99,7 @@
     white-space: nowrap;
     cursor: default;
     pointer-events: none;
+    margin-top: 16px;
 }
 
 .side-nav > .side-nav-item {
@@ -130,6 +131,18 @@
 .side-nav-item.active > .side-nav-link {
     color: var(--sidenav-item-active-color);
     background-color: var(--sidenav-item-active-bg);
+    font-weight: var(--font-weight-medium);
+}
+
+.side-nav-item.active > .side-nav-link::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--gold);
 }
 
 .menu-icon {

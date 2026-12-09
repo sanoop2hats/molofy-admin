@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-sidenav-size="on-hover-active">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cancellation Settings | Molofy Admin</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Momo+Trust+Sans:wght@200..800&family=Playfair+Display:wght@700&display=swap">
+
+    <script>
+        /* Applies the saved sidebar size before first paint so the page never flashes the wrong layout. */
+        (function () {
+            var STORAGE_KEY = 'molofy-admin-layout';
+            var DEFAULTS = { sidenavSize: 'on-hover-active' };
+            var root = document.documentElement;
+
+            function load() {
+                try {
+                    return Object.assign({}, DEFAULTS, JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}'));
+                } catch (e) {
+                    return Object.assign({}, DEFAULTS);
+                }
+            }
+
+            function responsiveSidenavSize(config) {
+                var width = window.innerWidth;
+                if (width <= 992) return 'offcanvas';
+                if (width <= 1140) return 'condensed';
+                return config.sidenavSize;
+            }
+
+            function apply(config) {
+                root.setAttribute('data-sidenav-size', responsiveSidenavSize(config));
+            }
+
+            window.MolofyLayout = {
+                STORAGE_KEY: STORAGE_KEY,
+                load: load,
+                apply: apply
+            };
+            apply(load());
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css?v=20">
+    <link rel="stylesheet" href="css/sidebar.css?v=16">
+    <link rel="stylesheet" href="css/dashboard.css?v=12">
+    <link rel="stylesheet" href="css/cancellation-settings.css?v=1">
+    <link rel="stylesheet" href="css/responsive.css?v=10">
+
+    <script src="js/components.js?v=20" defer></script>
+    <script src="js/cancellation-settings.js?v=1" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+    <div class="wrapper">
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+            <div class="topbar-menu">
+                <div class="topbar-group">
+                    <a href="index.html" class="logo-topbar brand" aria-label="Molofy home">
+                        <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
+                        <span class="brand-name logo-lg">MOLOFY</span>
+                    </a>
+
+                    <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
+                        data-action="toggle-sidenav" aria-label="Toggle sidebar">
+                        <svg class="icon"><use href="#ri-menu"></use></svg>
+                    </button>
+                </div>
+
+                <div class="topbar-group">
+                    <div class="topbar-item" id="language-selector">
+                        <div class="dropdown">
+                            <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
+                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
+                                <span id="selected-language-code">EN</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en" data-flag="us"><img src="assets/images/flags/us.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>English</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de" data-flag="de"><img src="assets/images/flags/de.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Deutsch</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it" data-flag="it"><img src="assets/images/flags/it.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Italiano</span></button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="topbar-item nav-user">
+                        <div class="dropdown">
+                            <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
+                                <img src="assets/images/users/user-1.jpg" width="32" height="32" class="rounded-circle nav-user-avatar" alt="">
+                                <span class="nav-user-name">
+                                    <span class="nav-user-title" data-user-name>Test User</span>
+                                    <svg class="icon"><use href="#ri-arrow-down"></use></svg>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu">
+                                <li class="dropdown-header"><h6 class="text-overflow" data-user-email>test@example.com</h6></li>
+                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem" data-action="logout">
+                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Log out</span></button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside class="sidenav-menu" id="sidenav" aria-label="Main navigation">
+            <a href="index.html" class="logo brand" aria-label="Molofy home">
+                <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
+                <span class="brand-name logo-lg">MOLOFY</span>
+            </a>
+
+            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Pin or unpin sidebar">
+                <span class="btn-on-hover-icon"></span>
+            </button>
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
+                <svg class="icon"><use href="#ri-menu"></use></svg>
+            </button>
+
+            <div class="sidenav-scroll">
+                <ul class="side-nav">
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="index.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-dashboard"></use></svg></span>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="bookings.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-file-list"></use></svg></span>
+                            <span class="menu-text">Booking list</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="departures.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar"></use></svg></span>
+                            <span class="menu-text">Departures &amp; Availability</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="providers.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-ship"></use></svg></span>
+                            <span class="menu-text">Providers</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-title">Settings</li>
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" href="deposit-settings.html">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-percent"></use></svg></span>
+                            <span class="menu-text">Deposit Settings</span>
+                        </a>
+                    </li>
+                    <li class="side-nav-item active">
+                        <a class="side-nav-link active" href="cancellation-settings.html" aria-current="page">
+                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar-close"></use></svg></span>
+                            <span class="menu-text">Cancellation Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+                <!-- Page content -->
+        <div class="content-page">
+            <main class="container-fluid">
+                <div class="page-title-head">
+                    <div>
+                        <h4 class="page-main-title">Cancellation Settings</h4>
+                        <p class="page-subtitle text-muted mb-0">Define the free cancellation window and default refund behaviour.</p>
+                    </div>
+                    <nav aria-label="Breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="index.html">Molofy</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Cancellation Settings</li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <div class="cancellation-settings-layout">
+                    <section class="card cancellation-settings-card" aria-labelledby="cancellation-settings-title">
+                        <div class="card-header">
+                            <h4 class="card-title" id="cancellation-settings-title">Cancellation Settings</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="cancellation-settings-form" autocomplete="off">
+                                <div class="form-field">
+                                    <label class="form-label" for="free-cancellation-hours">Free cancellation period</label>
+                                    <div class="input-affix">
+                                        <input type="number" class="form-control" id="free-cancellation-hours"
+                                            name="freeHours" min="1" max="720" step="1" value="24" required>
+                                        <span class="input-affix-suffix" id="free-cancellation-suffix">Hours before departure</span>
+                                    </div>
+                                </div>
+
+                                <div class="cancellation-policy-list" aria-label="Refund rules">
+                                    <div class="cancellation-policy-item">
+                                        <span class="cancellation-policy-icon is-success" aria-hidden="true">
+                                            <svg class="icon"><use href="#ri-check"></use></svg>
+                                        </span>
+                                        <div class="cancellation-policy-copy">
+                                            <strong>Within the free cancellation period</strong>
+                                            <span>Full deposit refund.</span>
+                                        </div>
+                                    </div>
+                                    <div class="cancellation-policy-item">
+                                        <span class="cancellation-policy-icon is-info" aria-hidden="true">
+                                            <svg class="icon"><use href="#ri-info"></use></svg>
+                                        </span>
+                                        <div class="cancellation-policy-copy">
+                                            <strong>After the cancellation deadline / No-show</strong>
+                                            <span>No refund by default, unless the administrator approves a justified exception.</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <svg class="icon" aria-hidden="true"><use href="#ri-info"></use></svg>
+                                    <div>Cancellations are processed manually by the administrator. Setting changes apply to new bookings only.</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary cancellation-save-btn">Save settings</button>
+                                <p class="cancellation-audit" id="cancellation-audit">All settings changes must be recorded with the administrator and timestamp.</p>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <span><span id="footer-year">2026</span> © Molofy</span>
+            </footer>
+        </div>
+    </div>
+
+    <div class="sidenav-backdrop" data-action="close-sidenav"></div>
+</body>
+
+</html>

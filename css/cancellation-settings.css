@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Cancellation Settings
+   ========================================================================== */
+
+.page-subtitle {
+    margin-top: 2px;
+    font-size: var(--font-size-base);
+}
+
+.cancellation-settings-layout {
+    max-width: 640px;
+}
+
+.cancellation-settings-card .card-body {
+    display: grid;
+    gap: 4px;
+}
+
+.input-affix {
+    position: relative;
+}
+
+.input-affix .form-control {
+    padding-right: 11.5rem;
+}
+
+.input-affix-suffix {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    transform: translateY(-50%);
+    color: var(--muted-color);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.cancellation-policy-list {
+    display: grid;
+    gap: 12px;
+    margin: 8px 0 12px;
+}
+
+.cancellation-policy-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: color-mix(in srgb, var(--tertiary-bg) 65%, #fff);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.cancellation-policy-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+}
+
+.cancellation-policy-icon .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.cancellation-policy-icon.is-success {
+    color: #1b7a4e;
+    background: color-mix(in srgb, #1b7a4e 12%, #fff);
+}
+
+.cancellation-policy-icon.is-info {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, #fff);
+}
+
+.cancellation-policy-copy strong {
+    display: block;
+    color: var(--heading-color);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+}
+
+.cancellation-policy-copy span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted-color);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.alert {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0 14px;
+    padding: 12px;
+    border-radius: var(--radius);
+}
+
+.alert-info {
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.alert .icon {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 1px;
+}
+
+.cancellation-audit {
+    margin: 0;
+    padding-top: 4px;
+    color: var(--muted-color);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.cancellation-save-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+}

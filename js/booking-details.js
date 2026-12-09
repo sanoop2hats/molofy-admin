@@ -39,30 +39,15 @@
             { date: '2026-12-14', time: '09:00', seats: 8 },
             { date: '2026-12-15', time: '09:00', seats: 4 }
         ],
-        'island-hopping': [
-            { date: '2026-12-13', time: '10:30', seats: 11 },
-            { date: '2026-12-14', time: '10:30', seats: 5 },
-            { date: '2026-12-16', time: '10:30', seats: 9 }
-        ],
         sailing: [
             { date: '2026-12-13', time: '09:30', seats: 10 },
             { date: '2026-12-14', time: '08:45', seats: 6 },
             { date: '2026-12-16', time: '09:30', seats: 3 }
         ],
-        'coastal-breeze': [
-            { date: '2026-12-13', time: '11:00', seats: 8 },
-            { date: '2026-12-15', time: '11:00', seats: 7 },
-            { date: '2026-12-17', time: '11:00', seats: 4 }
-        ],
         yacht: [
             { date: '2026-12-13', time: '10:00', seats: 9 },
             { date: '2026-12-15', time: '10:00', seats: 7 },
             { date: '2026-12-17', time: '10:00', seats: 2 }
-        ],
-        'yacht-sunset': [
-            { date: '2026-12-14', time: '16:00', seats: 6 },
-            { date: '2026-12-16', time: '16:00', seats: 5 },
-            { date: '2026-12-18', time: '16:00', seats: 3 }
         ]
     };
 

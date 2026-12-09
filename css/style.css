@@ -2,7 +2,7 @@
    Molofy Admin - base styles, design tokens, topbar and shared UI
    ========================================================================== */
 
-/* ---------- Design tokens (Molofy brand: navy, gold and cream) ---------- */
+/* ---------- Design tokens (Dhonu-like light chrome + Molofy accents) ---------- */
 :root {
     --primary: #0c2340;
     --secondary: #d4a63c;
@@ -10,10 +10,10 @@
     --gold-soft: color-mix(in srgb, #d4a63c 16%, transparent);
     --icon-accent: var(--gold);
     --icon-box-bg: var(--gold-soft);
-    --success: #24924f;
-    --info: #3c5675;
-    --danger: #c43d3d;
-    --dark: #0c2340;
+    --success: #63a361;
+    --info: #3fc1c9;
+    --danger: #e74c5c;
+    --dark: #313a46;
 
     --primary-hover: #081b31;
 
@@ -21,31 +21,31 @@
     --font-secondary: "Hanken Grotesk", sans-serif;
     --font-brand: "Playfair Display", Georgia, "Times New Roman", serif;
     --font-size-base: 0.8125rem;
-    --font-size-md: 16px;
-    --font-size-lg: 17px;
-    --font-size-xl: 20px;
-    --font-size-xxl: 24px;
+    --font-size-md: 14px;
+    --font-size-lg: 15px;
+    --font-size-xl: 16px;
+    --font-size-xxl: 20px;
     --font-weight-medium: 500;
     --font-weight-semibold: 500;
     --font-weight-bold: 700;
 
-    --body-bg: #fcf8f1;
-    --body-color: #46546a;
-    --heading-color: #0c2340;
-    --emphasis-color: #46546abf;
-    --muted-color: #7c879a;
+    --body-bg: #f9f9f9;
+    --body-color: #4c4c5c;
+    --heading-color: #313a46;
+    --emphasis-color: rgba(76, 76, 92, 0.75);
+    --muted-color: #8a969c;
     --surface-bg: #fff;
-    --tertiary-bg: #f6efe2;
+    --tertiary-bg: #f6f7fb;
     --border-color: #e7e9eb;
     --card-border-color: #e7e9eb;
     --card-border-width: 1px;
 
     --radius: 0.5rem;
     --radius-xl: 1rem;
-    --box-shadow: 0 1px 2px 0 #0c23400d, 0 3px 10px 0 #0c23400a;
+    --box-shadow: 0 1px 2px 0 rgba(130, 143, 163, 0.15);
     --card-shadow: var(--box-shadow);
-    --box-shadow-sm: 0 0.75rem 6rem #0c234008;
-    --box-shadow-lg: 0 14px 34px -14px #0c234038;
+    --box-shadow-sm: 0 0.75rem 6rem rgba(56, 65, 74, 0.03);
+    --box-shadow-lg: 0 0.25rem 1rem rgba(76, 76, 92, 0.2);
 
     --topbar-height: 65px;
     --sidenav-width: 240px;
@@ -59,24 +59,24 @@
     --sidenav-item-font-size: 0.9125rem;
     --sidenav-item-font-weight: 400;
 
-    --spacer: 32px;
+    --spacer: 24px;
 }
 
-/* Sidebar and topbar: Molofy navy */
+/* Sidebar and topbar: primary blue chrome */
 :root {
-    --sidenav-bg: #0c2340;
-    --sidenav-border-color: #0c2340;
+    --sidenav-bg: var(--primary);
+    --sidenav-border-color: color-mix(in srgb, #fff 12%, transparent);
     --sidenav-brand-color: #fff;
-    --sidenav-item-color: #a9b6c8;
-    --sidenav-item-hover-color: #e7c77c;
-    --sidenav-item-hover-bg: #163556;
-    --sidenav-item-active-color: #d4a63c;
-    --sidenav-item-active-bg: #163556;
+    --sidenav-item-color: rgba(255, 255, 255, 0.62);
+    --sidenav-item-hover-color: #fff;
+    --sidenav-item-hover-bg: rgba(255, 255, 255, 0.08);
+    --sidenav-item-active-color: #fff;
+    --sidenav-item-active-bg: rgba(255, 255, 255, 0.12);
 
-    --topbar-bg: #0c2340;
+    --topbar-bg: var(--primary);
     --topbar-brand-color: #fff;
-    --topbar-item-color: #a9b6c8;
-    --topbar-item-hover-color: #e7c77c;
+    --topbar-item-color: rgba(255, 255, 255, 0.75);
+    --topbar-item-hover-color: #fff;
 }
 
 /* ---------- Base ---------- */
@@ -101,7 +101,7 @@ body {
     font-weight: 400;
     line-height: 1.5;
     color: var(--body-color);
-    background-color:#f9f9f9;
+    background-color: var(--body-bg);
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
@@ -260,8 +260,10 @@ ol {
 .btn-default {
     --btn-color: var(--topbar-item-color);
     --btn-hover-color: var(--topbar-item-hover-color);
-    --btn-border: #ffffff1a;
-    --btn-hover-border: #ffffff40;
+    --btn-bg: transparent;
+    --btn-hover-bg: rgba(255, 255, 255, 0.1);
+    --btn-border: color-mix(in srgb, #fff 18%, transparent);
+    --btn-hover-border: color-mix(in srgb, #fff 28%, transparent);
 }
 
 .btn-primary {
@@ -489,6 +491,7 @@ textarea.form-control {
     height: var(--topbar-height);
     margin-inline-start: var(--sidenav-width);
     background: var(--topbar-bg);
+    box-shadow: var(--box-shadow);
     transition: margin 0.25s ease-in-out;
 }
 
@@ -497,7 +500,7 @@ textarea.form-control {
     display: flex;
     justify-content: space-between;
     padding-inline: 1.5rem;
-    border-bottom: var(--card-border-width) dashed var(--card-border-color);
+    border-bottom: var(--card-border-width) solid color-mix(in srgb, #fff 10%, transparent);
 }
 
 .topbar-group {
