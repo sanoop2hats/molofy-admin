@@ -61,7 +61,8 @@
             priceAdult: 150,
             priceChild: 130,
             time: '09:00',
-            returnTime: '16:30'
+            returnTime: '16:30',
+            onlineLimit: 40
         },
         'island-hopping': {
             id: 'island-hopping',
@@ -72,7 +73,8 @@
             priceAdult: 150,
             priceChild: 130,
             time: '10:30',
-            returnTime: '15:30'
+            returnTime: '15:30',
+            onlineLimit: 35
         },
         sailing: {
             id: 'sailing',
@@ -83,7 +85,8 @@
             priceAdult: 135,
             priceChild: 95,
             time: '09:30',
-            returnTime: '17:00'
+            returnTime: '17:00',
+            onlineLimit: 12
         },
         'coastal-breeze': {
             id: 'coastal-breeze',
@@ -94,7 +97,8 @@
             priceAdult: 135,
             priceChild: 95,
             time: '11:00',
-            returnTime: '16:15'
+            returnTime: '16:15',
+            onlineLimit: 10
         },
         yacht: {
             id: 'yacht',
@@ -105,7 +109,8 @@
             priceAdult: 240,
             priceChild: 160,
             time: '10:00',
-            returnTime: '18:00'
+            returnTime: '18:00',
+            onlineLimit: 12
         },
         'yacht-sunset': {
             id: 'yacht-sunset',
@@ -116,7 +121,8 @@
             priceAdult: 240,
             priceChild: 160,
             time: '16:00',
-            returnTime: '19:00'
+            returnTime: '19:00',
+            onlineLimit: 10
         }
     };
 

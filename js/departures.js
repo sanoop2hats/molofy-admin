@@ -32,23 +32,27 @@
                 date.setDate(start.getDate() + day);
                 const iso = date.toISOString().slice(0, 10);
                 const weekday = date.getDay();
-                boat.experiences.forEach((experienceId, index) => {
+                boat.experiences.forEach((experienceId) => {
                     const experience = EXPERIENCES[experienceId];
                     const seed = hash(`${boat.id}|${iso}|${experienceId}`);
                     const closed = weekday === 0 || (seed % 17 === 0);
-                    const allocated = boat.capacity;
+                    /* Calendar availability uses the experience online seat limit, not full boat capacity. */
+                    const allocated = Math.min(experience.onlineLimit || boat.capacity, boat.capacity);
                     const sold = closed ? 0 : seed % (allocated + 1);
-                    const held = closed || sold === allocated ? 0 : seed % 3;
+                    const held = closed || sold === allocated ? 0 : Math.min(seed % 3, allocated - sold);
                     const remaining = Math.max(allocated - sold - held, 0);
+                    const limitedThreshold = Math.max(1, Math.min(3, Math.ceil(allocated * 0.15)));
                     let status = 'available';
                     if (closed) status = 'closed';
                     else if (remaining === 0) status = 'soldout';
-                    else if (remaining <= 3) status = 'limited';
+                    else if (remaining <= limitedThreshold) status = 'limited';
                     items.push({
                         id: `${boat.id}-${iso}-${experienceId}`,
                         boatId: boat.id,
                         boatName: boat.boatName,
                         boatType: boat.boatType,
+                        boatCapacity: boat.capacity,
+                        onlineLimit: allocated,
                         operator: boat.operator,
                         experienceId,
                         experienceName: experience.name,
@@ -291,12 +295,13 @@
     function actionPanelHtml(item) {
         if (activeAction === 'adjust') {
             const min = item.sold + item.held;
+            const max = item.boatCapacity;
             return `
                 <div class="action-panel-body">
-                    <p class="text-muted">You cannot reduce allocation below seats already sold or held (${min}).</p>
+                    <p class="text-muted">Availability starts from the experience online seat limit (${item.onlineLimit}). You cannot go below sold or held seats (${min}) or above boat capacity (${max}).</p>
                     <div class="form-field mb-0">
                         <label class="form-label" for="adjust-seats">Allocated seats *</label>
-                        <input type="number" class="form-control" id="adjust-seats" min="${min}" value="${item.allocated}">
+                        <input type="number" class="form-control" id="adjust-seats" min="${min}" max="${max}" value="${item.allocated}">
                     </div>
                 </div>
                 <div class="action-panel-footer">
@@ -382,9 +387,9 @@
 
         modalBody.innerHTML = `
             <div class="kpi-grid departure-kpi-grid">
+                <div class="kpi"><div class="kpi-body"><span class="kpi-label">Online seat limit</span><p class="kpi-value">${item.onlineLimit}</p></div></div>
                 <div class="kpi"><div class="kpi-body"><span class="kpi-label">Allocated seats</span><p class="kpi-value">${item.allocated}</p></div></div>
                 <div class="kpi"><div class="kpi-body"><span class="kpi-label">Sold seats</span><p class="kpi-value">${item.sold}</p></div></div>
-                <div class="kpi"><div class="kpi-body"><span class="kpi-label">Held seats</span><p class="kpi-value">${item.held}</p></div></div>
                 <div class="kpi"><div class="kpi-body"><span class="kpi-label">Remaining seats</span><p class="kpi-value">${item.remaining}</p></div></div>
             </div>
             <div class="seat-chips">
@@ -397,6 +402,8 @@
                 <dl class="summary-rows">
                     ${[
                         ['Boat', escapeHtml(item.boatName)],
+                        ['Boat capacity', `${item.boatCapacity} guests`],
+                        ['Online seat limit', `${item.onlineLimit} seats`],
                         ['Operator / Provider', escapeHtml(item.operator)],
                         ['Departure date', dayFmt.format(new Date(`${item.date}T00:00:00`))],
                         ['Departure status', badge(item.status)],
@@ -533,14 +540,20 @@
             if (action === 'save-adjust') {
                 const value = Number(document.getElementById('adjust-seats').value);
                 const min = item.sold + item.held;
+                const max = item.boatCapacity;
                 if (!Number.isFinite(value) || value < min) {
                     showToast(`Allocation cannot go below sold and held seats (${min}).`);
                     return;
                 }
+                if (value > max) {
+                    showToast(`Allocation cannot exceed boat capacity (${max}).`);
+                    return;
+                }
                 item.allocated = value;
                 item.remaining = Math.max(item.allocated - item.sold - item.held, 0);
+                const limitedThreshold = Math.max(1, Math.min(3, Math.ceil(item.allocated * 0.15)));
                 if (item.status !== 'closed') {
-                    item.status = item.remaining === 0 ? 'soldout' : item.remaining <= 3 ? 'limited' : 'available';
+                    item.status = item.remaining === 0 ? 'soldout' : item.remaining <= limitedThreshold ? 'limited' : 'available';
                 }
                 activeAction = null;
                 showToast('Seat allocation updated.');

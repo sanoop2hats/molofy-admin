@@ -12,10 +12,6 @@
             contactName: 'Giulia Serra',
             email: 'ops@maddalenaseatours.it',
             phone: '+39 0789 123456',
-            maxOnlineSeats: {
-                caribbean: 40,
-                'island-hopping': 35
-            },
             paymentMethods: ['Cash', 'Card terminal', 'Bank transfer'],
             scanLink: 'https://scan.molofy.com/o/mst-7f3a9c',
             scanPin: '482913'
@@ -24,10 +20,6 @@
             contactName: 'Marco Piras',
             email: 'crew@gallurasailing.it',
             phone: '+39 0789 654321',
-            maxOnlineSeats: {
-                sailing: 12,
-                'coastal-breeze': 10
-            },
             paymentMethods: ['Cash', 'Card terminal'],
             scanLink: 'https://scan.molofy.com/o/gs-21bd84',
             scanPin: '719045'
@@ -36,10 +28,6 @@
             contactName: 'Elena Contini',
             email: 'desk@smeraldayachts.it',
             phone: '+39 0789 998877',
-            maxOnlineSeats: {
-                yacht: 12,
-                'yacht-sunset': 10
-            },
             paymentMethods: ['Cash', 'Card terminal', 'Invoice'],
             scanLink: 'https://scan.molofy.com/o/sy-90e1c2',
             scanPin: '306278'
@@ -90,8 +78,8 @@
         return `${boatLabel} · ${experienceLabel}`;
     }
 
-    function seatLimitFor(provider, experienceId, boatCapacity) {
-        const value = provider.maxOnlineSeats[experienceId];
+    function seatLimitFor(experience, boatCapacity) {
+        const value = experience.onlineLimit;
         if (Number.isFinite(value)) return value;
         return Math.min(boatCapacity, 12);
     }
@@ -170,7 +158,7 @@
                                         <span class="provider-experience-name">${escapeHtml(experience.name)}</span>
                                         <span class="provider-experience-meta">${escapeHtml(experience.time)}–${escapeHtml(experience.returnTime)}</span>
                                     </div>
-                                    <span class="provider-experience-seats">Online limit ${seatLimitFor(provider, experience.id, boat.capacity)}</span>
+                                    <span class="provider-experience-seats">Online limit ${seatLimitFor(experience, boat.capacity)}</span>
                                 </li>`).join('')}
                         </ul>
                     </li>`).join('')}
@@ -291,7 +279,7 @@
                                     <label class="form-label" for="exp-seats-${escapeHtml(experience.id)}">Online seat limit</label>
                                     <input type="number" class="form-control" id="exp-seats-${escapeHtml(experience.id)}"
                                         name="seats-${escapeHtml(experience.id)}" min="1" max="${boat.capacity}" step="1"
-                                        value="${seatLimitFor(provider, experience.id, boat.capacity)}" required>
+                                        value="${seatLimitFor(experience, boat.capacity)}" required>
                                 </div>
                             </div>
                         </fieldset>`).join('')}
@@ -350,7 +338,7 @@
                 const seatsInput = fieldset.querySelector('input[type="number"]');
                 match.experience.time = timeInput.value;
                 match.experience.returnTime = returnInput.value;
-                provider.maxOnlineSeats[match.experience.id] = Number(seatsInput.value);
+                match.experience.onlineLimit = Number(seatsInput.value);
             });
 
             showToast(`Experience settings saved for ${boat.boatName}.`);
