@@ -101,19 +101,10 @@
     text-decoration: underline;
 }
 
-.bookings-list-table tr.is-unresolved {
-    background-color: color-mix(in srgb, var(--danger) 7%, transparent);
-}
-
 .bookings-list-table tr.is-unresolved .is-sticky-col {
-    background-color: color-mix(in srgb, var(--danger) 7%, var(--surface-bg));
     box-shadow:
         inset 3px 0 0 var(--danger),
         6px 0 10px -8px color-mix(in srgb, var(--primary) 35%, transparent);
-}
-
-.bookings-list-table tr.is-unresolved:hover .is-sticky-col {
-    background-color: color-mix(in srgb, var(--danger) 10%, var(--tertiary-bg));
 }
 
 /* View-details icon buttons inherit shared gold styling from style.css */
