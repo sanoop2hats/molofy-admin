@@ -5,14 +5,17 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
-    const { OPERATORS } = window.MolofyCatalog;
+    const { OPERATORS, boatsForOperator, experiencesForBoat } = window.MolofyCatalog;
 
     const PROVIDER_EXTRAS = {
         'maddalena-sea-tours': {
             contactName: 'Giulia Serra',
             email: 'ops@maddalenaseatours.it',
             phone: '+39 0789 123456',
-            maxOnlineSeats: 40,
+            maxOnlineSeats: {
+                caribbean: 40,
+                'island-hopping': 35
+            },
             paymentMethods: ['Cash', 'Card terminal', 'Bank transfer'],
             scanLink: 'https://scan.molofy.com/o/mst-7f3a9c',
             scanPin: '482913'
@@ -21,7 +24,10 @@
             contactName: 'Marco Piras',
             email: 'crew@gallurasailing.it',
             phone: '+39 0789 654321',
-            maxOnlineSeats: 12,
+            maxOnlineSeats: {
+                sailing: 12,
+                'coastal-breeze': 10
+            },
             paymentMethods: ['Cash', 'Card terminal'],
             scanLink: 'https://scan.molofy.com/o/gs-21bd84',
             scanPin: '719045'
@@ -30,21 +36,28 @@
             contactName: 'Elena Contini',
             email: 'desk@smeraldayachts.it',
             phone: '+39 0789 998877',
-            maxOnlineSeats: 12,
+            maxOnlineSeats: {
+                yacht: 12,
+                'yacht-sunset': 10
+            },
             paymentMethods: ['Cash', 'Card terminal', 'Invoice'],
             scanLink: 'https://scan.molofy.com/o/sy-90e1c2',
             scanPin: '306278'
         }
     };
 
-    const PROVIDERS = Object.values(OPERATORS).map((operator) => ({
-        id: operator.id,
-        name: operator.name,
-        boatName: operator.boatName,
-        boatSize: operator.boatSize,
-        capacity: operator.capacity,
-        ...PROVIDER_EXTRAS[operator.id]
-    }));
+    const PROVIDERS = Object.values(OPERATORS).map((operator) => {
+        const boats = boatsForOperator(operator.id).map((boat) => ({
+            ...boat,
+            experiences: experiencesForBoat(boat.id)
+        }));
+        return {
+            id: operator.id,
+            name: operator.name,
+            boats,
+            ...PROVIDER_EXTRAS[operator.id]
+        };
+    });
 
     let selectedId = null;
     let modalMode = null;
@@ -59,6 +72,28 @@
 
     function findProvider(id) {
         return PROVIDERS.find((item) => item.id === id);
+    }
+
+    function findExperience(provider, experienceId) {
+        for (const boat of provider.boats) {
+            const experience = boat.experiences.find((item) => item.id === experienceId);
+            if (experience) return { boat, experience };
+        }
+        return null;
+    }
+
+    function fleetSummary(provider) {
+        const boatCount = provider.boats.length;
+        const experienceCount = provider.boats.reduce((sum, boat) => sum + boat.experiences.length, 0);
+        const boatLabel = boatCount === 1 ? '1 boat' : `${boatCount} boats`;
+        const experienceLabel = experienceCount === 1 ? '1 experience' : `${experienceCount} experiences`;
+        return `${boatLabel} · ${experienceLabel}`;
+    }
+
+    function seatLimitFor(provider, experienceId, boatCapacity) {
+        const value = provider.maxOnlineSeats[experienceId];
+        if (Number.isFinite(value)) return value;
+        return Math.min(boatCapacity, 12);
     }
 
     function openModal() {
@@ -103,6 +138,45 @@
         }
     }
 
+    function isValidTime(value) {
+        return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+    }
+
+    function timeToMinutes(value) {
+        const [hours, minutes] = value.split(':').map(Number);
+        return hours * 60 + minutes;
+    }
+
+    function renderFleet(provider) {
+        return `
+            <ul class="provider-fleet">
+                ${provider.boats.map((boat) => `
+                    <li class="provider-boat">
+                        <div class="provider-boat-head">
+                            <span class="provider-boat-icon" aria-hidden="true">${icon('ship')}</span>
+                            <div class="provider-boat-copy">
+                                <strong>${escapeHtml(boat.boatName)}</strong>
+                                <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.boatSize)} · Up to ${boat.capacity} guests</span>
+                            </div>
+                            <button type="button" class="btn btn-light btn-icon" data-action="edit-boat"
+                                data-boat="${escapeHtml(boat.id)}" aria-label="Edit ${escapeHtml(boat.boatName)}">
+                                ${icon('pencil')}
+                            </button>
+                        </div>
+                        <ul class="provider-experience-list">
+                            ${boat.experiences.map((experience) => `
+                                <li>
+                                    <div class="provider-experience-main">
+                                        <span class="provider-experience-name">${escapeHtml(experience.name)}</span>
+                                        <span class="provider-experience-meta">${escapeHtml(experience.time)}–${escapeHtml(experience.returnTime)}</span>
+                                    </div>
+                                    <span class="provider-experience-seats">Online limit ${seatLimitFor(provider, experience.id, boat.capacity)}</span>
+                                </li>`).join('')}
+                        </ul>
+                    </li>`).join('')}
+            </ul>`;
+    }
+
     function renderList() {
         listHost.innerHTML = PROVIDERS.map((provider) => `
             <article class="provider-card" data-provider="${escapeHtml(provider.id)}">
@@ -110,12 +184,16 @@
                     <span class="provider-avatar" aria-hidden="true">${icon('ship')}</span>
                     <div class="provider-card-copy">
                         <h3>${escapeHtml(provider.name)}</h3>
-                        <p>${escapeHtml(provider.boatSize)} · Up to ${provider.capacity} guests</p>
+                        <p>${escapeHtml(fleetSummary(provider))}</p>
                     </div>
                     <button type="button" class="btn btn-light btn-icon" data-action="view" aria-label="View operator details">
                         ${icon('eye')}
                     </button>
                 </div>
+                <section class="provider-fleet-block" aria-label="Boats and experiences">
+                    <h4 class="provider-fleet-title">Boats &amp; experiences</h4>
+                    ${renderFleet(provider)}
+                </section>
                 <ul class="provider-cred-list">
                     <li class="provider-cred">
                         <span class="provider-cred-icon">${icon('link')}</span>
@@ -158,8 +236,7 @@
                     ['Contact details', escapeHtml(provider.contactName)],
                     ['Email address', escapeHtml(provider.email)],
                     ['Contact number', escapeHtml(provider.phone)],
-                    ['Associated boat', escapeHtml(provider.boatName)],
-                    ['Boat size / capacity', `${escapeHtml(provider.boatSize)} · Up to ${provider.capacity} guests`],
+                    ['Fleet', escapeHtml(fleetSummary(provider))],
                     ['Accepted payment methods', escapeHtml(provider.paymentMethods.join(', '))],
                     ['Private QR scan link', escapeHtml(provider.scanLink)],
                     ['Scan PIN', `<span class="is-mono">${escapeHtml(provider.scanPin)}</span>`]
@@ -168,39 +245,117 @@
             <div class="provider-meta-chips" aria-hidden="true">
                 ${provider.paymentMethods.map((method) => `<span class="provider-chip">${escapeHtml(method)}</span>`).join('')}
             </div>
-            <section class="provider-seat-limit" aria-labelledby="provider-seat-limit-title">
-                <h5 class="section-title" id="provider-seat-limit-title">Online seat limit</h5>
-                <form id="provider-seat-limit-form" autocomplete="off">
-                    <div class="form-field">
-                        <label class="form-label" for="provider-max-seats">Maximum seats bookable online per boat</label>
-                        <input type="number" class="form-control" id="provider-max-seats" name="maxOnlineSeats"
-                            min="1" max="${provider.capacity}" step="1" value="${provider.maxOnlineSeats}"
-                            placeholder="Enter seat limit" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Save seat limit</button>
-                </form>
+            <section class="provider-fleet-block is-modal" aria-labelledby="provider-fleet-modal-title">
+                <h5 class="section-title" id="provider-fleet-modal-title">Boats &amp; experiences</h5>
+                ${renderFleet(provider)}
             </section>`;
         modalFooter.innerHTML = `
             <button type="button" class="btn btn-light" data-modal-close>Close</button>
             <button type="button" class="btn btn-primary" data-action="copy-from-modal">Copy scan link</button>`;
         openModal();
+    }
 
-        const seatForm = document.getElementById('provider-seat-limit-form');
-        seatForm.addEventListener('submit', (event) => {
+    function openBoatEdit(provider, boatId) {
+        const boat = provider.boats.find((item) => item.id === boatId);
+        if (!boat) {
+            showToast('Boat not found.');
+            return;
+        }
+
+        selectedId = provider.id;
+        modalMode = 'edit-boat';
+        modalTitle.textContent = 'Edit boat experiences';
+        modalSubtitle.textContent = `${provider.name} · ${boat.boatName}`;
+        modalBody.innerHTML = `
+            <section class="provider-experience-editor is-standalone" aria-labelledby="provider-experience-editor-title">
+                <h5 class="section-title" id="provider-experience-editor-title">${escapeHtml(boat.boatName)}</h5>
+                <p class="provider-seat-help text-muted">
+                    ${escapeHtml(boat.boatType)} · capacity ${boat.capacity}. Set departure and return times and the online seat limit for each experience.
+                </p>
+                <form id="provider-experience-form" autocomplete="off">
+                    ${boat.experiences.map((experience) => `
+                        <fieldset class="provider-edit-experience" data-experience="${escapeHtml(experience.id)}" data-boat="${escapeHtml(boat.id)}">
+                            <legend>${escapeHtml(experience.name)}</legend>
+                            <div class="provider-edit-grid">
+                                <div class="form-field">
+                                    <label class="form-label" for="exp-time-${escapeHtml(experience.id)}">Departure</label>
+                                    <input type="time" class="form-control" id="exp-time-${escapeHtml(experience.id)}"
+                                        name="time-${escapeHtml(experience.id)}" value="${escapeHtml(experience.time)}" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label" for="exp-return-${escapeHtml(experience.id)}">Return</label>
+                                    <input type="time" class="form-control" id="exp-return-${escapeHtml(experience.id)}"
+                                        name="return-${escapeHtml(experience.id)}" value="${escapeHtml(experience.returnTime)}" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label" for="exp-seats-${escapeHtml(experience.id)}">Online seat limit</label>
+                                    <input type="number" class="form-control" id="exp-seats-${escapeHtml(experience.id)}"
+                                        name="seats-${escapeHtml(experience.id)}" min="1" max="${boat.capacity}" step="1"
+                                        value="${seatLimitFor(provider, experience.id, boat.capacity)}" required>
+                                </div>
+                            </div>
+                        </fieldset>`).join('')}
+                    <button type="submit" class="btn btn-primary">Save experience settings</button>
+                </form>
+            </section>`;
+        modalFooter.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Cancel</button>`;
+        openModal();
+
+        const form = document.getElementById('provider-experience-form');
+        form.addEventListener('submit', (event) => {
             event.preventDefault();
-            const value = Number(seatForm.elements.maxOnlineSeats.value);
-            if (!Number.isFinite(value) || value < 1 || !Number.isInteger(value)) {
-                showToast('Enter a whole-number seat limit of at least 1.');
-                seatForm.elements.maxOnlineSeats.focus();
-                return;
+            const fieldsets = [...form.querySelectorAll('fieldset[data-experience]')];
+
+            for (const fieldset of fieldsets) {
+                const match = findExperience(provider, fieldset.dataset.experience);
+                if (!match) {
+                    showToast('Could not find one of the experiences. Refresh and try again.');
+                    return;
+                }
+
+                const timeInput = fieldset.querySelector('input[type="time"][name^="time-"]');
+                const returnInput = fieldset.querySelector('input[type="time"][name^="return-"]');
+                const seatsInput = fieldset.querySelector('input[type="number"]');
+                const time = timeInput.value;
+                const returnTime = returnInput.value;
+                const seats = Number(seatsInput.value);
+
+                if (!isValidTime(time) || !isValidTime(returnTime)) {
+                    showToast(`Enter valid times for ${match.experience.name}.`);
+                    timeInput.focus();
+                    return;
+                }
+                if (timeToMinutes(returnTime) <= timeToMinutes(time)) {
+                    showToast(`Return time must be after departure for ${match.experience.name}.`);
+                    returnInput.focus();
+                    return;
+                }
+                if (!Number.isFinite(seats) || seats < 1 || !Number.isInteger(seats)) {
+                    showToast(`Enter a whole-number seat limit of at least 1 for ${match.experience.name}.`);
+                    seatsInput.focus();
+                    return;
+                }
+                if (seats > match.boat.capacity) {
+                    showToast(`Seat limit for ${match.experience.name} cannot exceed boat capacity (${match.boat.capacity}).`);
+                    seatsInput.focus();
+                    return;
+                }
             }
-            if (value > provider.capacity) {
-                showToast(`Seat limit cannot exceed boat capacity (${provider.capacity}).`);
-                seatForm.elements.maxOnlineSeats.focus();
-                return;
-            }
-            provider.maxOnlineSeats = value;
-            showToast(`Online seat limit saved for ${provider.boatName}.`);
+
+            fieldsets.forEach((fieldset) => {
+                const match = findExperience(provider, fieldset.dataset.experience);
+                const timeInput = fieldset.querySelector('input[type="time"][name^="time-"]');
+                const returnInput = fieldset.querySelector('input[type="time"][name^="return-"]');
+                const seatsInput = fieldset.querySelector('input[type="number"]');
+                match.experience.time = timeInput.value;
+                match.experience.returnTime = returnInput.value;
+                provider.maxOnlineSeats[match.experience.id] = Number(seatsInput.value);
+            });
+
+            showToast(`Experience settings saved for ${boat.boatName}.`);
+            renderList();
+            closeModal();
         });
     }
 
@@ -232,8 +387,10 @@
             const provider = findProvider(card.dataset.provider);
             if (!provider) return;
 
-            const action = event.target.closest('[data-action]')?.dataset.action;
+            const actionBtn = event.target.closest('[data-action]');
+            const action = actionBtn?.dataset.action;
             if (action === 'view') openDetails(provider);
+            else if (action === 'edit-boat') openBoatEdit(provider, actionBtn.dataset.boat);
             else if (action === 'copy') copyText(provider.scanLink);
             else if (action === 'toggle-pin') {
                 pinVisible[provider.id] = !pinVisible[provider.id];
@@ -246,8 +403,19 @@
                 closeModal();
                 return;
             }
-            const action = event.target.closest('[data-action]')?.dataset.action;
-            if (!action || !selectedId) return;
+
+            const actionBtn = event.target.closest('[data-action]');
+            const action = actionBtn?.dataset.action;
+            if (!action) return;
+
+            if (action === 'edit-boat') {
+                const providerId = actionBtn.closest('[data-provider]')?.dataset.provider || selectedId;
+                const provider = findProvider(providerId);
+                if (provider) openBoatEdit(provider, actionBtn.dataset.boat);
+                return;
+            }
+
+            if (!selectedId) return;
             const provider = findProvider(selectedId);
             if (!provider) return;
 

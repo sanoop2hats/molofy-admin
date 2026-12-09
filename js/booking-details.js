@@ -5,7 +5,7 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
-    const { OPERATORS, EXPERIENCES } = window.MolofyCatalog;
+    const { OPERATORS, EXPERIENCES, boatById } = window.MolofyCatalog;
     const DEPOSIT_RATE = 0.1;
     const USER = { name: 'Test User', email: 'test@example.com' };
 
@@ -193,6 +193,7 @@
     function enrichBooking(raw) {
         const experience = EXPERIENCES[raw.experience];
         const operator = OPERATORS[experience.operator];
+        const boat = boatById(experience.boatId);
         const total = raw.adults * experience.priceAdult + raw.children * experience.priceChild;
         const deposit = Math.round(total * DEPOSIT_RATE);
         const cancelled = raw.bookingStatus === 'cancelled';
@@ -204,7 +205,8 @@
             experienceShort: experience.short,
             operatorId: experience.operator,
             operatorName: operator.name,
-            boatType: operator.boatType,
+            boatType: boat?.boatType || '',
+            boatName: boat?.boatName || '',
             returnTime: experience.returnTime,
             priceAdult: experience.priceAdult,
             priceChild: experience.priceChild,
@@ -897,12 +899,14 @@
                 return;
             }
             const operator = OPERATORS[experience.operator];
+            const boat = boatById(experience.boatId);
             booking.experience = experienceId;
             booking.experienceName = experience.name;
             booking.experienceShort = experience.short;
             booking.operatorId = experience.operator;
             booking.operatorName = operator.name;
-            booking.boatType = operator.boatType;
+            booking.boatType = boat?.boatType || '';
+            booking.boatName = boat?.boatName || '';
             booking.returnTime = experience.returnTime;
             booking.date = date;
             booking.time = time;

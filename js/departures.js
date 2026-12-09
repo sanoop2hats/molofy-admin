@@ -70,6 +70,7 @@
     }
 
     const DEPARTURES = buildDepartures();
+    const PAGE_SIZE = 10;
     let activeBoatId = BOATS[0].id;
     let viewMode = 'calendar';
     let experienceFilter = '';
@@ -77,6 +78,7 @@
     let selectedDate = '2026-12-13';
     let selectedDepartureId = null;
     let activeAction = null;
+    let listPage = 1;
     const modal = document.getElementById('departure-modal');
     const modalBody = document.getElementById('departure-modal-body');
 
@@ -104,8 +106,8 @@
         document.getElementById('boat-tabs').innerHTML = BOATS.map((boat) => `
             <button type="button" class="boat-tab${boat.id === activeBoatId ? ' is-active' : ''}"
                 role="tab" aria-selected="${boat.id === activeBoatId}" data-boat="${boat.id}">
-                <strong>${escapeHtml(boat.label)}</strong>
-                <span>${escapeHtml(boat.operator)}</span>
+                <strong>${escapeHtml(boat.boatName)}</strong>
+                <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.operator)}</span>
             </button>`).join('');
     }
 
@@ -207,11 +209,50 @@
             </div>`;
     }
 
+    function renderListPagination(total, totalPages, start) {
+        const host = document.getElementById('departures-list-pagination');
+        const meta = document.getElementById('departures-list-pagination-meta');
+        const pagesHost = document.getElementById('departures-list-pagination-pages');
+        const prevBtn = host.querySelector('[data-page="prev"]');
+        const nextBtn = host.querySelector('[data-page="next"]');
+
+        if (!total) {
+            host.hidden = true;
+            return;
+        }
+
+        const end = Math.min(start + PAGE_SIZE, total);
+        host.hidden = false;
+        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        prevBtn.disabled = listPage <= 1;
+        nextBtn.disabled = listPage >= totalPages;
+
+        const pageNumbers = [];
+        for (let page = 1; page <= totalPages; page += 1) {
+            if (totalPages <= 7 || page === 1 || page === totalPages || Math.abs(page - listPage) <= 1) {
+                pageNumbers.push(page);
+            } else if (pageNumbers[pageNumbers.length - 1] !== '…') {
+                pageNumbers.push('…');
+            }
+        }
+
+        pagesHost.innerHTML = pageNumbers.map((page) => (
+            page === '…'
+                ? '<span class="text-muted" aria-hidden="true">…</span>'
+                : `<button type="button" class="pagination-page${page === listPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === listPage ? ' aria-current="page"' : ''}>${page}</button>`
+        )).join('');
+    }
+
     function renderList() {
         const items = filteredDepartures().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+        if (listPage > totalPages) listPage = totalPages;
+        const start = (listPage - 1) * PAGE_SIZE;
+        const pageItems = items.slice(start, start + PAGE_SIZE);
+
         document.getElementById('list-caption').textContent = `${items.length} departures · ${activeBoat().boatName}`;
-        document.getElementById('departures-list-body').innerHTML = items.length
-            ? items.map((item) => `
+        document.getElementById('departures-list-body').innerHTML = pageItems.length
+            ? pageItems.map((item) => `
                 <tr>
                     <td class="is-sticky-col">
                         <div class="fw-semibold">${escapeHtml(item.experienceName)}</div>
@@ -231,7 +272,8 @@
                         <button type="button" class="btn btn-light btn-sm" data-open-departure="${item.id}">Details</button>
                     </td>
                 </tr>`).join('')
-            : '<tr><td colspan="12" class="text-muted">No departures for this boat and filter.</td></tr>';
+            : '<tr><td colspan="12" class="table-empty">No departures for this boat and filter.</td></tr>';
+        renderListPagination(items.length, totalPages, start);
     }
 
     function closeModal() {
@@ -412,17 +454,35 @@
             const tab = event.target.closest('[data-boat]');
             if (!tab) return;
             activeBoatId = tab.dataset.boat;
+            listPage = 1;
             closeModal();
             render();
         });
 
         document.getElementById('filter-experience').addEventListener('change', (event) => {
             experienceFilter = event.target.value;
+            listPage = 1;
             render();
         });
 
         document.getElementById('view-calendar').addEventListener('click', () => setView('calendar'));
-        document.getElementById('view-list').addEventListener('click', () => setView('list'));
+        document.getElementById('view-list').addEventListener('click', () => {
+            listPage = 1;
+            setView('list');
+        });
+
+        document.getElementById('departures-list-pagination').addEventListener('click', (event) => {
+            const pageNumber = event.target.closest('[data-page-number]')?.dataset.pageNumber;
+            const direction = event.target.closest('[data-page]')?.dataset.page;
+            const totalPages = Math.max(1, Math.ceil(filteredDepartures().length / PAGE_SIZE));
+
+            if (pageNumber) listPage = Number(pageNumber);
+            else if (direction === 'prev' && listPage > 1) listPage -= 1;
+            else if (direction === 'next' && listPage < totalPages) listPage += 1;
+            else return;
+
+            renderList();
+        });
 
         document.getElementById('departures-calendar').addEventListener('click', (event) => {
             const nav = event.target.closest('[data-cal]');

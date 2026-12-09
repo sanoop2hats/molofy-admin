@@ -159,12 +159,12 @@
         document.getElementById('bookings-list-body').innerHTML = pageItems.length
             ? pageItems.map((booking) => `
                 <tr class="${booking.unresolved ? 'is-unresolved' : ''}">
+                    <td class="is-sticky-col">${escapeHtml(booking.experienceName)}</td>
                     <td><a class="booking-ref" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}">${escapeHtml(booking.ref)}</a></td>
                     <td>
                         <div class="fw-semibold">${escapeHtml(booking.guest)}</div>
                         <div class="text-muted">${escapeHtml(booking.email)}</div>
                     </td>
-                    <td>${escapeHtml(booking.experienceName)}</td>
                     <td>${escapeHtml(formatDeparture(booking))}</td>
                     <td>${escapeHtml(operatorName(booking.operator))}</td>
                     <td class="text-end">${booking.guests}</td>

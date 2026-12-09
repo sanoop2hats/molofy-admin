@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Shared operators, boats and experiences used across admin pages
+   Shared operators, boats and experiences used across admin pages.
+   Currently one boat per operator with multiple experiences; helpers already
+   support multiple boats per operator when that data is added.
    ========================================================================== */
 (function () {
     'use strict';
@@ -7,29 +9,47 @@
     const OPERATORS = {
         'maddalena-sea-tours': {
             id: 'maddalena-sea-tours',
-            name: 'Maddalena Sea Tours',
-            boatName: 'Maddalena Catamaran',
-            boatType: 'Catamaran',
-            boatSize: 'Large boat',
-            capacity: 300
+            name: 'Maddalena Sea Tours'
         },
         'gallura-sailing': {
             id: 'gallura-sailing',
-            name: 'Gallura Sailing',
-            boatName: 'Gallura Sail',
-            boatType: 'Sailing yacht',
-            boatSize: 'Small boat',
-            capacity: 12
+            name: 'Gallura Sailing'
         },
         'smeralda-yachts': {
             id: 'smeralda-yachts',
-            name: 'Smeralda Yachts',
+            name: 'Smeralda Yachts'
+        }
+    };
+
+    const BOAT_DEFS = [
+        {
+            id: 'maddalena',
+            operatorId: 'maddalena-sea-tours',
+            boatName: 'Maddalena Catamaran',
+            boatType: 'Catamaran',
+            boatSize: 'Large boat',
+            capacity: 300,
+            experiences: ['caribbean', 'island-hopping']
+        },
+        {
+            id: 'gallura',
+            operatorId: 'gallura-sailing',
+            boatName: 'Gallura Sail',
+            boatType: 'Sailing yacht',
+            boatSize: 'Small boat',
+            capacity: 12,
+            experiences: ['sailing', 'coastal-breeze']
+        },
+        {
+            id: 'smeralda',
+            operatorId: 'smeralda-yachts',
             boatName: 'Smeralda Motor Yacht',
             boatType: 'Motor yacht',
             boatSize: 'Small boat',
-            capacity: 12
+            capacity: 12,
+            experiences: ['yacht', 'yacht-sunset']
         }
-    };
+    ];
 
     const EXPERIENCES = {
         caribbean: {
@@ -37,6 +57,7 @@
             name: 'Discover the Caribbean of Europe',
             short: 'Island Tour',
             operator: 'maddalena-sea-tours',
+            boatId: 'maddalena',
             priceAdult: 150,
             priceChild: 130,
             time: '09:00',
@@ -47,6 +68,7 @@
             name: 'Maddalena Island Hopping',
             short: 'Island Hopping',
             operator: 'maddalena-sea-tours',
+            boatId: 'maddalena',
             priceAdult: 150,
             priceChild: 130,
             time: '10:30',
@@ -57,6 +79,7 @@
             name: 'Maddalena Sailing Day',
             short: 'Coastal Tour',
             operator: 'gallura-sailing',
+            boatId: 'gallura',
             priceAdult: 135,
             priceChild: 95,
             time: '09:30',
@@ -67,6 +90,7 @@
             name: 'Coastal Breeze Sail',
             short: 'Coastal Breeze',
             operator: 'gallura-sailing',
+            boatId: 'gallura',
             priceAdult: 135,
             priceChild: 95,
             time: '11:00',
@@ -77,6 +101,7 @@
             name: 'Private Motor Yacht',
             short: 'Private Yacht',
             operator: 'smeralda-yachts',
+            boatId: 'smeralda',
             priceAdult: 240,
             priceChild: 160,
             time: '10:00',
@@ -87,6 +112,7 @@
             name: 'Sunset Motor Yacht',
             short: 'Sunset Yacht',
             operator: 'smeralda-yachts',
+            boatId: 'smeralda',
             priceAdult: 240,
             priceChild: 160,
             time: '16:00',
@@ -94,33 +120,12 @@
         }
     };
 
-    const BOATS = [
-        {
-            id: 'maddalena',
-            operatorId: 'maddalena-sea-tours',
-            label: OPERATORS['maddalena-sea-tours'].boatType,
-            experiences: ['caribbean', 'island-hopping']
-        },
-        {
-            id: 'gallura',
-            operatorId: 'gallura-sailing',
-            label: OPERATORS['gallura-sailing'].boatType,
-            experiences: ['sailing', 'coastal-breeze']
-        },
-        {
-            id: 'smeralda',
-            operatorId: 'smeralda-yachts',
-            label: OPERATORS['smeralda-yachts'].boatType,
-            experiences: ['yacht', 'yacht-sunset']
-        }
-    ].map((boat) => {
+    const BOATS = BOAT_DEFS.map((boat) => {
         const operator = OPERATORS[boat.operatorId];
         return {
             ...boat,
-            boatName: operator.boatName,
-            boatType: operator.boatType,
-            operator: operator.name,
-            capacity: operator.capacity
+            label: boat.boatType,
+            operator: operator.name
         };
     });
 
@@ -130,6 +135,18 @@
 
     function experienceName(id) {
         return EXPERIENCES[id]?.name || id;
+    }
+
+    function boatById(id) {
+        return BOATS.find((boat) => boat.id === id) || null;
+    }
+
+    function boatsForOperator(operatorId) {
+        return BOATS.filter((boat) => boat.operatorId === operatorId);
+    }
+
+    function experiencesForBoat(boatId) {
+        return Object.values(EXPERIENCES).filter((experience) => experience.boatId === boatId);
     }
 
     function experiencesForOperator(operatorId) {
@@ -142,6 +159,9 @@
         BOATS,
         operatorName,
         experienceName,
+        boatById,
+        boatsForOperator,
+        experiencesForBoat,
         experiencesForOperator
     };
 })();

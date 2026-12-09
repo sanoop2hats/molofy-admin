@@ -50,12 +50,12 @@
     <link rel="stylesheet" href="css/style.css?v=13">
     <link rel="stylesheet" href="css/sidebar.css?v=10">
     <link rel="stylesheet" href="css/dashboard.css?v=10">
-    <link rel="stylesheet" href="css/departures.css?v=21">
+    <link rel="stylesheet" href="css/departures.css?v=23">
     <link rel="stylesheet" href="css/responsive.css?v=10">
 
     <script src="js/components.js?v=17" defer></script>
-    <script src="js/catalog.js?v=1" defer></script>
-    <script src="js/departures.js?v=19" defer></script>
+    <script src="js/catalog.js?v=4" defer></script>
+    <script src="js/departures.js?v=21" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -248,6 +248,18 @@
                                 </thead>
                                 <tbody id="departures-list-body"></tbody>
                             </table>
+                        </div>
+                        <div class="table-pagination" id="departures-list-pagination" hidden>
+                            <p class="table-pagination-meta text-muted mb-0" id="departures-list-pagination-meta"></p>
+                            <nav class="pagination" aria-label="Departure list pagination">
+                                <button type="button" class="btn btn-light btn-icon" data-page="prev" aria-label="Previous page">
+                                    <svg class="icon"><use href="#ri-chevron-left"></use></svg>
+                                </button>
+                                <div class="pagination-pages" id="departures-list-pagination-pages"></div>
+                                <button type="button" class="btn btn-light btn-icon" data-page="next" aria-label="Next page">
+                                    <svg class="icon"><use href="#ri-chevron-right"></use></svg>
+                                </button>
+                            </nav>
                         </div>
                     </section>
                 </div>
