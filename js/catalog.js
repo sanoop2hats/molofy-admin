@@ -126,6 +126,54 @@
         }
     };
 
+    const EXPERIENCE_SETTINGS_KEY = 'molofy-admin-experience-settings';
+
+    function readStoredExperienceSettings() {
+        try {
+            const raw = localStorage.getItem(EXPERIENCE_SETTINGS_KEY);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function applyStoredExperienceSettings() {
+        const stored = readStoredExperienceSettings();
+        Object.entries(stored).forEach(([id, settings]) => {
+            const experience = EXPERIENCES[id];
+            if (!experience || !settings || typeof settings !== 'object') return;
+            if (typeof settings.time === 'string') experience.time = settings.time;
+            if (typeof settings.returnTime === 'string') experience.returnTime = settings.returnTime;
+            if (Number.isFinite(settings.onlineLimit) && settings.onlineLimit >= 1) {
+                experience.onlineLimit = Math.floor(settings.onlineLimit);
+            }
+        });
+    }
+
+    function saveExperienceSettings(experienceId, settings) {
+        const experience = EXPERIENCES[experienceId];
+        if (!experience) return false;
+
+        if (typeof settings.time === 'string') experience.time = settings.time;
+        if (typeof settings.returnTime === 'string') experience.returnTime = settings.returnTime;
+        if (Number.isFinite(settings.onlineLimit) && settings.onlineLimit >= 1) {
+            experience.onlineLimit = Math.floor(settings.onlineLimit);
+        }
+
+        const stored = readStoredExperienceSettings();
+        stored[experienceId] = {
+            time: experience.time,
+            returnTime: experience.returnTime,
+            onlineLimit: experience.onlineLimit
+        };
+        localStorage.setItem(EXPERIENCE_SETTINGS_KEY, JSON.stringify(stored));
+        return true;
+    }
+
+    applyStoredExperienceSettings();
+
     const BOATS = BOAT_DEFS.map((boat) => {
         const operator = OPERATORS[boat.operatorId];
         return {
@@ -168,6 +216,7 @@
         boatById,
         boatsForOperator,
         experiencesForBoat,
-        experiencesForOperator
+        experiencesForOperator,
+        saveExperienceSettings
     };
 })();

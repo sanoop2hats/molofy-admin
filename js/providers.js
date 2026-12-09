@@ -5,7 +5,7 @@
     'use strict';
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
-    const { OPERATORS, boatsForOperator, experiencesForBoat } = window.MolofyCatalog;
+    const { OPERATORS, boatsForOperator, experiencesForBoat, saveExperienceSettings } = window.MolofyCatalog;
 
     const PROVIDER_EXTRAS = {
         'maddalena-sea-tours': {
@@ -224,7 +224,6 @@
                     ['Contact details', escapeHtml(provider.contactName)],
                     ['Email address', escapeHtml(provider.email)],
                     ['Contact number', escapeHtml(provider.phone)],
-                    ['Fleet', escapeHtml(fleetSummary(provider))],
                     ['Accepted payment methods', escapeHtml(provider.paymentMethods.join(', '))],
                     ['Private QR scan link', escapeHtml(provider.scanLink)],
                     ['Scan PIN', `<span class="is-mono">${escapeHtml(provider.scanPin)}</span>`]
@@ -232,11 +231,7 @@
             </dl>
             <div class="provider-meta-chips" aria-hidden="true">
                 ${provider.paymentMethods.map((method) => `<span class="provider-chip">${escapeHtml(method)}</span>`).join('')}
-            </div>
-            <section class="provider-fleet-block is-modal" aria-labelledby="provider-fleet-modal-title">
-                <h5 class="section-title" id="provider-fleet-modal-title">Boats &amp; experiences</h5>
-                ${renderFleet(provider)}
-            </section>`;
+            </div>`;
         modalFooter.innerHTML = `
             <button type="button" class="btn btn-light" data-modal-close>Close</button>
             <button type="button" class="btn btn-primary" data-action="copy-from-modal">Copy scan link</button>`;
@@ -336,9 +331,11 @@
                 const timeInput = fieldset.querySelector('input[type="time"][name^="time-"]');
                 const returnInput = fieldset.querySelector('input[type="time"][name^="return-"]');
                 const seatsInput = fieldset.querySelector('input[type="number"]');
-                match.experience.time = timeInput.value;
-                match.experience.returnTime = returnInput.value;
-                match.experience.onlineLimit = Number(seatsInput.value);
+                saveExperienceSettings(match.experience.id, {
+                    time: timeInput.value,
+                    returnTime: returnInput.value,
+                    onlineLimit: Number(seatsInput.value)
+                });
             });
 
             showToast(`Experience settings saved for ${boat.boatName}.`);
