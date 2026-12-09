@@ -136,13 +136,26 @@
     display: block;
     font-size: var(--sidenav-item-icon-size);
     line-height: var(--sidenav-item-icon-size);
-    color: #fff;
+    color: inherit;
 }
 
 .menu-icon .icon {
     width: var(--sidenav-item-icon-size);
     height: var(--sidenav-item-icon-size);
     vertical-align: middle;
+    color: inherit;
+    fill: currentColor;
+}
+
+.menu-icon .icon.is-stroke {
+    fill: none;
+    stroke: currentColor;
+}
+
+.side-nav-link:hover .menu-icon,
+.side-nav-link:focus-visible .menu-icon,
+.side-nav-item.active > .side-nav-link .menu-icon {
+    color: inherit;
 }
 
 .menu-text {
