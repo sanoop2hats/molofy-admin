@@ -15,7 +15,7 @@
 .provider-card {
     padding: 1.15rem 1.25rem 1.2rem;
     background: var(--surface-bg);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--card-border-color);
     border-radius: var(--radius);
     box-shadow: var(--box-shadow);
 }
@@ -87,8 +87,8 @@
 
 .provider-boat {
     padding: 0.75rem 0.85rem;
-    background: color-mix(in srgb, var(--tertiary-bg) 55%, #fff);
-    border: 1px solid var(--border-color);
+    /* background: color-mix(in srgb, var(--tertiary-bg) 55%, #fff); */
+    border: 1px solid var(--card-border-color);
     border-radius: var(--radius);
 }
 

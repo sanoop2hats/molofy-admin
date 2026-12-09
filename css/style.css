@@ -36,8 +36,8 @@
     --muted-color: #7c879a;
     --surface-bg: #fff;
     --tertiary-bg: #f6efe2;
-    --border-color: #ebe2d2;
-    --card-border-color: var(--border-color);
+    --border-color: #e7e9eb;
+    --card-border-color: #e7e9eb;
     --card-border-width: 1px;
 
     --radius: 0.5rem;
@@ -101,7 +101,7 @@ body {
     font-weight: 400;
     line-height: 1.5;
     color: var(--body-color);
-    background-color: var(--body-bg);
+    background-color:#f9f9f9;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
 }
