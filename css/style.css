@@ -5,11 +5,16 @@
 /* ---------- Design tokens (Dhonu-like light chrome + Molofy accents) ---------- */
 :root {
     --primary: #0c2340;
+    --accent: #3F72AF;
+    --accent-hover: #355f93;
+    --accent-rgb: 63, 114, 175;
     --secondary: #d4a63c;
     --gold: #d4a63c;
     --gold-soft: color-mix(in srgb, #d4a63c 16%, transparent);
     --icon-accent: var(--gold);
     --icon-box-bg: var(--gold-soft);
+    --icon-box-size: 2.35rem;
+    --icon-glyph-size: 1.25rem;
     --success: #63a361;
     --info: #3fc1c9;
     --danger: #e74c5c;
@@ -158,8 +163,8 @@ ol {
 }
 
 .icon {
-    width: 1em;
-    height: 1em;
+    width: 1.5em;
+    height: 1.5em;
     flex-shrink: 0;
     fill: currentColor;
     vertical-align: -0.125em;
@@ -174,13 +179,30 @@ ol {
 }
 
 /* Shared soft gold icon tiles used across pages */
-.icon-box {
+.icon-box,
+.kpi-icon,
+.action-list .action-icon,
+.provider-avatar,
+.provider-boat-icon,
+.provider-cred-icon {
     display: grid;
     place-items: center;
+    width: var(--icon-box-size);
+    height: var(--icon-box-size);
     color: var(--icon-accent);
     background: var(--icon-box-bg);
     border-radius: var(--radius);
     flex-shrink: 0;
+}
+
+.icon-box .icon,
+.kpi-icon .icon,
+.action-list .action-icon .icon,
+.provider-avatar .icon,
+.provider-boat-icon .icon,
+.provider-cred-icon .icon {
+    width: var(--icon-glyph-size);
+    height: var(--icon-glyph-size);
 }
 
 .visually-hidden {
@@ -257,6 +279,12 @@ ol {
     padding: 0;
 }
 
+.btn-sm {
+    padding: 0.32rem 0.7rem;
+    font-size: 11.4px;
+    border-radius: 0.3rem;
+}
+
 .btn-default {
     --btn-color: var(--topbar-item-color);
     --btn-hover-color: var(--topbar-item-hover-color);
@@ -273,31 +301,33 @@ ol {
     --btn-hover-color: var(--primary);
     --btn-hover-bg: #c99a2f;
     --btn-hover-border: #c99a2f;
+    --btn-shadow: 0 2px 4px rgba(212, 166, 60, 0.45);
 }
 
 .btn-light {
     --btn-color: var(--heading-color);
-    --btn-bg: #fff;
-    --btn-border: var(--border-color);
+    --btn-bg: #eef2f7;
+    --btn-border: transparent;
     --btn-hover-color: var(--heading-color);
-    --btn-hover-bg: var(--icon-box-bg);
-    --btn-hover-border: color-mix(in srgb, var(--gold) 40%, var(--border-color));
+    --btn-hover-bg: #e4eaf2;
+    --btn-hover-border: transparent;
+    --btn-shadow: 0 2px 4px rgba(238, 242, 247, 0.5);
 }
 
 .btn-light.btn-icon,
 .btn-view.btn-icon {
     --btn-color: var(--icon-accent);
-    --btn-bg: #fff;
-    --btn-border: var(--border-color);
-    --btn-hover-color: var(--primary);
-    --btn-hover-bg: var(--icon-box-bg);
-    --btn-hover-border: color-mix(in srgb, var(--gold) 40%, var(--border-color));
+    --btn-bg: #eef2f7;
+    --btn-border: transparent;
+    --btn-hover-color: var(--accent);
+    --btn-hover-bg: #e4eaf2;
+    --btn-hover-border: transparent;
 }
 
 .btn-light.btn-icon .icon,
 .btn-view.btn-icon .icon {
-    width: 1.15rem;
-    height: 1.15rem;
+    width: var(--icon-glyph-size);
+    height: var(--icon-glyph-size);
 }
 
 .btn-link {

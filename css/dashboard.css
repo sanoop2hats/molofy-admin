@@ -92,22 +92,40 @@
     align-items: center;
     gap: 1.5rem;
     padding: 1.125rem 1.5rem;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.card-header.border-0 {
+    border-bottom: 0;
 }
 
 .card-title {
+    position: relative;
     margin: 0;
-    font-size: var(--font-size-lg);
+    padding-inline-start: 12px;
+    font-size: 15px;
     font-weight: var(--font-weight-semibold);
+    color: var(--body-color);
 }
 
-/* Gradient accent bar shown at the left edge of every card title */
+/* Gradient accent bar shown at the left of every card title (Dhonu) */
 .card-title::before {
     content: "";
     position: absolute;
+    top: 50%;
     left: 0;
     width: 3px;
     height: 20px;
-    background: linear-gradient(180deg, var(--secondary), var(--primary));
+    transform: translateY(-50%);
+    background: linear-gradient(
+        180deg,
+        var(--accent) 0%,
+        #fc5185 25%,
+        #ffc26f 50%,
+        var(--success) 75%,
+        var(--accent) 100%
+    );
+    background-size: 100% 400%;
 }
 
 /* ---------- Deposits ---------- */
@@ -167,16 +185,8 @@
 }
 
 .kpi-icon {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: 18px;
     color: var(--tone);
     background-color: color-mix(in srgb, var(--tone) 12%, transparent);
-    border-radius: var(--radius);
 }
 
 .kpi-body {

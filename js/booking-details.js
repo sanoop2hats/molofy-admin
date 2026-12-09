@@ -253,62 +253,78 @@
 
         root.innerHTML = `
             <section class="card">
-                <div class="card-header details-header">
+                <div class="card-header details-header border-0">
                     <div>
-                        <p class="details-ref">${escapeHtml(booking.ref)}</p>
+                        <h4 class="details-ref mb-1">${escapeHtml(booking.ref)}</h4>
                         <p class="text-muted mb-0">${escapeHtml(booking.experienceName)} · ${formatDay(booking.date)}, ${escapeHtml(booking.time)}</p>
                     </div>
                     <div>${badge(BOOKING_STATUS, booking.bookingStatus)}</div>
                 </div>
                 <div class="card-body">
                     <div class="details-grid">
-                        <article class="detail-box">
-                            <h5 class="detail-box-title">Guest details</h5>
-                            ${rows([
-                                ['First name', escapeHtml(booking.firstName)],
-                                ['Last name', escapeHtml(booking.lastName)],
-                                ['Email address', escapeHtml(booking.email)],
-                                ['Mobile number', escapeHtml(`${booking.phoneCode} ${booking.phone}`)]
-                            ])}
-                            <div class="detail-box-actions">
-                                <button type="button" class="btn btn-light" data-action="edit-guest">${icon('pencil', 'me-1')}Edit guest details</button>
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Guest details</h5>
+                            </div>
+                            <div class="card-body">
+                                ${rows([
+                                    ['First name', escapeHtml(booking.firstName)],
+                                    ['Last name', escapeHtml(booking.lastName)],
+                                    ['Email address', escapeHtml(booking.email)],
+                                    ['Mobile number', escapeHtml(`${booking.phoneCode} ${booking.phone}`)]
+                                ])}
+                                <div class="detail-box-actions">
+                                    <button type="button" class="btn btn-light btn-sm" data-action="edit-guest">${icon('pencil', 'me-1')}Edit guest details</button>
+                                </div>
                             </div>
                         </article>
 
-                        <article class="detail-box">
-                            <h5 class="detail-box-title">Experience details</h5>
-                            ${rows([
-                                ['Experience', escapeHtml(booking.experienceName)],
-                                ['Boat type / Operator', `${escapeHtml(booking.boatType)} · ${escapeHtml(booking.operatorName)}`],
-                                ['Departure', `${formatDay(booking.date)}, ${escapeHtml(booking.time)} – ${escapeHtml(booking.returnTime)}`],
-                                ['Tickets', `${booking.adults} adults${booking.children ? `, ${booking.children} children` : ''}`]
-                            ])}
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Experience details</h5>
+                            </div>
+                            <div class="card-body">
+                                ${rows([
+                                    ['Experience', escapeHtml(booking.experienceName)],
+                                    ['Boat type / Operator', `${escapeHtml(booking.boatType)} · ${escapeHtml(booking.operatorName)}`],
+                                    ['Departure', `${formatDay(booking.date)}, ${escapeHtml(booking.time)} – ${escapeHtml(booking.returnTime)}`],
+                                    ['Tickets', `${booking.adults} adults${booking.children ? `, ${booking.children} children` : ''}`]
+                                ])}
+                            </div>
                         </article>
 
-                        <article class="detail-box">
-                            <h5 class="detail-box-title">Payment details</h5>
-                            ${rows([
-                                ['Total booking amount', money.format(booking.total)],
-                                ['Deposit paid', `<span class="text-success">${money.format(booking.deposit)}</span>`],
-                                ['Balance payable', booking.balance ? money.format(booking.balance) : '–'],
-                                ['Stripe reference', `<span class="text-overflow">${escapeHtml(booking.stripe)}</span>`],
-                                ['Payment status', badge(PAYMENT_STATUS, booking.paymentStatus)]
-                            ])}
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Payment details</h5>
+                            </div>
+                            <div class="card-body">
+                                ${rows([
+                                    ['Total booking amount', money.format(booking.total)],
+                                    ['Deposit paid', `<span class="text-success">${money.format(booking.deposit)}</span>`],
+                                    ['Balance payable', booking.balance ? money.format(booking.balance) : '–'],
+                                    ['Stripe reference', `<span class="text-overflow">${escapeHtml(booking.stripe)}</span>`],
+                                    ['Payment status', badge(PAYMENT_STATUS, booking.paymentStatus)]
+                                ])}
+                            </div>
                         </article>
 
-                        <article class="detail-box">
-                            <h5 class="detail-box-title">Boarding details</h5>
-                            ${rows([
-                                ['Boarding status', badge(BOARDING_STATUS, booking.boardingStatus)],
-                                ['Check-in date and time', booking.checkedInAt ? escapeHtml(dateTime.format(new Date(booking.checkedInAt))) : '–']
-                            ])}
-                            <div class="qr-block">${icon('qr-code')} QR ticket ${checkedIn ? 'already scanned' : 'ready for boarding'}</div>
-                            ${checkedIn ? `<div class="detail-box-actions"><button type="button" class="btn btn-light" data-action="undo-checkin">${icon('arrow-go-back', 'me-1')}Undo check-in</button></div>` : ''}
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Boarding details</h5>
+                            </div>
+                            <div class="card-body">
+                                ${rows([
+                                    ['Boarding status', badge(BOARDING_STATUS, booking.boardingStatus)],
+                                    ['Check-in date and time', booking.checkedInAt ? escapeHtml(dateTime.format(new Date(booking.checkedInAt))) : '–']
+                                ])}
+                                <div class="qr-block">${icon('qr-code')} QR ticket ${checkedIn ? 'already scanned' : 'ready for boarding'}</div>
+                                ${checkedIn ? `<div class="detail-box-actions"><button type="button" class="btn btn-light btn-sm" data-action="undo-checkin">${icon('arrow-go-back', 'me-1')}Undo check-in</button></div>` : ''}
+                            </div>
                         </article>
                     </div>
 
-                    <section class="card actions-card" style="margin:0 0 var(--spacer); box-shadow:none;">
-                        <div class="card-header"><h4 class="card-title">Booking actions</h4></div>
+                    <section class="card actions-card">
+                        <div class="card-header"><h5 class="card-title">Booking actions</h5></div>
                         <div class="card-body">
                             <ul class="action-list">
                                 ${[
@@ -333,10 +349,10 @@
                         </div>
                     </section>
 
-                    <section class="card" style="margin:0; box-shadow:none;">
+                    <section class="card">
                         <div class="card-header">
                             <div>
-                                <h4 class="card-title">Booking activity history</h4>
+                                <h5 class="card-title">Booking activity history</h5>
                                 <p class="text-muted mb-0">Chronological history of booking, payment, email, boarding and administrator actions.</p>
                             </div>
                         </div>

@@ -27,18 +27,6 @@
     margin-bottom: 14px;
 }
 
-.provider-avatar {
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--icon-accent);
-    background: var(--icon-box-bg);
-}
-
-.provider-avatar .icon {
-    width: 1.35rem;
-    height: 1.35rem;
-}
-
 .provider-card-copy {
     min-width: 0;
     flex: 1 1 auto;
@@ -102,18 +90,6 @@
 .provider-boat-head .btn-icon {
     margin-left: auto;
     flex-shrink: 0;
-}
-
-.provider-boat-icon {
-    width: 2.35rem;
-    height: 2.35rem;
-    color: var(--icon-accent);
-    background: var(--icon-box-bg);
-}
-
-.provider-boat-icon .icon {
-    width: 1.25rem;
-    height: 1.25rem;
 }
 
 .provider-boat-copy {
@@ -258,13 +234,6 @@
     background: color-mix(in srgb, var(--tertiary-bg) 70%, #fff);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
-}
-
-.provider-cred-icon {
-    display: grid;
-    place-items: center;
-    color: var(--icon-accent);
-    flex-shrink: 0;
 }
 
 .provider-cred-body {

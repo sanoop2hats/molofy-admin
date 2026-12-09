@@ -142,39 +142,61 @@
         return { status: 'available', text: `${remaining} free`, remaining };
     }
 
+    function toIso(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
     function renderCalendar() {
         const year = calendarMonth.getFullYear();
         const month = calendarMonth.getMonth();
         const first = new Date(year, month, 1);
-        const startPad = (first.getDay() + 6) % 7; /* Monday-first */
+        const startPad = first.getDay(); /* Sunday-first, matching Dhonu */
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const todayIso = toIso(new Date());
+        const gridStart = new Date(year, month, 1 - startPad);
+        const totalCells = Math.ceil((startPad + daysInMonth) / 7) * 7;
 
-        let cells = '<span class="cal-empty"></span>'.repeat(startPad);
-        for (let day = 1; day <= daysInMonth; day += 1) {
-            const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const meta = dayMeta(iso);
+        let cells = '';
+        for (let index = 0; index < totalCells; index += 1) {
+            const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+            const iso = toIso(date);
+            const inMonth = date.getMonth() === month;
+            const meta = inMonth ? dayMeta(iso) : { status: null, text: '' };
             const isSelected = selectedDate === iso;
-            const disabled = !meta.status;
+            const isToday = iso === todayIso;
+            const disabled = !inMonth || !meta.status;
+            const eventHtml = meta.status
+                ? `<span class="cal-event is-${meta.status}">${escapeHtml(meta.text)}</span>`
+                : '';
+
             cells += `
-                <button type="button" class="cal-day${meta.status ? ` is-${meta.status}` : ' is-past'}${isSelected ? ' is-selected' : ''}"
+                <button type="button"
+                    class="cal-day${!inMonth ? ' is-other' : ''}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}"
                     data-date="${iso}" ${disabled ? 'disabled' : ''}
                     aria-pressed="${isSelected}"
-                    aria-label="${dayFmt.format(new Date(`${iso}T00:00:00`))}, ${meta.text || 'unavailable'}">
-                    <span class="cal-num">${day}</span>
-                    ${meta.text ? `<span class="cal-free">${escapeHtml(meta.text)}</span>` : ''}
+                    aria-label="${dayFmt.format(date)}${meta.text ? `, ${meta.text}` : ''}">
+                    <span class="cal-day-top"><span class="cal-num">${date.getDate()}</span></span>
+                    <span class="cal-events">${eventHtml}</span>
                 </button>`;
         }
 
         document.getElementById('departures-calendar').innerHTML = `
-            <div class="cal-head">
-                <button type="button" class="cal-nav" data-cal="prev" aria-label="Previous month">${icon('chevron-left')}</button>
+            <div class="cal-toolbar">
+                <div class="cal-toolbar-chunk">
+                    <div class="cal-nav-group">
+                        <button type="button" class="cal-nav" data-cal="prev" aria-label="Previous month">${icon('chevron-left')}</button>
+                        <button type="button" class="cal-nav" data-cal="next" aria-label="Next month">${icon('chevron-right')}</button>
+                    </div>
+                </div>
                 <p class="cal-month" aria-live="polite">${monthFmt.format(calendarMonth)}</p>
-                <button type="button" class="cal-nav" data-cal="next" aria-label="Next month">${icon('chevron-right')}</button>
+                <div class="cal-toolbar-chunk" aria-hidden="true"></div>
             </div>
-            <div class="cal-grid">
-                ${weekdays.map((label) => `<span class="cal-wd" aria-hidden="true">${label}</span>`).join('')}
-                ${cells}
+            <div class="cal-scrollgrid">
+                <div class="cal-grid">
+                    ${weekdays.map((label) => `<span class="cal-wd" aria-hidden="true">${label}</span>`).join('')}
+                    ${cells}
+                </div>
             </div>
             <ul class="cal-legend">
                 <li><span class="dot dot--ok"></span>Available</li>

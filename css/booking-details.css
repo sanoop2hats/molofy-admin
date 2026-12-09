@@ -20,21 +20,24 @@
 .details-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 16px;
     margin-bottom: var(--spacer);
 }
 
-.detail-box {
-    padding: 1.125rem 1.25rem;
-    background-color: var(--surface-bg);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius);
+.detail-card {
+    margin-bottom: 0;
+    height: 100%;
 }
 
-.detail-box-title {
-    margin: 0 0 12px;
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-semibold);
+.detail-card .card-body {
+    padding-top: 1rem;
+}
+
+.detail-box-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
 }
 
 .detail-rows {
@@ -61,11 +64,8 @@
     overflow-wrap: anywhere;
 }
 
-.detail-box-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
+.actions-card {
+    margin-bottom: var(--spacer);
 }
 
 .actions-card .action-list {
@@ -95,12 +95,9 @@
     background: none;
     border: 0;
     cursor: pointer;
-    .icon{
-        width: 2em;
-        height: 2em;
-    }
 }
-.action-item.is-open .action-toggle{
+
+.action-item.is-open .action-toggle {
     background-color: var(--tertiary-bg);
 }
 
@@ -131,17 +128,6 @@
 
 .action-item.is-open .action-chevron {
     transform: rotate(180deg);
-}
-
-.action-list .action-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--icon-accent);
-    background-color: var(--icon-box-bg);
-    border-radius: var(--radius);
 }
 
 .action-toggle.is-danger .action-icon {
@@ -229,7 +215,7 @@
     width: 1.05rem;
     height: 1.05rem;
     margin: 0.2rem 0 0;
-    accent-color: var(--primary);
+    accent-color: var(--accent);
     cursor: pointer;
 }
 
@@ -253,13 +239,13 @@
 }
 
 .choice-card:hover {
-    border-color: color-mix(in srgb, var(--primary) 28%, var(--border-color));
+    border-color: color-mix(in srgb, var(--accent) 28%, var(--border-color));
 }
 
 .choice-card:has(input:checked) {
-    border-color: color-mix(in srgb, var(--primary) 55%, var(--border-color));
-    background-color: color-mix(in srgb, var(--primary) 7%, #fff);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent), var(--box-shadow);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border-color));
+    background-color: rgba(var(--accent-rgb), 0.07);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.18), var(--box-shadow);
 }
 
 .departure-options {
@@ -382,7 +368,7 @@
 }
 
 .info-list li::marker {
-    color: var(--primary);
+    color: var(--accent);
 }
 
 .history-list {
@@ -434,8 +420,8 @@
 }
 
 .alert-info {
-    color: var(--primary);
-    background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+    color: var(--accent);
+    background-color: rgba(var(--accent-rgb), 0.08);
 }
 
 .alert-success {

@@ -111,9 +111,10 @@
 }
 
 .view-toggle .btn.is-active {
-    color: #fff;
-    background-color: var(--primary);
-    border-color: var(--primary);
+    color: var(--primary);
+    background-color: #d4a63c;
+    border-color: #d4a63c;
+    box-shadow: 0 2px 4px rgba(212, 166, 60, 0.35);
 }
 
 .departures-experience-filter {
@@ -121,142 +122,223 @@
     flex: 1 1 240px;
 }
 
-/* Availability calendar — matched to guest Molofy booking calendar */
-.cal-head {
+/* Availability calendar — Dhonu / FullCalendar month styling */
+.cal-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 18px;
 }
 
-.cal-month {
-    margin: 0;
-    font-weight: var(--font-weight-semibold);
-    font-size: 1.05rem;
-    color: var(--heading-color);
+.cal-toolbar-chunk {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+
+.cal-nav-group {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: var(--radius);
 }
 
 .cal-nav {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    border: 1px solid var(--border-color);
-    border-radius: 50%;
-    background: var(--surface-bg);
-    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.25rem;
+    padding: 0 10px;
+    border: 0;
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--accent);
     cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cal-nav + .cal-nav {
+    border-inline-start: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .cal-nav:hover:not(:disabled) {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--accent);
     color: #fff;
 }
 
 .cal-nav:disabled {
-    opacity: 0.35;
+    opacity: 0.4;
     cursor: not-allowed;
+}
+
+.cal-month {
+    margin: 0;
+    font-size: 16px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 30px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--heading-color);
+    text-align: center;
+}
+
+.cal-scrollgrid {
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-bg);
 }
 
 .cal-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .cal-wd {
-    padding-bottom: 8px;
-    font-size: 11px;
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.12em;
+    padding: 10px 4px;
+    font-size: 12px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     text-align: center;
-    color: var(--muted-color);
+    color: var(--body-color);
+    background: var(--tertiary-bg);
+    border-bottom: 1px solid var(--border-color);
+    border-inline-end: 1px solid var(--border-color);
 }
 
-.cal-empty {
-    min-height: 58px;
+.cal-wd:nth-child(7n) {
+    border-inline-end: 0;
 }
 
 .cal-day {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 58px;
-    padding: 6px 2px;
-    border: 1.5px solid transparent;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--heading-color);
-    line-height: 1.1;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 110px;
+    padding: 4px 6px 8px;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    border-inline-end: 1px solid var(--border-color);
+    background: var(--surface-bg);
+    color: inherit;
+    text-align: start;
     cursor: pointer;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    transition: background-color 0.15s ease;
 }
 
-.cal-num {
-    font-weight: var(--font-weight-semibold);
-    font-size: 15px;
+.cal-day:nth-child(7n) {
+    border-inline-end: 0;
 }
 
-.cal-free {
-    font-size: 10.5px;
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.02em;
+.cal-day:hover:not(:disabled):not(.is-other) {
+    background: color-mix(in srgb, var(--tertiary-bg) 70%, #fff);
 }
 
-.cal-day.is-past {
-    color: #c3c8d0;
+.cal-day:disabled {
     cursor: default;
 }
 
-.cal-day.is-closed {
-    background: #f1f2f4;
-    color: #a6adb8;
+.cal-day.is-other {
+    background: color-mix(in srgb, var(--tertiary-bg) 45%, #fff);
+    color: var(--muted-color);
 }
 
-.cal-day.is-closed .cal-num {
-    text-decoration: line-through;
+.cal-day.is-today {
+    background: rgba(var(--accent-rgb), 0.08);
 }
 
-.cal-day.is-full {
-    background: #fbe7e7;
-    color: var(--danger);
+.cal-day.is-selected:not(.is-other) {
+    background: rgba(var(--accent-rgb), 0.12);
+    box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-.cal-day.is-available {
-    background: #e6f5ec;
-    color: var(--success);
+.cal-day-top {
+    display: flex;
+    justify-content: flex-end;
 }
 
-.cal-day.is-few {
-    background: #fdf1dc;
-    color: #c47a10;
+.cal-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: 2px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: var(--font-weight-medium);
+    color: var(--body-color);
 }
 
-.cal-day.is-available:hover,
-.cal-day.is-few:hover {
-    border-color: currentColor;
-    transform: translateY(-1px);
+.cal-day.is-other .cal-num {
+    color: var(--muted-color);
 }
 
-.cal-day.is-selected,
-.cal-day.is-selected:hover {
-    background: var(--primary);
-    border-color: var(--primary);
+.cal-day.is-today .cal-num {
+    background: var(--accent);
     color: #fff;
-    box-shadow: 0 8px 18px -10px rgba(12, 35, 64, 0.8);
+}
+
+.cal-day.is-selected .cal-num {
+    background: var(--accent);
+    color: #fff;
+}
+
+.cal-events {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cal-event {
+    display: block;
+    overflow: hidden;
+    padding: 3px 6px;
+    border: 0;
+    border-inline-start: 3px solid currentColor;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+}
+
+.cal-event.is-available {
+    color: var(--success);
+    background: color-mix(in srgb, var(--success) 14%, #fff);
+}
+
+.cal-event.is-few {
+    color: #c47a10;
+    background: color-mix(in srgb, #c47a10 14%, #fff);
+}
+
+.cal-event.is-full {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, #fff);
+}
+
+.cal-event.is-closed {
+    color: #6c757d;
+    background: color-mix(in srgb, #6c757d 12%, #fff);
+    text-decoration: line-through;
 }
 
 .cal-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 22px;
-    margin: 18px 0 0;
+    margin: 16px 0 0;
     padding: 0;
     list-style: none;
     font-size: 12.5px;
@@ -279,6 +361,27 @@
 .dot--few { background: #c47a10; }
 .dot--full { background: var(--danger); }
 .dot--closed { background: #8b93a7; }
+
+@media (max-width: 767.98px) {
+    .cal-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cal-toolbar-chunk {
+        justify-content: center;
+    }
+
+    .cal-day {
+        min-height: 78px;
+        padding: 2px 3px 6px;
+    }
+
+    .cal-event {
+        font-size: 10px;
+        padding: 2px 4px;
+    }
+}
 
 .legend-dot {
     display: inline-block;
@@ -450,11 +553,6 @@ body.modal-open {
     cursor: pointer;
 }
 
-.action-toggle .icon {
-    width: 2em;
-    height: 2em;
-}
-
 .action-item.is-open .action-toggle {
     background-color: var(--tertiary-bg);
 }
@@ -481,17 +579,6 @@ body.modal-open {
 
 .action-item.is-open .action-chevron {
     transform: rotate(180deg);
-}
-
-.action-list .action-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--icon-accent);
-    background-color: var(--icon-box-bg);
-    border-radius: var(--radius);
 }
 
 .action-toggle.is-danger .action-icon {
