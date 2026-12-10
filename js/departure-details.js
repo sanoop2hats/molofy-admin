@@ -364,7 +364,7 @@
                     </div>
                     <div class="departure-bookings-toolbar">
                         ${canRefundAll(item) ? `
-                            <button type="button" class="btn btn-light" data-refund-all-bookings>
+                            <button type="button" class="btn btn-primary" data-refund-all-bookings>
                                 ${icon('arrow-go-back')}
                                 <span>Refund all</span>
                             </button>` : ''}
