@@ -371,7 +371,7 @@
                         <div class="form-field table-search mb-0">
                             <label class="visually-hidden" for="departure-booking-search">Search bookings</label>
                             <input type="search" class="form-control" id="departure-booking-search"
-                                placeholder="Search booking reference, guest…" autocomplete="off"
+                                placeholder="Search booking" autocomplete="off"
                                 value="${escapeHtml(tableSearch)}">
                         </div>
                     </div>
