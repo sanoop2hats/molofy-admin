@@ -7,7 +7,7 @@
     const { icon, escapeHtml, showToast } = window.MolofyUI;
     const { OPERATORS, EXPERIENCES, boatById } = window.MolofyCatalog;
     const DEPOSIT_RATE = 0.1;
-    const USER = { name: 'Test User', email: 'test@example.com' };
+    const USER = { name: 'Test User', email: 'molofy@test.com' };
 
     const BOOKING_STATUS = {
         confirmed: { label: 'Confirmed', tone: 'success' },

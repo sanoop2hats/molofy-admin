@@ -10,7 +10,7 @@
     /* Same rule as the public site: 10% paid online, the rest on board. */
     const DEPOSIT_RATE = 0.1;
 
-    const USER = { name: 'Test User', email: 'test@example.com' };
+    const USER = { name: 'Test User', email: 'molofy@test.com' };
 
     const STATUSES = {
         'confirmed': { label: 'Confirmed', tone: 'info', kind: 'active' },

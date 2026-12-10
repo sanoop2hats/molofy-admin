@@ -6,7 +6,7 @@
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
     const { BOATS, EXPERIENCES } = window.MolofyCatalog;
-    const USER = { name: 'Test User', email: 'test@example.com' };
+    const USER = { name: 'Test User', email: 'molofy@test.com' };
 
     const STATUS = {
         available: { label: 'Available', tone: 'success' },
