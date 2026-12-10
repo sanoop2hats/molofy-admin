@@ -12,7 +12,7 @@
             contactName: 'Giulia Serra',
             email: 'ops@maddalenaseatours.it',
             phone: '+39 0789 123456',
-            paymentMethods: ['Cash', 'Card terminal', 'Bank transfer'],
+            paymentMethods: ['Bar', 'Kartenterminal', 'Überweisung'],
             scanLink: 'https://scan.molofy.com/o/mst-7f3a9c',
             scanPin: '482913'
         },
@@ -20,7 +20,7 @@
             contactName: 'Marco Piras',
             email: 'crew@gallurasailing.it',
             phone: '+39 0789 654321',
-            paymentMethods: ['Cash', 'Card terminal'],
+            paymentMethods: ['Bar', 'Kartenterminal'],
             scanLink: 'https://scan.molofy.com/o/gs-21bd84',
             scanPin: '719045'
         },
@@ -28,7 +28,7 @@
             contactName: 'Elena Contini',
             email: 'desk@smeraldayachts.it',
             phone: '+39 0789 998877',
-            paymentMethods: ['Cash', 'Card terminal', 'Invoice'],
+            paymentMethods: ['Bar', 'Kartenterminal', 'Rechnung'],
             scanLink: 'https://scan.molofy.com/o/sy-90e1c2',
             scanPin: '306278'
         }
@@ -74,8 +74,8 @@
     function fleetSummary(provider) {
         const boatCount = provider.boats.length;
         const experienceCount = provider.boats.reduce((sum, boat) => sum + boat.experiences.length, 0);
-        const boatLabel = boatCount === 1 ? '1 boat' : `${boatCount} boats`;
-        const experienceLabel = experienceCount === 1 ? '1 experience' : `${experienceCount} experiences`;
+        const boatLabel = boatCount === 1 ? '1 Boot' : `${boatCount} Boote`;
+        const experienceLabel = experienceCount === 1 ? '1 Erlebnis' : `${experienceCount} Erlebnisse`;
         return `${boatLabel} · ${experienceLabel}`;
     }
 
@@ -121,9 +121,9 @@
     async function copyText(value) {
         try {
             await navigator.clipboard.writeText(value);
-            showToast('Private scan link copied.');
+            showToast('Privater Scan-Link kopiert.');
         } catch (error) {
-            showToast('Could not copy link. Copy it manually from details.');
+            showToast('Link konnte nicht kopiert werden. Kopieren Sie ihn manuell aus den Details.');
         }
     }
 
@@ -145,10 +145,10 @@
                             <span class="provider-boat-icon icon-box" aria-hidden="true">${icon('ship')}</span>
                             <div class="provider-boat-copy">
                                 <strong>${escapeHtml(boat.boatName)}</strong>
-                                <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.boatSize)} · Up to ${boat.capacity} guests</span>
+                                <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.boatSize)} · Bis zu ${boat.capacity} Gäste</span>
                             </div>
                             <button type="button" class="btn btn-light btn-icon" data-action="edit-boat"
-                                data-boat="${escapeHtml(boat.id)}" aria-label="Edit ${escapeHtml(boat.boatName)}">
+                                data-boat="${escapeHtml(boat.id)}" aria-label="${escapeHtml(boat.boatName)} bearbeiten">
                                 ${icon('pencil')}
                             </button>
                         </div>
@@ -159,7 +159,7 @@
                                         <span class="provider-experience-name">${escapeHtml(experience.name)}</span>
                                         <span class="provider-experience-meta">${escapeHtml(experience.time)}–${escapeHtml(experience.returnTime)}</span>
                                     </div>
-                                    <span class="provider-experience-seats">Online limit ${seatLimitFor(experience, boat.capacity)}</span>
+                                    <span class="provider-experience-seats">Online-Limit ${seatLimitFor(experience, boat.capacity)}</span>
                                 </li>`).join('')}
                         </ul>
                     </li>`).join('')}
@@ -184,7 +184,7 @@
     function renderList() {
         const providers = filteredProviders();
         if (!providers.length) {
-            listHost.innerHTML = '<p class="table-empty mb-0">No operators match this search.</p>';
+            listHost.innerHTML = '<p class="table-empty mb-0">Keine Betreiber entsprechen dieser Suche.</p>';
             return;
         }
 
@@ -196,40 +196,40 @@
                         <h3>${escapeHtml(provider.name)}</h3>
                         <p>${escapeHtml(fleetSummary(provider))}</p>
                     </div>
-                    <button type="button" class="btn btn-light btn-icon" data-action="view" aria-label="View operator details">
+                    <button type="button" class="btn btn-light btn-icon" data-action="view" aria-label="Betreiberdetails anzeigen">
                         ${icon('eye')}
                     </button>
                 </div>
-                <section class="provider-fleet-block" aria-label="Boats and experiences">
-                    <h4 class="provider-fleet-title">Boats &amp; experiences</h4>
+                <section class="provider-fleet-block" aria-label="Boote und Erlebnisse">
+                    <h4 class="provider-fleet-title">Boote &amp; Erlebnisse</h4>
                     ${renderFleet(provider)}
                 </section>
                 <ul class="provider-cred-list">
                     <li class="provider-cred">
                         <span class="provider-cred-icon">${icon('link')}</span>
                         <div class="provider-cred-body">
-                            <span class="provider-cred-label">Private scan link</span>
+                            <span class="provider-cred-label">Privater Scan-Link</span>
                             <span class="provider-cred-value">${escapeHtml(provider.scanLink)}</span>
                         </div>
-                        <button type="button" class="btn btn-light btn-icon" data-action="copy" aria-label="Copy private scan link">
+                        <button type="button" class="btn btn-light btn-icon" data-action="copy" aria-label="Privaten Scan-Link kopieren">
                             ${icon('file-copy')}
                         </button>
                     </li>
                     <li class="provider-cred">
                         <span class="provider-cred-icon">${icon('lock')}</span>
                         <div class="provider-cred-body">
-                            <span class="provider-cred-label">Scan PIN</span>
+                            <span class="provider-cred-label">Scan-PIN</span>
                             <span class="provider-cred-value is-mono">${maskPin(provider.scanPin, !!pinVisible[provider.id])}</span>
                         </div>
                         <button type="button" class="btn btn-light btn-icon" data-action="toggle-pin"
-                            aria-label="${pinVisible[provider.id] ? 'Hide scan PIN' : 'Show scan PIN'}">
+                            aria-label="${pinVisible[provider.id] ? 'Scan-PIN ausblenden' : 'Scan-PIN anzeigen'}">
                             ${icon(pinVisible[provider.id] ? 'eye-off' : 'eye')}
                         </button>
                     </li>
                 </ul>
                 <button type="button" class="btn btn-light btn-renew" data-action="renew">
                     ${icon('refresh')}
-                    <span>Renew scan link and PIN</span>
+                    <span>Scan-Link und PIN erneuern</span>
                 </button>
             </article>`).join('');
     }
@@ -237,45 +237,45 @@
     function openDetails(provider) {
         selectedId = provider.id;
         modalMode = 'details';
-        modalTitle.textContent = 'Operator details';
+        modalTitle.textContent = 'Betreiberdetails';
         modalSubtitle.textContent = provider.name;
         modalBody.innerHTML = `
             <dl class="provider-details-grid">
                 ${[
-                    ['Operator / Provider name', escapeHtml(provider.name)],
-                    ['Contact details', escapeHtml(provider.contactName)],
-                    ['Email address', escapeHtml(provider.email)],
-                    ['Contact number', escapeHtml(provider.phone)],
-                    ['Accepted payment methods', escapeHtml(provider.paymentMethods.join(', '))],
-                    ['Private QR scan link', escapeHtml(provider.scanLink)],
-                    ['Scan PIN', `<span class="is-mono">${escapeHtml(provider.scanPin)}</span>`]
+                    ['Betreiber- / Anbietername', escapeHtml(provider.name)],
+                    ['Kontaktdaten', escapeHtml(provider.contactName)],
+                    ['E-Mail-Adresse', escapeHtml(provider.email)],
+                    ['Telefonnummer', escapeHtml(provider.phone)],
+                    ['Akzeptierte Zahlungsmethoden', escapeHtml(provider.paymentMethods.join(', '))],
+                    ['Privater QR-Scan-Link', escapeHtml(provider.scanLink)],
+                    ['Scan-PIN', `<span class="is-mono">${escapeHtml(provider.scanPin)}</span>`]
                 ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
             </dl>
             <div class="provider-meta-chips" aria-hidden="true">
                 ${provider.paymentMethods.map((method) => `<span class="provider-chip">${escapeHtml(method)}</span>`).join('')}
             </div>`;
         modalFooter.innerHTML = `
-            <button type="button" class="btn btn-light" data-modal-close>Close</button>
-            <button type="button" class="btn btn-primary" data-action="copy-from-modal">Copy scan link</button>`;
+            <button type="button" class="btn btn-light" data-modal-close>Schließen</button>
+            <button type="button" class="btn btn-primary" data-action="copy-from-modal">Scan-Link kopieren</button>`;
         openModal();
     }
 
     function openBoatEdit(provider, boatId) {
         const boat = provider.boats.find((item) => item.id === boatId);
         if (!boat) {
-            showToast('Boat not found.');
+            showToast('Boot nicht gefunden.');
             return;
         }
 
         selectedId = provider.id;
         modalMode = 'edit-boat';
-        modalTitle.textContent = 'Edit boat experiences';
+        modalTitle.textContent = 'Boot-Erlebnisse bearbeiten';
         modalSubtitle.textContent = `${provider.name} · ${boat.boatName}`;
         modalBody.innerHTML = `
             <section class="provider-experience-editor is-standalone" aria-labelledby="provider-experience-editor-title">
                 <h5 class="section-title" id="provider-experience-editor-title">${escapeHtml(boat.boatName)}</h5>
                 <p class="provider-seat-help text-muted">
-                    ${escapeHtml(boat.boatType)} · capacity ${boat.capacity}. Set departure and return times and the online seat limit for each experience.
+                    ${escapeHtml(boat.boatType)} · Kapazität ${boat.capacity}. Legen Sie für jedes Erlebnis Abfahrts- und Rückkehrzeiten sowie das Online-Platzlimit fest.
                 </p>
                 <form id="provider-experience-form" autocomplete="off">
                     ${boat.experiences.map((experience) => `
@@ -283,17 +283,17 @@
                             <legend>${escapeHtml(experience.name)}</legend>
                             <div class="provider-edit-grid">
                                 <div class="form-field">
-                                    <label class="form-label" for="exp-time-${escapeHtml(experience.id)}">Departure</label>
+                                    <label class="form-label" for="exp-time-${escapeHtml(experience.id)}">Abfahrt</label>
                                     <input type="time" class="form-control" id="exp-time-${escapeHtml(experience.id)}"
                                         name="time-${escapeHtml(experience.id)}" value="${escapeHtml(experience.time)}" required>
                                 </div>
                                 <div class="form-field">
-                                    <label class="form-label" for="exp-return-${escapeHtml(experience.id)}">Return</label>
+                                    <label class="form-label" for="exp-return-${escapeHtml(experience.id)}">Rückkehr</label>
                                     <input type="time" class="form-control" id="exp-return-${escapeHtml(experience.id)}"
                                         name="return-${escapeHtml(experience.id)}" value="${escapeHtml(experience.returnTime)}" required>
                                 </div>
                                 <div class="form-field">
-                                    <label class="form-label" for="exp-seats-${escapeHtml(experience.id)}">Online seat limit</label>
+                                    <label class="form-label" for="exp-seats-${escapeHtml(experience.id)}">Online-Platzlimit</label>
                                     <input type="number" class="form-control" id="exp-seats-${escapeHtml(experience.id)}"
                                         name="seats-${escapeHtml(experience.id)}" min="1" max="${boat.capacity}" step="1"
                                         value="${seatLimitFor(experience, boat.capacity)}" required>
@@ -303,8 +303,8 @@
                 </form>
             </section>`;
         modalFooter.innerHTML = `
-            <button type="button" class="btn btn-light" data-modal-close>Cancel</button>
-            <button type="submit" class="btn btn-primary" form="provider-experience-form">Save experience settings</button>`;
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            <button type="submit" class="btn btn-primary" form="provider-experience-form">Erlebnis-Einstellungen speichern</button>`;
         openModal();
 
         const form = document.getElementById('provider-experience-form');
@@ -315,7 +315,7 @@
             for (const fieldset of fieldsets) {
                 const match = findExperience(provider, fieldset.dataset.experience);
                 if (!match) {
-                    showToast('Could not find one of the experiences. Refresh and try again.');
+                    showToast('Ein Erlebnis wurde nicht gefunden. Seite neu laden und erneut versuchen.');
                     return;
                 }
 
@@ -327,22 +327,22 @@
                 const seats = Number(seatsInput.value);
 
                 if (!isValidTime(time) || !isValidTime(returnTime)) {
-                    showToast(`Enter valid times for ${match.experience.name}.`);
+                    showToast(`Geben Sie gültige Zeiten für ${match.experience.name} ein.`);
                     timeInput.focus();
                     return;
                 }
                 if (timeToMinutes(returnTime) <= timeToMinutes(time)) {
-                    showToast(`Return time must be after departure for ${match.experience.name}.`);
+                    showToast(`Die Rückkehrzeit muss nach der Abfahrt für ${match.experience.name} liegen.`);
                     returnInput.focus();
                     return;
                 }
                 if (!Number.isFinite(seats) || seats < 1 || !Number.isInteger(seats)) {
-                    showToast(`Enter a whole-number seat limit of at least 1 for ${match.experience.name}.`);
+                    showToast(`Geben Sie ein ganzzahliges Platzlimit von mindestens 1 für ${match.experience.name} ein.`);
                     seatsInput.focus();
                     return;
                 }
                 if (seats > match.boat.capacity) {
-                    showToast(`Seat limit for ${match.experience.name} cannot exceed boat capacity (${match.boat.capacity}).`);
+                    showToast(`Das Platzlimit für ${match.experience.name} darf die Bootskapazität (${match.boat.capacity}) nicht überschreiten.`);
                     seatsInput.focus();
                     return;
                 }
@@ -360,7 +360,7 @@
                 });
             });
 
-            showToast(`Experience settings saved for ${boat.boatName}.`);
+            showToast(`Erlebnis-Einstellungen für ${boat.boatName} gespeichert.`);
             renderList();
             closeModal();
         });
@@ -369,20 +369,20 @@
     function openRenew(provider) {
         selectedId = provider.id;
         modalMode = 'renew';
-        modalTitle.textContent = 'Renew scan credentials';
+        modalTitle.textContent = 'Scan-Zugangsdaten erneuern';
         modalSubtitle.textContent = provider.name;
         modalBody.innerHTML = `
             <div class="alert alert-warning">${icon('info')}
-                <div>Renewing will invalidate the current private scan link and PIN. Crew using the old credentials will need the new ones before the next boarding.</div>
+                <div>Bei der Erneuerung werden der aktuelle private Scan-Link und die PIN ungültig. Crewmitglieder mit alten Zugangsdaten benötigen die neuen vor dem nächsten Boarding.</div>
             </div>
             <dl class="provider-details-grid">
-                <div><dt>Current scan link</dt><dd>${escapeHtml(provider.scanLink)}</dd></div>
-                <div><dt>Current PIN</dt><dd><span class="is-mono">${maskPin(provider.scanPin, false)}</span></dd></div>
+                <div><dt>Aktueller Scan-Link</dt><dd>${escapeHtml(provider.scanLink)}</dd></div>
+                <div><dt>Aktuelle PIN</dt><dd><span class="is-mono">${maskPin(provider.scanPin, false)}</span></dd></div>
             </dl>`;
         modalFooter.innerHTML = `
-            <button type="button" class="btn btn-light" data-modal-close>Cancel</button>
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
             <button type="button" class="btn btn-primary" data-action="confirm-renew">
-                ${icon('refresh')}<span>Renew link and PIN</span>
+                ${icon('refresh')}<span>Link und PIN erneuern</span>
             </button>`;
         openModal();
     }
@@ -436,7 +436,7 @@
                 renewCredentials(provider);
                 renderList();
                 closeModal();
-                showToast(`Scan credentials renewed for ${provider.name}.`);
+                showToast(`Scan-Zugangsdaten für ${provider.name} erneuert.`);
             }
         });
 

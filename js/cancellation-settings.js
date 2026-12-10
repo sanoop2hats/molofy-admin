@@ -7,13 +7,13 @@
     const { escapeHtml, showToast } = window.MolofyUI;
     const STORAGE_KEY = 'molofy-cancellation-settings';
 
-    const stampFmt = new Intl.DateTimeFormat('en-GB', {
+    const stampFmt = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
     const defaults = {
         freeHours: 24,
-        audit: { admin: 'Test User', at: '2026-12-01T10:15:00' }
+        audit: { admin: 'Testbenutzer', at: '2026-12-01T10:15:00' }
     };
 
     function loadState() {
@@ -36,21 +36,21 @@
 
     function renderAudit() {
         if (!state.audit) {
-            auditHost.textContent = 'All settings changes must be recorded with the administrator and timestamp.';
+            auditHost.textContent = 'Alle Einstellungsänderungen werden mit Administrator und Zeitstempel protokolliert.';
             return;
         }
-        auditHost.innerHTML = `Last updated by <strong>${escapeHtml(state.audit.admin)}</strong> on ${escapeHtml(stampFmt.format(new Date(state.audit.at)))}.`;
+        auditHost.innerHTML = `Zuletzt aktualisiert von <strong>${escapeHtml(state.audit.admin)}</strong> am ${escapeHtml(stampFmt.format(new Date(state.audit.at)))}.`;
     }
 
     function validate() {
         const hours = Number(hoursInput.value);
         if (!Number.isFinite(hours) || hours < 1 || !Number.isInteger(hours)) {
-            showToast('Enter a whole number of hours (at least 1).');
+            showToast('Geben Sie eine ganze Stundenzahl ein (mindestens 1).');
             hoursInput.focus();
             return false;
         }
         if (hours > 720) {
-            showToast('Free cancellation period cannot exceed 720 hours (30 days).');
+            showToast('Kostenlose Stornierungsfrist darf 720 Stunden (30 Tage) nicht überschreiten.');
             hoursInput.focus();
             return false;
         }
@@ -66,12 +66,12 @@
         state = {
             freeHours: Number(hoursInput.value),
             audit: {
-                admin: document.querySelector('[data-user-name]')?.textContent?.trim() || 'Test User',
+                admin: document.querySelector('[data-user-name]')?.textContent?.trim() || 'Testbenutzer',
                 at: new Date().toISOString()
             }
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         renderAudit();
-        showToast('Cancellation settings saved for new bookings only.');
+        showToast('Stornierungseinstellungen nur für neue Buchungen gespeichert.');
     });
 })();

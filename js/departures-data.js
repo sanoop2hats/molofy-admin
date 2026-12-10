@@ -8,10 +8,10 @@
     const STORAGE_KEY = 'molofy-departures-overrides';
 
     const STATUS = {
-        available: { label: 'Available', tone: 'success' },
-        limited: { label: 'Limited seats', tone: 'warning' },
-        soldout: { label: 'Sold out', tone: 'danger' },
-        closed: { label: 'Closed', tone: 'muted' }
+        available: { label: 'Verfügbar', tone: 'success' },
+        limited: { label: 'Begrenzte Plätze', tone: 'warning' },
+        soldout: { label: 'Ausverkauft', tone: 'danger' },
+        closed: { label: 'Geschlossen', tone: 'muted' }
     };
 
     function hash(value) {

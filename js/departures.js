@@ -7,7 +7,7 @@
     const { icon, escapeHtml } = window.MolofyUI;
     const { BOATS, EXPERIENCES } = window.MolofyCatalog;
     const { STATUS, getDepartures } = window.MolofyDepartures;
-    const USER = { name: 'Test User', email: 'molofy@test.com' };
+    const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
     const PAGE_SIZE = 10;
     let activeBoatId = BOATS[0].id;
@@ -18,8 +18,8 @@
     let selectedDate = '2026-12-13';
     let listPage = 1;
 
-    const dayFmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+    const dayFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
+    const monthFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
 
     function activeBoat() {
         return BOATS.find((boat) => boat.id === activeBoatId);
@@ -64,7 +64,7 @@
         const select = document.getElementById('filter-experience');
         const options = boat.experiences.map((id) =>
             `<option value="${id}"${experienceFilter === id ? ' selected' : ''}>${escapeHtml(EXPERIENCES[id].name)}</option>`).join('');
-        select.innerHTML = `<option value="">All experiences on this boat</option>${options}`;
+        select.innerHTML = `<option value="">Alle Erlebnisse auf diesem Boot</option>${options}`;
         if (experienceFilter && !boat.experiences.includes(experienceFilter)) {
             experienceFilter = '';
             select.value = '';
@@ -75,15 +75,15 @@
         const items = filteredDepartures().filter((item) => item.date === dateIso);
         if (!items.length) return { status: null, text: '', remaining: 0 };
         if (items.every((item) => item.status === 'closed')) {
-            return { status: 'closed', text: 'Closed', remaining: 0 };
+            return { status: 'closed', text: 'Geschlossen', remaining: 0 };
         }
         const open = items.filter((item) => item.status !== 'closed');
         const remaining = open.reduce((sum, item) => sum + item.remaining, 0);
-        if (remaining === 0) return { status: 'full', text: '0 free', remaining: 0 };
+        if (remaining === 0) return { status: 'full', text: '0 frei', remaining: 0 };
         if (open.some((item) => item.status === 'limited') || remaining <= 3) {
-            return { status: 'few', text: `${remaining} free`, remaining };
+            return { status: 'few', text: `${remaining} frei`, remaining };
         }
-        return { status: 'available', text: `${remaining} free`, remaining };
+        return { status: 'available', text: `${remaining} frei`, remaining };
     }
 
     function toIso(date) {
@@ -96,7 +96,7 @@
         const first = new Date(year, month, 1);
         const startPad = first.getDay(); /* Sunday-first, matching Dhonu */
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const weekdays = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
         const todayIso = toIso(new Date());
         const gridStart = new Date(year, month, 1 - startPad);
         const totalCells = Math.ceil((startPad + daysInMonth) / 7) * 7;
@@ -129,8 +129,8 @@
             <div class="cal-toolbar">
                 <div class="cal-toolbar-chunk">
                     <div class="cal-nav-group">
-                        <button type="button" class="cal-nav" data-cal="prev" aria-label="Previous month">${icon('chevron-left')}</button>
-                        <button type="button" class="cal-nav" data-cal="next" aria-label="Next month">${icon('chevron-right')}</button>
+                        <button type="button" class="cal-nav" data-cal="prev" aria-label="Vorheriger Monat">${icon('chevron-left')}</button>
+                        <button type="button" class="cal-nav" data-cal="next" aria-label="Nächster Monat">${icon('chevron-right')}</button>
                     </div>
                 </div>
                 <p class="cal-month" aria-live="polite">${monthFmt.format(calendarMonth)}</p>
@@ -143,10 +143,10 @@
                 </div>
             </div>
             <ul class="cal-legend">
-                <li><span class="dot dot--ok"></span>Available</li>
-                <li><span class="dot dot--few"></span>Limited seats</li>
-                <li><span class="dot dot--full"></span>Sold out</li>
-                <li><span class="dot dot--closed"></span>Closed</li>
+                <li><span class="dot dot--ok"></span>Verfügbar</li>
+                <li><span class="dot dot--few"></span>Begrenzte Plätze</li>
+                <li><span class="dot dot--full"></span>Ausverkauft</li>
+                <li><span class="dot dot--closed"></span>Geschlossen</li>
             </ul>`;
         renderDayDepartures();
     }
@@ -156,10 +156,10 @@
             .filter((item) => item.date === selectedDate)
             .sort((a, b) => a.time.localeCompare(b.time));
         document.getElementById('day-departures-title').textContent =
-            `Departures · ${dayFmt.format(new Date(`${selectedDate}T00:00:00`))}`;
+            `Abfahrten · ${dayFmt.format(new Date(`${selectedDate}T00:00:00`))}`;
         const host = document.getElementById('day-departures');
         if (!items.length) {
-            host.innerHTML = '<p class="text-muted mb-0">No departures for this boat on the selected date.</p>';
+            host.innerHTML = '<p class="text-muted mb-0">Keine Abfahrten für dieses Boot am ausgewählten Datum.</p>';
             return;
         }
         host.innerHTML = `
@@ -171,10 +171,10 @@
                             <div class="text-muted">${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)} · ${escapeHtml(item.boatName)}</div>
                         </div>
                         <div class="departure-day-stats">
-                            <span>${item.remaining} remaining</span>
+                            <span>${item.remaining} verbleibend</span>
                             ${badge(item.status)}
                         </div>
-                        <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="View departure details">
+                        <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="Abfahrtsdetails anzeigen">
                             ${icon('eye')}
                         </a>
                     </article>`).join('')}
@@ -195,7 +195,7 @@
 
         const end = Math.min(start + PAGE_SIZE, total);
         host.hidden = false;
-        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        meta.textContent = `Zeige ${start + 1}–${end} von ${total}`;
         prevBtn.disabled = listPage <= 1;
         nextBtn.disabled = listPage >= totalPages;
 
@@ -211,7 +211,7 @@
         pagesHost.innerHTML = pageNumbers.map((page) => (
             page === '…'
                 ? '<span class="text-muted" aria-hidden="true">…</span>'
-                : `<button type="button" class="pagination-page${page === listPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === listPage ? ' aria-current="page"' : ''}>${page}</button>`
+                : `<button type="button" class="pagination-page${page === listPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Seite ${page}"${page === listPage ? ' aria-current="page"' : ''}>${page}</button>`
         )).join('');
     }
 
@@ -222,7 +222,7 @@
         const start = (listPage - 1) * PAGE_SIZE;
         const pageItems = items.slice(start, start + PAGE_SIZE);
 
-        document.getElementById('list-caption').textContent = `${items.length} departures · ${activeBoat().boatName}`;
+        document.getElementById('list-caption').textContent = `${items.length} Abfahrten · ${activeBoat().boatName}`;
         document.getElementById('departures-list-body').innerHTML = pageItems.length
             ? pageItems.map((item) => `
                 <tr>
@@ -241,12 +241,12 @@
                     <td class="text-end">${item.checkedIn}</td>
                     <td>${badge(item.status)}</td>
                     <td class="text-end">
-                        <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="View departure details">
+                        <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="Abfahrtsdetails anzeigen">
                             ${icon('eye')}
                         </a>
                     </td>
                 </tr>`).join('')
-            : '<tr><td colspan="12" class="table-empty">No departures for this boat and filter.</td></tr>';
+            : '<tr><td colspan="12" class="table-empty">Keine Abfahrten für dieses Boot und diesen Filter.</td></tr>';
         renderListPagination(items.length, totalPages, start);
     }
 

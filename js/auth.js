@@ -38,7 +38,7 @@
     function login(email, password, remember) {
         var normalized = String(email || '').trim().toLowerCase();
         if (normalized !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
-            return { ok: false, message: 'These credentials do not match our records.' };
+            return { ok: false, message: 'Diese Anmeldedaten stimmen nicht mit unseren Daten überein.' };
         }
 
         var payload = JSON.stringify({
@@ -120,11 +120,11 @@
             var valid = true;
 
             if (!email) {
-                setFieldError(emailInput, 'Email address is required.');
+                setFieldError(emailInput, 'E-Mail-Adresse ist erforderlich.');
                 valid = false;
             }
             if (!password) {
-                setFieldError(passwordInput, 'Password is required.');
+                setFieldError(passwordInput, 'Passwort ist erforderlich.');
                 valid = false;
             }
             if (!valid) return;
@@ -155,14 +155,14 @@
 
             var email = emailInput.value.trim();
             if (!email) {
-                setFieldError(emailInput, 'Email address is required.');
+                setFieldError(emailInput, 'E-Mail-Adresse ist erforderlich.');
                 return;
             }
 
             showAlert(
                 alertEl,
                 'success',
-                'We have emailed your password reset link.'
+                'Wir haben Ihnen den Link zum Zurücksetzen des Passworts per E-Mail gesendet.'
             );
             form.reset();
         });

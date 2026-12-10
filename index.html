@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="de" dir="ltr">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Log in | Molofy Admin</title>
+    <title>Anmelden | Molofy Admin</title>
     <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,19 +16,19 @@
     <link rel="stylesheet" href="css/dashboard.css?v=23">
     <link rel="stylesheet" href="css/auth.css?v=1">
 
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/auth.js?v=3"></script>
 </head>
 
 <body>
     <div class="auth-box">
         <div class="auth-box-inner">
             <div class="auth-brand">
-                <a class="logo-dark auth-logo" href="index.html" aria-label="Molofy home">
+                <a class="logo-dark auth-logo" href="index.html" aria-label="Molofy Startseite">
                     <img class="auth-logo-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                     <span class="auth-logo-name">MOLOFY</span>
                 </a>
-                <h4>Welcome</h4>
-                <p>Let’s get you signed in. Enter your email and password to continue.</p>
+                <h4>Willkommen</h4>
+                <p>Melden Sie sich an. Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein, um fortzufahren.</p>
             </div>
 
             <div id="auth-alert" class="auth-alert" hidden role="alert"></div>
@@ -37,7 +37,7 @@
                 <form id="login-form" method="post" action="#" novalidate>
                     <div class="form-field">
                         <label for="email" class="form-label">
-                            Email address <span class="text-danger">*</span>
+                            E-Mail-Adresse <span class="text-danger">*</span>
                         </label>
                         <input id="email" class="form-control" name="email" type="email" placeholder="you@example.com"
                             required autocomplete="email" tabindex="1" autofocus>
@@ -46,7 +46,7 @@
 
                     <div class="form-field">
                         <label for="password" class="form-label">
-                            Password <span class="text-danger">*</span>
+                            Passwort <span class="text-danger">*</span>
                         </label>
                         <input id="password" class="form-control" name="password" type="password" placeholder="••••••••"
                             required autocomplete="current-password" tabindex="2">
@@ -56,14 +56,14 @@
                     <div class="auth-actions">
                         <div class="form-check">
                             <input id="remember" class="form-check-input" type="checkbox" name="remember" tabindex="3">
-                            <label for="remember" class="form-check-label">Keep me signed in</label>
+                            <label for="remember" class="form-check-label">Angemeldet bleiben</label>
                         </div>
-                        <a class="auth-link" href="forgot-password.html" tabindex="5">Forgot Password?</a>
+                        <a class="auth-link" href="forgot-password.html" tabindex="5">Passwort vergessen?</a>
                     </div>
 
                     <div class="auth-submit">
                         <button class="btn btn-primary" type="submit" tabindex="4" data-test="login-button">
-                            Sign In
+                            Anmelden
                         </button>
                     </div>
                 </form>

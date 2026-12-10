@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-sidenav-size="on-hover-active">
+<html lang="de" dir="ltr" data-sidenav-size="on-hover-active">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Deposit Settings | Molofy Admin</title>
+    <title>Anzahlungseinstellungen | Molofy Admin</title>
     <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,16 +48,16 @@
     </script>
 
     <link rel="stylesheet" href="css/style.css?v=28">
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
     <link rel="stylesheet" href="css/deposit-settings.css?v=1">
     <link rel="stylesheet" href="css/responsive.css?v=11">
 
     <script src="js/components.js?v=20" defer></script>
-    <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/deposit-settings.js?v=3" defer></script>
-    <script src="js/main.js" defer></script>
+    <script src="js/catalog.js?v=8" defer></script>
+    <script src="js/deposit-settings.js?v=5" defer></script>
+    <script src="js/main.js?v=2" defer></script>
 </head>
 
 <body>
@@ -67,13 +67,13 @@
         <header class="app-topbar">
             <div class="topbar-menu">
                 <div class="topbar-group">
-                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy home">
+                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy-Startseite">
                         <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                         <span class="brand-name logo-lg">MOLOFY</span>
                     </a>
 
                     <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
-                        data-action="toggle-sidenav" aria-label="Toggle sidebar">
+                        data-action="toggle-sidenav" aria-label="Seitenleiste ein-/ausblenden">
                         <svg class="icon"><use href="#ri-menu"></use></svg>
                     </button>
                 </div>
@@ -81,15 +81,12 @@
                 <div class="topbar-group">
                     <div class="topbar-item" id="language-selector">
                         <div class="dropdown">
-                            <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
-                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
-                                <span id="selected-language-code">EN</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en" data-flag="us"><img src="assets/images/flags/us.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>English</span></button></li>
+                            <span class="topbar-link topbar-btn fw-bold" aria-label="Sprache: Deutsch">
+                                <img src="assets/images/flags/de.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
+                                <span id="selected-language-code">DE</span>
+                            </span>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu" hidden>
                                 <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de" data-flag="de"><img src="assets/images/flags/de.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Deutsch</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it" data-flag="it"><img src="assets/images/flags/it.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Italiano</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -97,17 +94,17 @@
                     <div class="topbar-item nav-user">
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Kontomenü">
                                 <img src="assets/images/users/user-1.jpg" width="32" height="32" class="rounded-circle nav-user-avatar" alt="">
                                 <span class="nav-user-name">
-                                    <span class="nav-user-title" data-user-name>Test User</span>
+                                    <span class="nav-user-title" data-user-name>Testbenutzer</span>
                                     <svg class="icon"><use href="#ri-arrow-down"></use></svg>
                                 </span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" role="menu">
                                 <li class="dropdown-header"><h6 class="text-overflow" data-user-email>molofy@test.com</h6></li>
                                 <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem" data-action="logout">
-                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Log out</span></button></li>
+                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Abmelden</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -116,22 +113,22 @@
         </header>
 
         <!-- Sidebar -->
-        <aside class="sidenav-menu" id="sidenav" aria-label="Main navigation">
-            <a href="dashboard.html" class="logo brand" aria-label="Molofy home">
+        <aside class="sidenav-menu" id="sidenav" aria-label="Hauptnavigation">
+            <a href="dashboard.html" class="logo brand" aria-label="Molofy-Startseite">
                 <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                 <span class="brand-name logo-lg">MOLOFY</span>
             </a>
 
-            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Pin or unpin sidebar">
+            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
                 <svg class="icon"><use href="#ri-menu"></use></svg>
             </button>
 
             <div class="sidenav-scroll">
                 <ul class="side-nav">
-                    <li class="side-nav-title">Main menu</li>
+                    <li class="side-nav-title">Hauptmenü</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="dashboard.html">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-dashboard"></use></svg></span>
@@ -141,32 +138,32 @@
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="bookings.html">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-file-list"></use></svg></span>
-                            <span class="menu-text">Booking list</span>
+                            <span class="menu-text">Buchungsliste</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="departures.html">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-calendar"></use></svg></span>
-                            <span class="menu-text">Departures &amp; Availability</span>
+                            <span class="menu-text">Abfahrten &amp; Verfügbarkeit</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="providers.html">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-ship"></use></svg></span>
-                            <span class="menu-text">Providers</span>
+                            <span class="menu-text">Anbieter</span>
                         </a>
                     </li>
-                    <li class="side-nav-title">Settings</li>
+                    <li class="side-nav-title">Einstellungen</li>
                     <li class="side-nav-item active">
                         <a class="side-nav-link active" href="deposit-settings.html" aria-current="page">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-percent"></use></svg></span>
-                            <span class="menu-text">Deposit Settings</span>
+                            <span class="menu-text">Anzahlungseinstellungen</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="cancellation-settings.html">
                             <span class="menu-icon"><svg class="icon"><use href="#ri-calendar-close"></use></svg></span>
-                            <span class="menu-text">Cancellation Settings</span>
+                            <span class="menu-text">Stornierungseinstellungen</span>
                         </a>
                     </li>
                 </ul>
@@ -178,13 +175,13 @@
             <main class="container-fluid">
                 <div class="page-title-head">
                     <div>
-                        <h4 class="page-main-title">Deposit Settings</h4>
-                        <p class="page-subtitle text-muted mb-0">Configure deposit calculation per boat or experience.</p>
+                        <h4 class="page-main-title">Anzahlungseinstellungen</h4>
+                        <p class="page-subtitle text-muted mb-0">Anzahlungsberechnung pro Boot oder Erlebnis konfigurieren.</p>
                     </div>
-                    <nav aria-label="Breadcrumb">
+                    <nav aria-label="Brotkrumen">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="dashboard.html">Molofy</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Deposit Settings</li>
+                            <li class="breadcrumb-item active" aria-current="page">Anzahlungseinstellungen</li>
                         </ol>
                     </nav>
                 </div>
@@ -192,42 +189,42 @@
                 <div class="deposit-settings-layout">
                     <section class="card deposit-settings-card" aria-labelledby="deposit-settings-title">
                         <div class="card-header">
-                            <h4 class="card-title" id="deposit-settings-title">Deposit Settings</h4>
+                            <h4 class="card-title" id="deposit-settings-title">Anzahlungseinstellungen</h4>
                         </div>
                         <div class="card-body">
                             <form id="deposit-settings-form" autocomplete="off">
                                 <div class="form-field">
-                                    <label class="form-label" for="deposit-target">Boat / Experience</label>
+                                    <label class="form-label" for="deposit-target">Boot / Erlebnis</label>
                                     <select class="form-control" id="deposit-target" name="target" required>
-                                        <option value="">Select boat or experience</option>
+                                        <option value="">Boot oder Erlebnis auswählen</option>
                                     </select>
                                 </div>
 
                                 <fieldset class="form-field">
-                                    <legend class="form-label">Deposit calculation type</legend>
+                                    <legend class="form-label">Art der Anzahlungsberechnung</legend>
                                     <div class="deposit-type-grid">
                                         <label class="deposit-type-card">
                                             <input type="radio" name="deposit-type" value="percentage" checked>
                                             <span>
-                                                <strong>Percentage</strong>
-                                                <span>Deposit as a share of the ticket total</span>
+                                                <strong>Prozentsatz</strong>
+                                                <span>Anzahlung als Anteil am Ticketgesamtbetrag</span>
                                             </span>
                                         </label>
                                         <label class="deposit-type-card">
                                             <input type="radio" name="deposit-type" value="fixed">
                                             <span>
-                                                <strong>Fixed amount per seat</strong>
-                                                <span>Flat deposit charged per booked seat</span>
+                                                <strong>Fester Betrag pro Platz</strong>
+                                                <span>Pauschale Anzahlung pro gebuchtem Platz</span>
                                             </span>
                                         </label>
                                     </div>
                                 </fieldset>
 
                                 <div class="form-field">
-                                    <label class="form-label" for="deposit-value">Deposit value</label>
+                                    <label class="form-label" for="deposit-value">Anzahlungswert</label>
                                     <div class="input-affix">
                                         <input type="number" class="form-control" id="deposit-value" name="value"
-                                            min="0" step="1" placeholder="Enter value" required>
+                                            min="0" step="1" placeholder="Wert eingeben" required>
                                         <span class="input-affix-suffix" id="deposit-value-suffix">%</span>
                                     </div>
                                 </div>
@@ -236,11 +233,11 @@
 
                                 <div class="alert alert-info">
                                     <svg class="icon" aria-hidden="true"><use href="#ri-info"></use></svg>
-                                    <div>Changes will apply to new bookings only. Existing confirmed bookings remain unchanged.</div>
+                                    <div>Änderungen gelten nur für neue Buchungen. Bestehende bestätigte Buchungen bleiben unverändert.</div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary deposit-save-btn">Save settings</button>
-                                <p class="deposit-audit" id="deposit-audit">All settings changes must be recorded with the administrator and timestamp.</p>
+                                <button type="submit" class="btn btn-primary deposit-save-btn">Einstellungen speichern</button>
+                                <p class="deposit-audit" id="deposit-audit">Alle Einstellungsänderungen müssen mit Administrator und Zeitstempel dokumentiert werden.</p>
                             </form>
                         </div>
                     </section>

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-sidenav-size="on-hover-active">
+<html lang="de" dir="ltr" data-sidenav-size="on-hover-active">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Departure details | Molofy Admin</title>
+    <title>Abfahrtsdetails | Molofy Admin</title>
     <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@
     </script>
 
     <link rel="stylesheet" href="css/style.css?v=28">
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
     <link rel="stylesheet" href="css/booking-details.css?v=17">
@@ -57,10 +57,10 @@
     <link rel="stylesheet" href="css/responsive.css?v=11">
 
     <script src="js/components.js?v=20" defer></script>
-    <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/departures-data.js?v=2" defer></script>
-    <script src="js/departure-details.js?v=11" defer></script>
-    <script src="js/main.js" defer></script>
+    <script src="js/catalog.js?v=8" defer></script>
+    <script src="js/departures-data.js?v=3" defer></script>
+    <script src="js/departure-details.js?v=12" defer></script>
+    <script src="js/main.js?v=2" defer></script>
 </head>
 
 <body>
@@ -70,13 +70,13 @@
         <header class="app-topbar">
             <div class="topbar-menu">
                 <div class="topbar-group">
-                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy home">
+                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy-Startseite">
                         <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                         <span class="brand-name logo-lg">MOLOFY</span>
                     </a>
 
                     <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
-                        data-action="toggle-sidenav" aria-label="Toggle sidebar">
+                        data-action="toggle-sidenav" aria-label="Seitenleiste ein-/ausblenden">
                         <svg class="icon">
                             <use href="#ri-menu"></use>
                         </svg>
@@ -86,25 +86,16 @@
                 <div class="topbar-group">
                     <div class="topbar-item" id="language-selector">
                         <div class="dropdown">
-                            <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
-                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18"
+                            <span class="topbar-link topbar-btn fw-bold" aria-label="Sprache: Deutsch">
+                                <img src="assets/images/flags/de.svg" alt="" class="rounded-circle me-2" height="18"
                                     width="18" id="selected-language-flag">
-                                <span id="selected-language-code">EN</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en"
-                                        data-flag="us"><img src="assets/images/flags/us.svg" alt=""
-                                            class="me-1 rounded-circle" height="18"
-                                            width="18"><span>English</span></button></li>
+                                <span id="selected-language-code">DE</span>
+                            </span>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu" hidden>
                                 <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de"
                                         data-flag="de"><img src="assets/images/flags/de.svg" alt=""
                                             class="me-1 rounded-circle" height="18"
                                             width="18"><span>Deutsch</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it"
-                                        data-flag="it"><img src="assets/images/flags/it.svg" alt=""
-                                            class="me-1 rounded-circle" height="18"
-                                            width="18"><span>Italiano</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -112,11 +103,11 @@
                     <div class="topbar-item nav-user">
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Kontomenü">
                                 <img src="assets/images/users/user-1.jpg" width="32" height="32"
                                     class="rounded-circle nav-user-avatar" alt="">
                                 <span class="nav-user-name">
-                                    <span class="nav-user-title" data-user-name>Test User</span>
+                                    <span class="nav-user-title" data-user-name>Testbenutzer</span>
                                     <svg class="icon">
                                         <use href="#ri-arrow-down"></use>
                                     </svg>
@@ -130,7 +121,7 @@
                                         data-action="logout">
                                         <svg class="icon me-1 fs-lg">
                                             <use href="#ri-logout"></use>
-                                        </svg><span>Log out</span></button></li>
+                                        </svg><span>Abmelden</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -139,17 +130,17 @@
         </header>
 
         <!-- Sidebar -->
-        <aside class="sidenav-menu" id="sidenav" aria-label="Main navigation">
-            <a href="dashboard.html" class="logo brand" aria-label="Molofy home">
+        <aside class="sidenav-menu" id="sidenav" aria-label="Hauptnavigation">
+            <a href="dashboard.html" class="logo brand" aria-label="Molofy-Startseite">
                 <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                 <span class="brand-name logo-lg">MOLOFY</span>
             </a>
 
             <button type="button" class="button-on-hover" data-action="toggle-on-hover"
-                aria-label="Pin or unpin sidebar">
+                aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
                 <svg class="icon">
                     <use href="#ri-menu"></use>
                 </svg>
@@ -157,7 +148,7 @@
 
             <div class="sidenav-scroll">
                 <ul class="side-nav">
-                    <li class="side-nav-title">Main menu</li>
+                    <li class="side-nav-title">Hauptmenü</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="dashboard.html">
                             <span class="menu-icon"><svg class="icon">
@@ -171,7 +162,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-file-list"></use>
                                 </svg></span>
-                            <span class="menu-text">Booking list</span>
+                            <span class="menu-text">Buchungsliste</span>
                         </a>
                     </li>
                     <li class="side-nav-item active">
@@ -179,7 +170,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-calendar"></use>
                                 </svg></span>
-                            <span class="menu-text">Departures &amp; Availability</span>
+                            <span class="menu-text">Abfahrten &amp; Verfügbarkeit</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
@@ -187,16 +178,16 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-ship"></use>
                                 </svg></span>
-                            <span class="menu-text">Providers</span>
+                            <span class="menu-text">Anbieter</span>
                         </a>
                     </li>
-                    <li class="side-nav-title">Settings</li>
+                    <li class="side-nav-title">Einstellungen</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="deposit-settings.html">
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-percent"></use>
                                 </svg></span>
-                            <span class="menu-text">Deposit Settings</span>
+                            <span class="menu-text">Anzahlungseinstellungen</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
@@ -204,7 +195,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-calendar-close"></use>
                                 </svg></span>
-                            <span class="menu-text">Cancellation Settings</span>
+                            <span class="menu-text">Stornierungseinstellungen</span>
                         </a>
                     </li>
                 </ul>
@@ -216,14 +207,13 @@
             <main class="container-fluid">
                 <div class="page-title-head">
                     <div>
-                        <h4 class="page-main-title">Departure details</h4>
-                        <p class="page-subtitle text-muted mb-0" id="page-subtitle">Review seats, boarding and departure
-                            actions.</p>
+                        <h4 class="page-main-title">Abfahrtsdetails</h4>
+                        <p class="page-subtitle text-muted mb-0" id="page-subtitle">Plätze, Boarding und Abfahrtsaktionen prüfen.</p>
                     </div>
-                    <nav aria-label="Breadcrumb">
+                    <nav aria-label="Brotkrumen">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="dashboard.html">Molofy</a></li>
-                            <li class="breadcrumb-item"><a href="departures.html">Departures &amp; Availability</a></li>
+                            <li class="breadcrumb-item"><a href="departures.html">Abfahrten &amp; Verfügbarkeit</a></li>
                             <li class="breadcrumb-item active" aria-current="page" id="breadcrumb-label">Details</li>
                         </ol>
                     </nav>
@@ -232,7 +222,7 @@
                 <div id="departure-details-root">
                     <section class="card">
                         <div class="card-body">
-                            <p class="text-muted mb-0">Loading departure…</p>
+                            <p class="text-muted mb-0">Abfahrt wird geladen…</p>
                         </div>
                     </section>
                 </div>

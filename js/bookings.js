@@ -8,27 +8,27 @@
     const { OPERATORS, EXPERIENCES, operatorName } = window.MolofyCatalog;
     const DEPOSIT_RATE = 0.1;
 
-    const USER = { name: 'Test User', email: 'molofy@test.com' };
+    const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
     const BOOKING_STATUS = {
-        confirmed: { label: 'Confirmed', tone: 'success' },
-        pending: { label: 'Pending', tone: 'warning' },
-        cancelled: { label: 'Cancelled', tone: 'danger' }
+        confirmed: { label: 'Bestätigt', tone: 'success' },
+        pending: { label: 'Ausstehend', tone: 'warning' },
+        cancelled: { label: 'Storniert', tone: 'danger' }
     };
 
     const PAYMENT_STATUS = {
-        paid: { label: 'Paid', tone: 'success' },
-        pending: { label: 'Pending', tone: 'warning' },
-        refunded: { label: 'Refunded', tone: 'info' },
-        'partially-refunded': { label: 'Partially refunded', tone: 'primary' },
-        'refund-pending': { label: 'Refund pending', tone: 'warning' },
-        failed: { label: 'Failed', tone: 'danger' },
-        'needs-review': { label: 'Needs review', tone: 'warning' }
+        paid: { label: 'Bezahlt', tone: 'success' },
+        pending: { label: 'Ausstehend', tone: 'warning' },
+        refunded: { label: 'Erstattet', tone: 'info' },
+        'partially-refunded': { label: 'Teilweise erstattet', tone: 'primary' },
+        'refund-pending': { label: 'Erstattung ausstehend', tone: 'warning' },
+        failed: { label: 'Fehlgeschlagen', tone: 'danger' },
+        'needs-review': { label: 'Prüfung erforderlich', tone: 'warning' }
     };
 
     const BOARDING_STATUS = {
-        'checked-in': { label: 'Checked in', tone: 'success' },
-        'not-checked-in': { label: 'Not checked in', tone: 'muted' }
+        'checked-in': { label: 'Eingecheckt', tone: 'success' },
+        'not-checked-in': { label: 'Nicht eingecheckt', tone: 'muted' }
     };
 
     const UNRESOLVED_PAYMENTS = new Set(['pending', 'failed', 'needs-review', 'refund-pending']);
@@ -74,14 +74,14 @@
             deposit,
             balance,
             unresolved: UNRESOLVED_PAYMENTS.has(booking.paymentStatus),
-            note: 'Guest requested morning boarding if possible.'
+            note: 'Gast hat wenn möglich Boarding am Vormittag gewünscht.'
         };
     });
 
     const money = new Intl.NumberFormat('en-IE', {
         style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
     });
-    const shortDate = new Intl.DateTimeFormat('en-GB', {
+    const shortDate = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short'
     });
 
@@ -133,10 +133,10 @@
 
     function renderStats(bookings) {
         const stats = [
-            { label: 'Total bookings', value: bookings.length, icon: 'ticket', tone: 'primary' },
-            { label: 'Confirmed', value: bookings.filter((b) => b.bookingStatus === 'confirmed').length, icon: 'check', tone: 'success', emphasize: 'success' },
-            { label: 'Cancelled', value: bookings.filter((b) => b.bookingStatus === 'cancelled').length, icon: 'calendar-close', tone: 'danger', emphasize: 'danger' },
-            { label: 'Checked in', value: bookings.filter((b) => b.boardingStatus === 'checked-in').length, icon: 'qr-code', tone: 'success', emphasize: 'success' }
+            { label: 'Buchungen gesamt', value: bookings.length, icon: 'ticket', tone: 'primary' },
+            { label: 'Bestätigt', value: bookings.filter((b) => b.bookingStatus === 'confirmed').length, icon: 'check', tone: 'success', emphasize: 'success' },
+            { label: 'Storniert', value: bookings.filter((b) => b.bookingStatus === 'cancelled').length, icon: 'calendar-close', tone: 'danger', emphasize: 'danger' },
+            { label: 'Eingecheckt', value: bookings.filter((b) => b.boardingStatus === 'checked-in').length, icon: 'qr-code', tone: 'success', emphasize: 'success' }
         ];
 
         document.getElementById('booking-stats').innerHTML = `${stats.map((stat) => `
@@ -148,8 +148,8 @@
                 </div>
             </div>`).join('')}
             <a href="#booking-table" class="kpi booking-kpi-link" id="all-bookings-link">
-                <span class="kpi-label">Browse list</span>
-                <p class="kpi-value">All bookings</p>
+                <span class="kpi-label">Liste durchsuchen</span>
+                <p class="kpi-value">Alle Buchungen</p>
             </a>`;
     }
 
@@ -180,17 +180,17 @@
                     <td>${badge(PAYMENT_STATUS, booking.paymentStatus)}</td>
                     <td>${badge(BOARDING_STATUS, booking.boardingStatus)}</td>
                     <td>
-                        <a class="btn btn-view btn-icon" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}" aria-label="View ${escapeHtml(booking.ref)}">
+                        <a class="btn btn-view btn-icon" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}" aria-label="${escapeHtml(booking.ref)} anzeigen">
                             ${icon('eye')}
                         </a>
                     </td>
                 </tr>`).join('')
-            : `<tr><td colspan="13" class="table-empty">No bookings match these filters.</td></tr>`;
+            : `<tr><td colspan="13" class="table-empty">Keine Buchungen entsprechen diesen Filtern.</td></tr>`;
 
         const unresolved = bookings.filter((booking) => booking.unresolved).length;
         document.getElementById('booking-table-caption').textContent = unresolved
-            ? `${bookings.length} bookings · ${unresolved} need payment attention`
-            : `${bookings.length} bookings`;
+            ? `${bookings.length} Buchungen · ${unresolved} mit offener Zahlung`
+            : `${bookings.length} Buchungen`;
         renderPagination(bookings.length, totalPages, start);
     }
 
@@ -208,7 +208,7 @@
 
         const end = Math.min(start + PAGE_SIZE, total);
         host.hidden = false;
-        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        meta.textContent = `Zeige ${start + 1}–${end} von ${total}`;
         prevBtn.disabled = currentPage <= 1;
         nextBtn.disabled = currentPage >= totalPages;
 
@@ -224,7 +224,7 @@
         pagesHost.innerHTML = pageNumbers.map((page) => (
             page === '…'
                 ? '<span class="text-muted" aria-hidden="true">…</span>'
-                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
+                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Seite ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
         )).join('');
     }
 
@@ -232,7 +232,7 @@
         const current = selected || '';
         const options = entries.map(([value, label]) =>
             `<option value="${escapeHtml(value)}"${value === current ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
-        select.innerHTML = `<option value="">All</option>${options}`;
+        select.innerHTML = `<option value="">Alle</option>${options}`;
     }
 
     function initFilterOptions() {
@@ -244,7 +244,7 @@
 
         const dates = [...new Set(BOOKINGS.map((booking) => booking.date))].sort();
         fillSelect(form.elements.departure, dates.map((date) => {
-            const label = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+            const label = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', year: 'numeric' })
                 .format(new Date(`${date}T00:00:00`));
             return [date, label];
         }));

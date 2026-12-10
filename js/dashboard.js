@@ -10,14 +10,14 @@
     /* Same rule as the public site: 10% paid online, the rest on board. */
     const DEPOSIT_RATE = 0.1;
 
-    const USER = { name: 'Test User', email: 'molofy@test.com' };
+    const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
     const STATUSES = {
-        'confirmed': { label: 'Confirmed', tone: 'info', kind: 'active' },
-        'completed': { label: 'Completed', tone: 'success', kind: 'active' },
-        'cancelled-late': { label: 'Cancelled', tone: 'danger', kind: 'cancelled' },
-        'refunded-free': { label: 'Refunded', tone: 'secondary', kind: 'refunded' },
-        'refunded-weather': { label: 'Refunded (weather)', tone: 'primary', kind: 'refunded' }
+        'confirmed': { label: 'Bestätigt', tone: 'info', kind: 'active' },
+        'completed': { label: 'Abgeschlossen', tone: 'success', kind: 'active' },
+        'cancelled-late': { label: 'Storniert', tone: 'danger', kind: 'cancelled' },
+        'refunded-free': { label: 'Erstattet', tone: 'secondary', kind: 'refunded' },
+        'refunded-weather': { label: 'Erstattet (Wetter)', tone: 'primary', kind: 'refunded' }
     };
 
     const BOOKINGS = [
@@ -72,7 +72,7 @@
     const money = new Intl.NumberFormat('en-IE', {
         style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
     });
-    const shortDate = new Intl.DateTimeFormat('en-GB', {
+    const shortDate = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric'
     });
 
@@ -85,7 +85,7 @@
     let tableSearch = '';
     const sum = (bookings, key) => bookings.reduce((total, booking) => total + booking[key], 0);
     const formatDate = (iso) => shortDate.format(new Date(`${iso}T00:00:00`));
-    const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+    const bookingCountLabel = (count) => (count === 1 ? `${count} Buchung` : `${count} Buchungen`);
     const isCancelled = (booking) => STATUSES[booking.status].kind === 'cancelled';
     const isRefunded = (booking) => STATUSES[booking.status].kind === 'refunded';
 
@@ -119,14 +119,14 @@
 
         /* Balance due to operators = booking value minus the online deposit. */
         const kpis = [
-            { label: 'Total bookings', value: bookings.length, icon: 'ticket', tone: 'primary' },
-            { label: 'Total booking value', value: money.format(totalValue), icon: 'bank-card', tone: 'info' },
-            { label: 'Deposits collected', value: money.format(deposits), icon: 'wallet', tone: 'success', emphasize: true },
-            { label: 'Refunds', value: money.format(refunds), icon: 'arrow-go-back', tone: 'danger',
-                caption: plural(refunded, 'refunded booking') },
-            { label: 'Balance due to operators', value: money.format(totalValue - deposits), icon: 'money-euro', tone: 'secondary' },
-            { label: 'Cancelled bookings', value: cancelled, icon: 'calendar-close', tone: 'danger',
-                caption: plural(refunded, 'refund') + ' shown separately' }
+            { label: 'Buchungen gesamt', value: bookings.length, icon: 'ticket', tone: 'primary' },
+            { label: 'Buchungswert gesamt', value: money.format(totalValue), icon: 'bank-card', tone: 'info' },
+            { label: 'Erhaltene Anzahlungen', value: money.format(deposits), icon: 'wallet', tone: 'success', emphasize: true },
+            { label: 'Erstattungen', value: money.format(refunds), icon: 'arrow-go-back', tone: 'danger',
+                caption: refunded === 1 ? `${refunded} erstattete Buchung` : `${refunded} erstattete Buchungen` },
+            { label: 'Offener Betrag an Betreiber', value: money.format(totalValue - deposits), icon: 'money-euro', tone: 'secondary' },
+            { label: 'Stornierte Buchungen', value: cancelled, icon: 'calendar-close', tone: 'danger',
+                caption: (refunded === 1 ? `${refunded} Erstattung` : `${refunded} Erstattungen`) + ' separat ausgewiesen' }
         ];
 
         document.getElementById('deposit-kpis').innerHTML = kpis.map((kpi) => `
@@ -159,7 +159,7 @@
                     <td class="text-end">${row.count}</td>
                     <td class="text-end">${money.format(row.deposits)}</td>
                 </tr>`).join('')
-            : `<tr><td colspan="3" class="table-empty">No operators match these filters.</td></tr>`;
+            : `<tr><td colspan="3" class="table-empty">Keine Betreiber entsprechen diesen Filtern.</td></tr>`;
 
     }
 
@@ -185,15 +185,15 @@
                     <td class="text-end">${booking.refund ? money.format(booking.refund) : '–'}</td>
                     <td><span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span></td>
                     <td class="text-end">
-                        <a class="btn btn-view btn-icon" href="${detailsHref}" aria-label="View ${escapeHtml(booking.ref)}">
+                        <a class="btn btn-view btn-icon" href="${detailsHref}" aria-label="${escapeHtml(booking.ref)} anzeigen">
                             ${icon('eye')}
                         </a>
                     </td>
                 </tr>`;
             }).join('')
-            : `<tr><td colspan="10" class="table-empty">No bookings match these filters.</td></tr>`;
+            : `<tr><td colspan="10" class="table-empty">Keine Buchungen entsprechen diesen Filtern.</td></tr>`;
 
-        document.getElementById('bookings-caption').textContent = plural(bookings.length, 'booking');
+        document.getElementById('bookings-caption').textContent = bookingCountLabel(bookings.length);
         renderPagination(bookings.length, totalPages, start);
     }
 
@@ -211,7 +211,7 @@
 
         const end = Math.min(start + PAGE_SIZE, total);
         host.hidden = false;
-        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        meta.textContent = `Zeige ${start + 1}–${end} von ${total}`;
         prevBtn.disabled = currentPage <= 1;
         nextBtn.disabled = currentPage >= totalPages;
 
@@ -227,7 +227,7 @@
         pagesHost.innerHTML = pageNumbers.map((page) => (
             page === '…'
                 ? '<span class="text-muted" aria-hidden="true">…</span>'
-                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Page ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
+                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-page-number="${page}" aria-label="Seite ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
         )).join('');
     }
 
@@ -250,13 +250,13 @@
     function exportCsv() {
         const bookings = bookingsInPeriod();
         if (!bookings.length) {
-            showToast('There are no bookings to export for these filters.');
+            showToast('Für diese Filter gibt es keine Buchungen zum Exportieren.');
             return;
         }
 
         const header = [
-            'Booking', 'Trip date', 'Operator', 'Experience', 'Adults', 'Children',
-            'Booking value (EUR)', 'Deposit (EUR)', 'Refund (EUR)', 'Status'
+            'Buchung', 'Reisedatum', 'Betreiber', 'Erlebnis', 'Erwachsene', 'Kinder',
+            'Buchungswert (EUR)', 'Anzahlung (EUR)', 'Erstattung (EUR)', 'Status'
         ];
         const rows = bookings.map((booking) => [
             booking.ref, booking.date, operatorName(booking.operator), booking.experienceName,
@@ -272,7 +272,7 @@
         link.download = `molofy-deposits-${fromInput.value}-to-${toInput.value}.csv`;
         link.click();
         URL.revokeObjectURL(url);
-        showToast(`Exported ${plural(bookings.length, 'booking')}.`);
+        showToast(`${bookingCountLabel(bookings.length)} exportiert.`);
     }
 
     /* ---------- Setup ---------- */

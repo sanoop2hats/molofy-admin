@@ -10,7 +10,7 @@
     const TARGETS = [
         ...BOATS.map((boat) => ({
             id: `boat-${boat.id}`,
-            label: `${boat.boatName} (boat)`,
+            label: `${boat.boatName} (Boot)`,
             kind: 'boat',
             sampleTotal: EXPERIENCES[boat.experiences[0]].priceAdult
         })),
@@ -28,14 +28,14 @@
           value: target.kind === 'boat' && target.id.includes('smeralda') ? 50 : (target.id.includes('island') ? 25 : (target.id.includes('yacht') && target.kind === 'experience' ? 60 : 30)) }
     ]));
 
-    const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-    const stampFmt = new Intl.DateTimeFormat('en-GB', {
+    const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const stampFmt = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 
     const settings = structuredClone(DEFAULT_SETTINGS);
     const audit = {
-        [`boat-${BOATS[0].id}`]: { admin: 'Test User', at: '2026-12-01T10:15:00' }
+        [`boat-${BOATS[0].id}`]: { admin: 'Testbenutzer', at: '2026-12-01T10:15:00' }
     };
 
     const form = document.getElementById('deposit-settings-form');
@@ -55,7 +55,7 @@
 
     function fillTargets() {
         targetSelect.innerHTML = [
-            '<option value="">Select boat or experience</option>',
+            '<option value="">Boot oder Erlebnis auswählen</option>',
             ...TARGETS.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.label)}</option>`)
         ].join('');
     }
@@ -101,45 +101,45 @@
         previewHost.hidden = false;
         if (deposit === null) {
             previewHost.innerHTML = `
-                <div class="deposit-preview-item"><span>Sample adult fare</span><strong>${money.format(target.sampleTotal)}</strong></div>
-                <div class="deposit-preview-item"><span>Calculated deposit</span><strong>—</strong></div>`;
+                <div class="deposit-preview-item"><span>Beispiel-Erwachsenenpreis</span><strong>${money.format(target.sampleTotal)}</strong></div>
+                <div class="deposit-preview-item"><span>Berechnete Anzahlung</span><strong>—</strong></div>`;
             return;
         }
         const balance = Math.max(target.sampleTotal - deposit, 0);
         previewHost.innerHTML = `
-            <div class="deposit-preview-item"><span>Sample adult fare</span><strong>${money.format(target.sampleTotal)}</strong></div>
-            <div class="deposit-preview-item"><span>Deposit / remaining</span><strong>${money.format(deposit)} / ${money.format(balance)}</strong></div>`;
+            <div class="deposit-preview-item"><span>Beispiel-Erwachsenenpreis</span><strong>${money.format(target.sampleTotal)}</strong></div>
+            <div class="deposit-preview-item"><span>Anzahlung / Restbetrag</span><strong>${money.format(deposit)} / ${money.format(balance)}</strong></div>`;
     }
 
     function renderAudit() {
         const target = currentTarget();
         if (!target) {
-            auditHost.textContent = 'All settings changes must be recorded with the administrator and timestamp.';
+            auditHost.textContent = 'Alle Einstellungsänderungen werden mit Administrator und Zeitstempel protokolliert.';
             return;
         }
         const entry = audit[target.id];
         if (!entry) {
-            auditHost.textContent = 'No changes recorded yet for this boat or experience. Saves are logged with administrator name and timestamp.';
+            auditHost.textContent = 'Für dieses Boot oder Erlebnis sind noch keine Änderungen erfasst. Speichervorgänge werden mit Administratorname und Zeitstempel protokolliert.';
             return;
         }
-        auditHost.innerHTML = `Last updated by <strong>${escapeHtml(entry.admin)}</strong> on ${escapeHtml(stampFmt.format(new Date(entry.at)))}.`;
+        auditHost.innerHTML = `Zuletzt aktualisiert von <strong>${escapeHtml(entry.admin)}</strong> am ${escapeHtml(stampFmt.format(new Date(entry.at)))}.`;
     }
 
     function validate() {
         if (!targetSelect.value) {
-            showToast('Select a boat or experience first.');
+            showToast('Wählen Sie zuerst ein Boot oder Erlebnis.');
             targetSelect.focus();
             return false;
         }
         const value = Number(valueInput.value);
         const type = currentType();
         if (!Number.isFinite(value) || value <= 0) {
-            showToast('Enter a valid deposit value.');
+            showToast('Geben Sie einen gültigen Anzahlungswert ein.');
             valueInput.focus();
             return false;
         }
         if (type === 'percentage' && value > 100) {
-            showToast('Percentage deposit cannot exceed 100%.');
+            showToast('Prozentuale Anzahlung darf 100 % nicht überschreiten.');
             valueInput.focus();
             return false;
         }
@@ -167,11 +167,11 @@
                 value: Number(valueInput.value)
             };
             audit[target.id] = {
-                admin: document.querySelector('[data-user-name]')?.textContent?.trim() || 'Test User',
+                admin: document.querySelector('[data-user-name]')?.textContent?.trim() || 'Testbenutzer',
                 at: new Date().toISOString()
             };
             renderAudit();
-            showToast('Deposit settings saved for new bookings only.');
+            showToast('Anzahlungseinstellungen nur für neue Buchungen gespeichert.');
         });
     }
 

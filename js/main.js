@@ -77,25 +77,25 @@
     }
 
     function showDemoNotice(label) {
-        showToast(`“${label}” isn't part of this standalone dashboard.`);
+        showToast(`„${label}“ ist in diesem Standalone-Dashboard nicht enthalten.`);
     }
 
     /* ---------- Language ---------- */
-    function setLanguage(button) {
+    function applyGermanLanguageUi() {
+        const button = document.querySelector('#language-menu [data-lang="de"]');
+        if (!button) return;
         const flag = document.getElementById('selected-language-flag');
         flag.src = `assets/images/flags/${button.dataset.flag}.svg`;
-        document.getElementById('selected-language-code').textContent = button.dataset.lang.toUpperCase();
+        document.getElementById('selected-language-code').textContent = 'DE';
         document.querySelectorAll('#language-menu [data-lang]').forEach((item) => {
             item.classList.toggle('is-active', item === button);
         });
-        root.lang = button.dataset.lang;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, button.dataset.lang);
+        root.lang = 'de';
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de');
     }
 
     function restoreLanguage() {
-        const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) || 'en';
-        const button = document.querySelector(`#language-menu [data-lang="${saved}"]`);
-        if (button) setLanguage(button);
+        applyGermanLanguageUi();
     }
 
     /* ---------- Events ---------- */
@@ -131,7 +131,7 @@
 
             const languageItem = event.target.closest('#language-menu [data-lang]');
             if (languageItem) {
-                setLanguage(languageItem);
+                applyGermanLanguageUi();
                 return;
             }
 

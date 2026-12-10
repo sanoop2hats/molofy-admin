@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-sidenav-size="on-hover-active">
+<html lang="de" dir="ltr" data-sidenav-size="on-hover-active">
 
 <head>
     <meta charset="utf-8">
@@ -48,15 +48,15 @@
     </script>
 
     <link rel="stylesheet" href="css/style.css?v=28">
-    <script src="js/auth.js?v=2"></script>
+    <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
     <link rel="stylesheet" href="css/responsive.css?v=14">
 
     <script src="js/components.js?v=20" defer></script>
-    <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/dashboard.js?v=6" defer></script>
-    <script src="js/main.js" defer></script>
+    <script src="js/catalog.js?v=8" defer></script>
+    <script src="js/dashboard.js?v=7" defer></script>
+    <script src="js/main.js?v=2" defer></script>
 </head>
 
 <body>
@@ -66,13 +66,13 @@
         <header class="app-topbar">
             <div class="topbar-menu">
                 <div class="topbar-group">
-                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy home">
+                    <a href="dashboard.html" class="logo-topbar brand" aria-label="Molofy-Startseite">
                         <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                         <span class="brand-name logo-lg">MOLOFY</span>
                     </a>
 
                     <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
-                        data-action="toggle-sidenav" aria-label="Toggle sidebar">
+                        data-action="toggle-sidenav" aria-label="Seitenleiste ein- oder ausblenden">
                         <svg class="icon">
                             <use href="#ri-menu"></use>
                         </svg>
@@ -82,25 +82,16 @@
                 <div class="topbar-group">
                     <div class="topbar-item" id="language-selector">
                         <div class="dropdown">
-                            <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
-                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18"
+                            <span class="topbar-link topbar-btn fw-bold" aria-label="Sprache: Deutsch">
+                                <img src="assets/images/flags/de.svg" alt="" class="rounded-circle me-2" height="18"
                                     width="18" id="selected-language-flag">
-                                <span id="selected-language-code">EN</span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en"
-                                        data-flag="us"><img src="assets/images/flags/us.svg" alt=""
-                                            class="me-1 rounded-circle" height="18"
-                                            width="18"><span>English</span></button></li>
+                                <span id="selected-language-code">DE</span>
+                            </span>
+                            <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu" hidden>
                                 <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de"
                                         data-flag="de"><img src="assets/images/flags/de.svg" alt=""
                                             class="me-1 rounded-circle" height="18"
                                             width="18"><span>Deutsch</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it"
-                                        data-flag="it"><img src="assets/images/flags/it.svg" alt=""
-                                            class="me-1 rounded-circle" height="18"
-                                            width="18"><span>Italiano</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -108,11 +99,11 @@
                     <div class="topbar-item nav-user">
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
-                                aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
+                                aria-expanded="false" aria-haspopup="menu" aria-label="Kontomenü">
                                 <img src="assets/images/users/user-1.jpg" width="32" height="32"
                                     class="rounded-circle nav-user-avatar" alt="">
                                 <span class="nav-user-name">
-                                    <span class="nav-user-title" data-user-name>Test User</span>
+                                    <span class="nav-user-title" data-user-name>Testbenutzer</span>
                                     <svg class="icon">
                                         <use href="#ri-arrow-down"></use>
                                     </svg>
@@ -126,7 +117,7 @@
                                         data-action="logout">
                                         <svg class="icon me-1 fs-lg">
                                             <use href="#ri-logout"></use>
-                                        </svg><span>Log out</span></button></li>
+                                        </svg><span>Abmelden</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -135,17 +126,17 @@
         </header>
 
         <!-- Sidebar -->
-        <aside class="sidenav-menu" id="sidenav" aria-label="Main navigation">
-            <a href="dashboard.html" class="logo brand" aria-label="Molofy home">
+        <aside class="sidenav-menu" id="sidenav" aria-label="Hauptnavigation">
+            <a href="dashboard.html" class="logo brand" aria-label="Molofy-Startseite">
                 <img class="brand-mark" src="assets/images/logo/molofy-mark.svg" alt="" width="22" height="28">
                 <span class="brand-name logo-lg">MOLOFY</span>
             </a>
 
             <button type="button" class="button-on-hover" data-action="toggle-on-hover"
-                aria-label="Pin or unpin sidebar">
+                aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
                 <svg class="icon">
                     <use href="#ri-menu"></use>
                 </svg>
@@ -153,7 +144,7 @@
 
             <div class="sidenav-scroll">
                 <ul class="side-nav">
-                    <li class="side-nav-title">Main menu</li>
+                    <li class="side-nav-title">Hauptmenü</li>
                     <li class="side-nav-item active">
                         <a class="side-nav-link active" href="dashboard.html" aria-current="page">
                             <span class="menu-icon"><svg class="icon">
@@ -167,7 +158,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-file-list"></use>
                                 </svg></span>
-                            <span class="menu-text">Booking list</span>
+                            <span class="menu-text">Buchungsliste</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
@@ -175,7 +166,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-calendar"></use>
                                 </svg></span>
-                            <span class="menu-text">Departures &amp; Availability</span>
+                            <span class="menu-text">Abfahrten &amp; Verfügbarkeit</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
@@ -183,16 +174,16 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-ship"></use>
                                 </svg></span>
-                            <span class="menu-text">Providers</span>
+                            <span class="menu-text">Anbieter</span>
                         </a>
                     </li>
-                    <li class="side-nav-title">Settings</li>
+                    <li class="side-nav-title">Einstellungen</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="deposit-settings.html">
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-percent"></use>
                                 </svg></span>
-                            <span class="menu-text">Deposit Settings</span>
+                            <span class="menu-text">Anzahlungseinstellungen</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
@@ -200,7 +191,7 @@
                             <span class="menu-icon"><svg class="icon">
                                     <use href="#ri-calendar-close"></use>
                                 </svg></span>
-                            <span class="menu-text">Cancellation Settings</span>
+                            <span class="menu-text">Stornierungseinstellungen</span>
                         </a>
                     </li>
                 </ul>
@@ -211,8 +202,8 @@
         <div class="content-page">
             <main class="container-fluid">
                 <div class="page-title-head">
-                    <h4 class="page-main-title">Deposit overview</h4>
-                    <nav aria-label="Breadcrumb">
+                    <h4 class="page-main-title">Anzahlungsübersicht</h4>
+                    <nav aria-label="Brotkrumen">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="#">Molofy</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
@@ -223,45 +214,45 @@
                 <section class="card" id="deposits" aria-labelledby="deposits-title">
                     <div class="card-header deposits-header">
                         <div>
-                            <h4 class="card-title" id="deposits-title">Deposit overview</h4>
-                            <p class="text-muted mb-0">Filter by date range and operator to review deposits.</p>
+                            <h4 class="card-title" id="deposits-title">Anzahlungsübersicht</h4>
+                            <p class="text-muted mb-0">Nach Zeitraum und Betreiber filtern, um Anzahlungen zu prüfen.</p>
                         </div>
                         <form class="deposit-filters" id="deposit-filters">
                             <div class="form-field">
-                                <label class="form-label" for="deposit-from">Date from</label>
+                                <label class="form-label" for="deposit-from">Datum von</label>
                                 <input type="date" class="form-control" id="deposit-from" name="from" required>
                             </div>
                             <div class="form-field">
-                                <label class="form-label" for="deposit-to">Date to</label>
+                                <label class="form-label" for="deposit-to">Datum bis</label>
                                 <input type="date" class="form-control" id="deposit-to" name="to" required>
                             </div>
                             <div class="form-field">
-                                <label class="form-label" for="deposit-operator">Operators</label>
+                                <label class="form-label" for="deposit-operator">Betreiber</label>
                                 <select class="form-control" id="deposit-operator" name="operator">
-                                    <option value="">All operators</option>
+                                    <option value="">Alle Betreiber</option>
                                 </select>
                             </div>
                             <div class="form-field deposit-filter-actions">
                                 <span class="form-label" aria-hidden="true">&nbsp;</span>
-                                <button type="submit" class="btn btn-primary">Apply filters</button>
+                                <button type="submit" class="btn btn-primary">Filter anwenden</button>
                             </div>
                         </form>
                     </div>
                     <div class="card-body">
                         <div class="overview-box">
-                            <h5 class="section-title">Total overview</h5>
+                            <h5 class="section-title">Gesamtübersicht</h5>
                             <div class="kpi-grid" id="deposit-kpis"></div>
                         </div>
 
                         <div class="operator-overview">
-                            <h5 class="section-title">Overview by operator</h5>
+                            <h5 class="section-title">Übersicht nach Betreiber</h5>
                             <div class="table-responsive">
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th scope="col">Operator</th>
-                                            <th scope="col" class="text-end">Bookings</th>
-                                            <th scope="col" class="text-end">Deposits</th>
+                                            <th scope="col">Betreiber</th>
+                                            <th scope="col" class="text-end">Buchungen</th>
+                                            <th scope="col" class="text-end">Anzahlungen</th>
                                         </tr>
                                     </thead>
                                     <tbody id="operator-overview"></tbody>
@@ -271,7 +262,7 @@
                                 <button type="button" class="btn btn-primary" id="export-deposits">
                                     <svg class="icon me-1">
                                         <use href="#ri-download"></use>
-                                    </svg>Export CSV
+                                    </svg>CSV exportieren
                                 </button>
                             </div>
                         </div>
@@ -281,29 +272,29 @@
                 <section class="card" id="underlying-bookings" aria-labelledby="bookings-title">
                     <div class="card-header bookings-table-header">
                         <div class="bookings-table-heading">
-                            <h4 class="card-title" id="bookings-title">Underlying bookings</h4>
+                            <h4 class="card-title" id="bookings-title">Zugehörige Buchungen</h4>
                             <span class="text-muted" id="bookings-caption"></span>
                         </div>
                         <div class="form-field table-search mb-0">
-                            <label class="visually-hidden" for="booking-table-search">Search bookings</label>
+                            <label class="visually-hidden" for="booking-table-search">Buchungen suchen</label>
                             <input type="search" class="form-control" id="booking-table-search"
-                                placeholder="Search booking" autocomplete="off">
+                                placeholder="Buchung suchen" autocomplete="off">
                         </div>
                     </div>
                     <div class="table-responsive bookings-table">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Booking</th>
-                                    <th scope="col">Trip date</th>
-                                    <th scope="col">Operator</th>
-                                    <th scope="col">Experience</th>
-                                    <th scope="col" class="text-end">Guests</th>
-                                    <th scope="col" class="text-end">Booking value</th>
-                                    <th scope="col" class="text-end">Deposit</th>
-                                    <th scope="col" class="text-end">Refund</th>
+                                    <th scope="col">Buchung</th>
+                                    <th scope="col">Abfahrtsdatum</th>
+                                    <th scope="col">Betreiber</th>
+                                    <th scope="col">Erlebnis</th>
+                                    <th scope="col" class="text-end">Gäste</th>
+                                    <th scope="col" class="text-end">Buchungswert</th>
+                                    <th scope="col" class="text-end">Anzahlung</th>
+                                    <th scope="col" class="text-end">Erstattung</th>
                                     <th scope="col">Status</th>
-                                    <th scope="col" class="text-end">Actions</th>
+                                    <th scope="col" class="text-end">Aktionen</th>
                                 </tr>
                             </thead>
                             <tbody id="bookings-body"></tbody>
@@ -311,16 +302,16 @@
                     </div>
                     <div class="table-pagination" id="bookings-pagination" hidden>
                         <p class="table-pagination-meta text-muted mb-0" id="bookings-pagination-meta"></p>
-                        <nav class="pagination" aria-label="Bookings pagination">
+                        <nav class="pagination" aria-label="Seitennavigation Buchungen">
                             <button type="button" class="btn btn-light btn-icon" data-page="prev"
-                                aria-label="Previous page">
+                                aria-label="Vorherige Seite">
                                 <svg class="icon">
                                     <use href="#ri-chevron-left"></use>
                                 </svg>
                             </button>
                             <div class="pagination-pages" id="bookings-pagination-pages"></div>
                             <button type="button" class="btn btn-light btn-icon" data-page="next"
-                                aria-label="Next page">
+                                aria-label="Nächste Seite">
                                 <svg class="icon">
                                     <use href="#ri-chevron-right"></use>
                                 </svg>

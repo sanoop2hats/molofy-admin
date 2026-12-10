@@ -8,7 +8,7 @@
     const { EXPERIENCES, operatorName } = window.MolofyCatalog;
     const { STATUS, getDeparture, saveDeparture, refreshStatus } = window.MolofyDepartures;
 
-    const USER = { name: 'Test User', email: 'molofy@test.com' };
+    const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
     const DEPOSIT_RATE = 0.1;
     const PAGE_SIZE = 10;
     const GUEST_NAMES = [
@@ -18,18 +18,18 @@
         'Felix Wagner', 'Nina Becker', 'Andrea Colombo', 'Emma Schulz', 'David Klein'
     ];
     const BOOKING_STATUSES = {
-        confirmed: { label: 'Confirmed', tone: 'info' },
-        completed: { label: 'Completed', tone: 'success' },
-        'cancelled-late': { label: 'Cancelled', tone: 'danger' },
-        'refunded-free': { label: 'Refunded', tone: 'secondary' },
-        'refunded-weather': { label: 'Refunded (weather)', tone: 'primary' }
+        confirmed: { label: 'Bestätigt', tone: 'info' },
+        completed: { label: 'Abgeschlossen', tone: 'success' },
+        'cancelled-late': { label: 'Storniert', tone: 'danger' },
+        'refunded-free': { label: 'Erstattet', tone: 'secondary' },
+        'refunded-weather': { label: 'Erstattet (Wetter)', tone: 'primary' }
     };
 
     const root = document.getElementById('departure-details-root');
-    const dayFmt = new Intl.DateTimeFormat('en-GB', {
+    const dayFmt = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric'
     });
-    const money = new Intl.NumberFormat('en-IE', {
+    const money = new Intl.NumberFormat('de-DE', {
         style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
     });
 
@@ -58,8 +58,8 @@
         return dayFmt.format(new Date(`${iso}T00:00:00`));
     }
 
-    function plural(count, word) {
-        return `${count} ${word}${count === 1 ? '' : 's'}`;
+    function pluralBookings(count) {
+        return count === 1 ? `${count} Buchung` : `${count} Buchungen`;
     }
 
     function isRefundedStatus(status) {
@@ -183,15 +183,15 @@
             const max = item.boatCapacity;
             return `
                 <div class="action-panel-body">
-                    <p class="text-muted">Availability starts from the experience online seat limit (${item.onlineLimit}). You cannot go below sold or held seats (${min}) or above boat capacity (${max}).</p>
+                    <p class="text-muted">Die Verfügbarkeit beginnt beim Online-Platzlimit des Erlebnisses (${item.onlineLimit}). Sie dürfen nicht unter verkaufte oder reservierte Plätze (${min}) fallen oder die Bootskapazität (${max}) überschreiten.</p>
                     <div class="form-field mb-0">
-                        <label class="form-label" for="adjust-seats">Allocated seats *</label>
+                        <label class="form-label" for="adjust-seats">Zugewiesene Plätze *</label>
                         <input type="number" class="form-control" id="adjust-seats" min="${min}" max="${max}" value="${item.allocated}">
                     </div>
                 </div>
                 <div class="action-panel-footer">
-                    <button type="button" class="btn btn-light" data-panel-action="cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary" data-panel-action="save-adjust">Save allocation</button>
+                    <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" data-panel-action="save-adjust">Zuweisung speichern</button>
                 </div>`;
         }
 
@@ -199,11 +199,11 @@
             if (item.status === 'closed') {
                 return `
                     <div class="action-panel-body">
-                        <p class="mb-0">Reopen this departure so guests can book remaining seats again.</p>
+                        <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
                     </div>
                     <div class="action-panel-footer">
-                        <button type="button" class="btn btn-light" data-panel-action="cancel">Cancel</button>
-                        <button type="button" class="btn btn-primary" data-panel-action="confirm-reopen">Reopen departure</button>
+                        <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
+                        <button type="button" class="btn btn-primary" data-panel-action="confirm-reopen">Abfahrt wieder öffnen</button>
                     </div>`;
             }
             return `
@@ -212,20 +212,20 @@
                         <div class="alert alert-warning close-refund-alert">
                             ${icon('info')}
                             <div>
-                                <strong>This departure has ${item.sold} confirmed booking seat${item.sold === 1 ? '' : 's'}.</strong>
-                                <div>Closing it should allow the administrator to cancel and refund affected bookings in one step.</div>
+                                <strong>Diese Abfahrt hat ${item.sold} bestätigte Buchungsplatz${item.sold === 1 ? '' : 'e'}.</strong>
+                                <div>Beim Schließen kann der Administrator betroffene Buchungen in einem Schritt stornieren und erstatten.</div>
                             </div>
                         </div>
                         <label class="form-field close-refund-option">
                             <input type="checkbox" id="close-refund" checked>
-                            <span>Cancel and refund affected bookings when closing this departure</span>
+                            <span>Betroffene Buchungen beim Schließen dieser Abfahrt stornieren und erstatten</span>
                         </label>
-                        <p class="text-muted close-refund-hint mb-0">If you leave this unchecked, you can refund individual bookings later from the booking list below.</p>` : `
-                        <p class="mb-0">No confirmed bookings are currently assigned to this departure.</p>`}
+                        <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
+                        <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
                 </div>
                 <div class="action-panel-footer">
-                    <button type="button" class="btn btn-light" data-panel-action="cancel">Cancel</button>
-                    <button type="button" class="btn btn-danger" data-panel-action="confirm-close">Close departure</button>
+                    <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
+                    <button type="button" class="btn btn-danger" data-panel-action="confirm-close">Abfahrt schließen</button>
                 </div>`;
         }
 
@@ -233,13 +233,13 @@
     }
 
     function renderNotFound() {
-        document.getElementById('page-subtitle').textContent = 'This departure could not be found.';
-        document.getElementById('breadcrumb-label').textContent = 'Not found';
+        document.getElementById('page-subtitle').textContent = 'Diese Abfahrt wurde nicht gefunden.';
+        document.getElementById('breadcrumb-label').textContent = 'Nicht gefunden';
         root.innerHTML = `
             <section class="card">
                 <div class="card-body">
-                    <p class="mb-3">No departure matches this link.</p>
-                    <a class="btn btn-primary" href="departures.html">Back to departures</a>
+                    <p class="mb-3">Keine Abfahrt entspricht diesem Link.</p>
+                    <a class="btn btn-primary" href="departures.html">Zurück zu Abfahrten</a>
                 </div>
             </section>`;
     }
@@ -258,10 +258,10 @@
             dayFmt.format(new Date(`${item.date}T00:00:00`));
 
         const actions = [
-            { id: 'adjust', label: 'Adjust available seats', icon: 'equalizer' },
+            { id: 'adjust', label: 'Verfügbare Plätze anpassen', icon: 'equalizer' },
             {
                 id: 'close',
-                label: item.status === 'closed' ? 'Reopen departure' : 'Close departure',
+                label: item.status === 'closed' ? 'Abfahrt wieder öffnen' : 'Abfahrt schließen',
                 icon: item.status === 'closed' ? 'check' : 'calendar-close',
                 danger: item.status !== 'closed'
             }
@@ -276,18 +276,18 @@
             <section class="card departure-details-card">
                 <div class="card-header">
                     <div>
-                        <h4 class="card-title">Departure details</h4>
+                        <h4 class="card-title">Abfahrtsdetails</h4>
                         <p class="text-muted mb-0">${escapeHtml(item.experienceName)} · ${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)}</p>
                     </div>
-                    <a class="btn btn-light" href="departures.html">Back to list</a>
+                    <a class="btn btn-light" href="departures.html">Zurück zur Liste</a>
                 </div>
                 <div class="card-body">
                     <div class="kpi-grid departure-kpi-grid">
                         ${[
-                            { label: 'Online seat limit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
-                            { label: 'Allocated seats', value: item.allocated, icon: 'equalizer', tone: 'info' },
-                            { label: 'Sold seats', value: item.sold, icon: 'check', tone: 'success' },
-                            { label: 'Remaining seats', value: item.remaining, icon: 'calendar', tone: 'secondary' }
+                            { label: 'Online-Platzlimit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
+                            { label: 'Zugewiesene Plätze', value: item.allocated, icon: 'equalizer', tone: 'info' },
+                            { label: 'Verkaufte Plätze', value: item.sold, icon: 'check', tone: 'success' },
+                            { label: 'Verbleibende Plätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
                         ].map((kpi) => `
                             <div class="kpi">
                                 <span class="kpi-icon tone-${kpi.tone}">${icon(kpi.icon)}</span>
@@ -298,49 +298,49 @@
                             </div>`).join('')}
                     </div>
                     <div class="seat-chips">
-                        <span class="seat-chip is-sold">Sold: ${item.sold}</span>
-                        <span class="seat-chip is-held">Held: ${item.held}</span>
-                        <span class="seat-chip is-remaining">Remaining: ${item.remaining}</span>
+                        <span class="seat-chip is-sold">Verkauft: ${item.sold}</span>
+                        <span class="seat-chip is-held">Reserviert: ${item.held}</span>
+                        <span class="seat-chip is-remaining">Verbleibend: ${item.remaining}</span>
                     </div>
 
                     <div class="details-grid departure-meta-grid">
                         <article class="card detail-card">
                             <div class="card-header">
-                                <h5 class="card-title">Departure info</h5>
+                                <h5 class="card-title">Abfahrtsinfos</h5>
                             </div>
                             <div class="card-body">
                                 <dl class="detail-rows">
                                     ${[
-                                        ['Boat', escapeHtml(item.boatName)],
-                                        ['Boat capacity', `${item.boatCapacity} guests`],
-                                        ['Online seat limit', `${item.onlineLimit} seats`],
-                                        ['Operator / Provider', escapeHtml(operatorName(item.operator))],
-                                        ['Departure date', dayFmt.format(new Date(`${item.date}T00:00:00`))],
-                                        ['Departure status', badge(item.status)]
+                                        ['Boot', escapeHtml(item.boatName)],
+                                        ['Bootskapazität', `${item.boatCapacity} Gäste`],
+                                        ['Online-Platzlimit', `${item.onlineLimit} Plätze`],
+                                        ['Betreiber / Anbieter', escapeHtml(operatorName(item.operator))],
+                                        ['Abfahrtsdatum', dayFmt.format(new Date(`${item.date}T00:00:00`))],
+                                        ['Abfahrtsstatus', badge(item.status)]
                                     ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
                                 </dl>
                             </div>
                         </article>
                         <article class="card detail-card">
                             <div class="card-header">
-                                <h5 class="card-title">Boarding status</h5>
+                                <h5 class="card-title">Boarding-Status</h5>
                             </div>
                             <div class="card-body">
                                 <dl class="detail-rows">
                                     ${[
-                                        ['Sold seats', String(item.sold)],
-                                        ['Guests checked in', String(item.checkedIn)],
-                                        ['Still to board', String(stillToBoard)],
-                                        ['Boarding progress', `${boardingProgress}%`]
+                                        ['Verkaufte Plätze', String(item.sold)],
+                                        ['Eingecheckte Gäste', String(item.checkedIn)],
+                                        ['Noch nicht geboardet', String(stillToBoard)],
+                                        ['Boarding-Fortschritt', `${boardingProgress}%`]
                                     ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
                                 </dl>
-                                <p class="text-muted departure-boarding-note">A separate passenger manifest is not included in this view.</p>
+                                <p class="text-muted departure-boarding-note">Eine separate Passagierliste ist in dieser Ansicht nicht enthalten.</p>
                             </div>
                         </article>
                     </div>
 
                     <section class="departure-actions">
-                        <h5 class="section-title">Departure actions</h5>
+                        <h5 class="section-title">Abfahrtsaktionen</h5>
                         <ul class="action-list">
                             ${actions.map((action) => `
                                 <li class="action-item${action.danger ? ' is-danger' : ''}${activeAction === action.id ? ' is-open' : ''}" data-panel="${action.id}">
@@ -359,19 +359,19 @@
             <section class="card departure-bookings-card" id="departure-bookings" aria-labelledby="departure-bookings-title">
                 <div class="card-header bookings-table-header">
                     <div class="bookings-table-heading">
-                        <h4 class="card-title" id="departure-bookings-title">Booking list</h4>
+                        <h4 class="card-title" id="departure-bookings-title">Buchungsliste</h4>
                         <span class="text-muted" id="departure-bookings-caption"></span>
                     </div>
                     <div class="departure-bookings-toolbar">
                         ${canRefundAll(item) ? `
                             <button type="button" class="btn btn-primary" data-refund-all-bookings>
                                 ${icon('arrow-go-back')}
-                                <span>Refund all</span>
+                                <span>Alle erstatten</span>
                             </button>` : ''}
                         <div class="form-field table-search mb-0">
-                            <label class="visually-hidden" for="departure-booking-search">Search bookings</label>
+                            <label class="visually-hidden" for="departure-booking-search">Buchungen suchen</label>
                             <input type="search" class="form-control" id="departure-booking-search"
-                                placeholder="Search booking" autocomplete="off"
+                                placeholder="Buchung suchen" autocomplete="off"
                                 value="${escapeHtml(tableSearch)}">
                         </div>
                     </div>
@@ -380,17 +380,17 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col" class="is-sticky-col">Booking</th>
-                                <th scope="col">Guest</th>
-                                <th scope="col">Trip date</th>
-                                <th scope="col">Operator</th>
-                                <th scope="col">Experience</th>
-                                <th scope="col" class="text-end">Guests</th>
-                                <th scope="col" class="text-end">Booking value</th>
-                                <th scope="col" class="text-end">Deposit</th>
-                                <th scope="col" class="text-end">Refund</th>
+                                <th scope="col" class="is-sticky-col">Buchung</th>
+                                <th scope="col">Gast</th>
+                                <th scope="col">Reisedatum</th>
+                                <th scope="col">Betreiber</th>
+                                <th scope="col">Erlebnis</th>
+                                <th scope="col" class="text-end">Gäste</th>
+                                <th scope="col" class="text-end">Buchungswert</th>
+                                <th scope="col" class="text-end">Anzahlung</th>
+                                <th scope="col" class="text-end">Erstattung</th>
                                 <th scope="col">Status</th>
-                                <th scope="col" class="text-end">Actions</th>
+                                <th scope="col" class="text-end">Aktionen</th>
                             </tr>
                         </thead>
                         <tbody id="departure-bookings-body"></tbody>
@@ -398,14 +398,14 @@
                 </div>
                 <div class="table-pagination" id="departure-bookings-pagination" hidden>
                     <p class="table-pagination-meta text-muted mb-0" id="departure-bookings-pagination-meta"></p>
-                    <nav class="pagination" aria-label="Departure bookings pagination">
+                    <nav class="pagination" aria-label="Seiten der Buchungsliste">
                         <button type="button" class="btn btn-light btn-icon" data-booking-page="prev"
-                            aria-label="Previous page">
+                            aria-label="Vorherige Seite">
                             ${icon('chevron-left')}
                         </button>
                         <div class="pagination-pages" id="departure-bookings-pagination-pages"></div>
                         <button type="button" class="btn btn-light btn-icon" data-booking-page="next"
-                            aria-label="Next page">
+                            aria-label="Nächste Seite">
                             ${icon('chevron-right')}
                         </button>
                     </nav>
@@ -429,7 +429,7 @@
 
         const end = Math.min(start + PAGE_SIZE, total);
         host.hidden = false;
-        meta.textContent = `Showing ${start + 1}–${end} of ${total}`;
+        meta.textContent = `Zeige ${start + 1}–${end} von ${total}`;
         prevBtn.disabled = currentPage <= 1;
         nextBtn.disabled = currentPage >= totalPages;
 
@@ -445,7 +445,7 @@
         pagesHost.innerHTML = pageNumbers.map((page) => (
             page === '…'
                 ? '<span class="text-muted" aria-hidden="true">…</span>'
-                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-booking-page-number="${page}" aria-label="Page ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
+                : `<button type="button" class="pagination-page${page === currentPage ? ' is-active' : ''}" data-booking-page-number="${page}" aria-label="Seite ${page}"${page === currentPage ? ' aria-current="page"' : ''}>${page}</button>`
         )).join('');
     }
 
@@ -479,12 +479,12 @@
                     <td><span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span></td>
                     <td class="text-end">
                         <div class="table-row-actions">
-                            <a class="btn btn-view btn-icon" href="${detailsHref}" aria-label="View ${escapeHtml(booking.ref)}">
+                            <a class="btn btn-view btn-icon" href="${detailsHref}" aria-label="${escapeHtml(booking.ref)} anzeigen">
                                 ${icon('eye')}
                             </a>
                             ${showRefund ? `
                                 <button type="button" class="btn btn-view btn-icon" data-refund-booking="${escapeHtml(booking.ref)}"
-                                    aria-label="Refund ${escapeHtml(booking.ref)}" title="Refund">
+                                    aria-label="${escapeHtml(booking.ref)} erstatten" title="Erstatten">
                                     ${icon('arrow-go-back')}
                                 </button>` : ''}
                         </div>
@@ -492,10 +492,10 @@
                 </tr>`;
             }).join('')
             : `<tr><td colspan="11" class="table-empty">${departureBookings.length
-                ? 'No bookings match this search.'
-                : 'No bookings are assigned to this departure.'}</td></tr>`;
+                ? 'Keine Buchungen entsprechen dieser Suche.'
+                : 'Dieser Abfahrt sind keine Buchungen zugewiesen.'}</td></tr>`;
 
-        caption.textContent = plural(bookings.length, 'booking');
+        caption.textContent = pluralBookings(bookings.length);
         renderBookingsPagination(bookings.length, totalPages, start);
     }
 
@@ -535,7 +535,7 @@
                 refundBookings(pending);
                 item.closedWithBulkRefund = true;
                 saveDeparture(item);
-                showToast(`Refund recorded for ${plural(pending.length, 'booking')}.`);
+                showToast(`Erstattung erfasst für ${pluralBookings(pending.length)}.`);
                 render();
                 return;
             }
@@ -551,7 +551,7 @@
                     item.closedWithBulkRefund = true;
                     saveDeparture(item);
                 }
-                showToast(`Refund recorded for ${booking.ref}.`);
+                showToast(`Erstattung erfasst für ${booking.ref}.`);
                 render();
                 return;
             }
@@ -574,18 +574,18 @@
                 const min = item.sold + item.held;
                 const max = item.boatCapacity;
                 if (!Number.isFinite(value) || value < min) {
-                    showToast(`Allocation cannot go below sold and held seats (${min}).`);
+                    showToast(`Die Zuweisung darf nicht unter verkaufte und reservierte Plätze (${min}) fallen.`);
                     return;
                 }
                 if (value > max) {
-                    showToast(`Allocation cannot exceed boat capacity (${max}).`);
+                    showToast(`Die Zuweisung darf die Bootskapazität (${max}) nicht überschreiten.`);
                     return;
                 }
                 item.allocated = value;
                 refreshStatus(item);
                 saveDeparture(item);
                 activeAction = null;
-                showToast('Seat allocation updated.');
+                showToast('Platzzuweisung aktualisiert.');
                 render();
                 return;
             }
@@ -596,7 +596,7 @@
                 refreshStatus(item);
                 saveDeparture(item);
                 activeAction = null;
-                showToast('Departure reopened.');
+                showToast('Abfahrt wieder geöffnet.');
                 render();
                 return;
             }
@@ -612,8 +612,8 @@
                 }
                 activeAction = null;
                 showToast(withRefund
-                    ? 'Departure closed. Affected bookings marked for cancel and refund.'
-                    : 'Departure closed. Use Refund in the booking list below when you are ready.');
+                    ? 'Abfahrt geschlossen. Betroffene Buchungen zur Stornierung und Erstattung markiert.'
+                    : 'Abfahrt geschlossen. Nutzen Sie „Erstatten“ in der Buchungsliste unten, wenn Sie bereit sind.');
                 render();
             }
         });

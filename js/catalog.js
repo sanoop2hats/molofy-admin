@@ -25,27 +25,27 @@
         {
             id: 'maddalena',
             operatorId: 'maddalena-sea-tours',
-            boatName: 'Maddalena Catamaran',
-            boatType: 'Catamaran',
-            boatSize: 'Large boat',
+            boatName: 'Maddalena Katamaran',
+            boatType: 'Katamaran',
+            boatSize: 'Großes Boot',
             capacity: 300,
             experiences: ['caribbean']
         },
         {
             id: 'gallura',
             operatorId: 'gallura-sailing',
-            boatName: 'Gallura Sail',
-            boatType: 'Sailing yacht',
-            boatSize: 'Small boat',
+            boatName: 'Gallura Segelboot',
+            boatType: 'Segelyacht',
+            boatSize: 'Kleines Boot',
             capacity: 12,
             experiences: ['sailing']
         },
         {
             id: 'smeralda',
             operatorId: 'smeralda-yachts',
-            boatName: 'Smeralda Motor Yacht',
-            boatType: 'Motor yacht',
-            boatSize: 'Small boat',
+            boatName: 'Smeralda Motoryacht',
+            boatType: 'Motoryacht',
+            boatSize: 'Kleines Boot',
             capacity: 12,
             experiences: ['yacht']
         }
@@ -54,8 +54,8 @@
     const EXPERIENCES = {
         caribbean: {
             id: 'caribbean',
-            name: 'Discover the Caribbean of Europe',
-            short: 'Island Tour',
+            name: 'Entdecken Sie die Karibik Europas',
+            short: 'Inseltour',
             operator: 'maddalena-sea-tours',
             boatId: 'maddalena',
             priceAdult: 150,
@@ -66,8 +66,8 @@
         },
         sailing: {
             id: 'sailing',
-            name: 'Maddalena Sailing Day',
-            short: 'Coastal Tour',
+            name: 'Maddalena Segeltag',
+            short: 'Küstentour',
             operator: 'gallura-sailing',
             boatId: 'gallura',
             priceAdult: 135,
@@ -78,7 +78,7 @@
         },
         yacht: {
             id: 'yacht',
-            name: 'Private Motor Yacht',
+            name: 'Private Motoryacht',
             short: 'Private Yacht',
             operator: 'smeralda-yachts',
             boatId: 'smeralda',
