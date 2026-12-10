@@ -283,10 +283,19 @@
                 </div>
                 <div class="card-body">
                     <div class="kpi-grid departure-kpi-grid">
-                        <div class="kpi"><div class="kpi-body"><span class="kpi-label">Online seat limit</span><p class="kpi-value">${item.onlineLimit}</p></div></div>
-                        <div class="kpi"><div class="kpi-body"><span class="kpi-label">Allocated seats</span><p class="kpi-value">${item.allocated}</p></div></div>
-                        <div class="kpi"><div class="kpi-body"><span class="kpi-label">Sold seats</span><p class="kpi-value">${item.sold}</p></div></div>
-                        <div class="kpi"><div class="kpi-body"><span class="kpi-label">Remaining seats</span><p class="kpi-value">${item.remaining}</p></div></div>
+                        ${[
+                            { label: 'Online seat limit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
+                            { label: 'Allocated seats', value: item.allocated, icon: 'equalizer', tone: 'info' },
+                            { label: 'Sold seats', value: item.sold, icon: 'check', tone: 'success' },
+                            { label: 'Remaining seats', value: item.remaining, icon: 'calendar', tone: 'secondary' }
+                        ].map((kpi) => `
+                            <div class="kpi">
+                                <span class="kpi-icon tone-${kpi.tone}">${icon(kpi.icon)}</span>
+                                <div class="kpi-body">
+                                    <span class="kpi-label">${escapeHtml(kpi.label)}</span>
+                                    <p class="kpi-value">${kpi.value}</p>
+                                </div>
+                            </div>`).join('')}
                     </div>
                     <div class="seat-chips">
                         <span class="seat-chip is-sold">Sold: ${item.sold}</span>
@@ -294,32 +303,40 @@
                         <span class="seat-chip is-remaining">Remaining: ${item.remaining}</span>
                     </div>
 
-                    <div class="departure-meta-grid">
-                        <section class="departure-meta-block">
-                            <h5 class="section-title">Departure info</h5>
-                            <dl class="summary-rows">
-                                ${[
-                                    ['Boat', escapeHtml(item.boatName)],
-                                    ['Boat capacity', `${item.boatCapacity} guests`],
-                                    ['Online seat limit', `${item.onlineLimit} seats`],
-                                    ['Operator / Provider', escapeHtml(item.operator)],
-                                    ['Departure date', dayFmt.format(new Date(`${item.date}T00:00:00`))],
-                                    ['Departure status', badge(item.status)]
-                                ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
-                            </dl>
-                        </section>
-                        <section class="departure-meta-block">
-                            <h5 class="section-title">Boarding status</h5>
-                            <dl class="summary-rows">
-                                ${[
-                                    ['Sold seats', String(item.sold)],
-                                    ['Guests checked in', String(item.checkedIn)],
-                                    ['Still to board', String(stillToBoard)],
-                                    ['Boarding progress', `${boardingProgress}%`]
-                                ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
-                            </dl>
-                            <p class="text-muted departure-boarding-note">A separate passenger manifest is not included in this view.</p>
-                        </section>
+                    <div class="details-grid departure-meta-grid">
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Departure info</h5>
+                            </div>
+                            <div class="card-body">
+                                <dl class="detail-rows">
+                                    ${[
+                                        ['Boat', escapeHtml(item.boatName)],
+                                        ['Boat capacity', `${item.boatCapacity} guests`],
+                                        ['Online seat limit', `${item.onlineLimit} seats`],
+                                        ['Operator / Provider', escapeHtml(operatorName(item.operator))],
+                                        ['Departure date', dayFmt.format(new Date(`${item.date}T00:00:00`))],
+                                        ['Departure status', badge(item.status)]
+                                    ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+                                </dl>
+                            </div>
+                        </article>
+                        <article class="card detail-card">
+                            <div class="card-header">
+                                <h5 class="card-title">Boarding status</h5>
+                            </div>
+                            <div class="card-body">
+                                <dl class="detail-rows">
+                                    ${[
+                                        ['Sold seats', String(item.sold)],
+                                        ['Guests checked in', String(item.checkedIn)],
+                                        ['Still to board', String(stillToBoard)],
+                                        ['Boarding progress', `${boardingProgress}%`]
+                                    ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+                                </dl>
+                                <p class="text-muted departure-boarding-note">A separate passenger manifest is not included in this view.</p>
+                            </div>
+                        </article>
                     </div>
 
                     <section class="departure-actions">

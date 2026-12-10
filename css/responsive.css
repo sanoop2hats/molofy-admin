@@ -82,13 +82,23 @@
         min-width: 0;
     }
 
-    .deposit-filters,
+    .deposits-header {
+        flex-wrap: wrap;
+    }
+
+    .deposit-filters {
+        flex-wrap: wrap;
+        width: 100%;
+        margin-left: 0;
+    }
+
     .deposit-filters .form-field {
         width: 100%;
     }
 
     .deposit-filter-actions .btn {
         width: 100%;
+        height: auto;
     }
 
     .page-title-head {
