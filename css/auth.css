@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Auth pages (login / forgot password) — Dhonu guest layout
+   ========================================================================== */
+
+.auth-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    padding: 50px;
+}
+
+.auth-box-inner {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+}
+
+.auth-brand {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.auth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.auth-logo-mark {
+    display: block;
+    width: 22px;
+    height: 28px;
+}
+
+.auth-logo-name {
+    font-family: var(--font-brand);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.auth-brand h4 {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--heading-color);
+}
+
+.auth-brand p {
+    margin: 0 auto;
+    max-width: 28rem;
+    color: var(--muted-color);
+}
+
+.auth-card {
+    margin-bottom: 0;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: var(--card-shadow);
+}
+
+.auth-card .form-label {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--heading-color);
+}
+
+.auth-card .form-field {
+    margin-bottom: 1rem;
+}
+
+.auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.auth-link {
+    color: var(--muted-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-link:hover {
+    color: var(--accent);
+}
+
+.auth-link-strong {
+    color: var(--accent);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-link-strong:hover {
+    color: var(--accent-hover);
+}
+
+.auth-submit {
+    display: grid;
+    width: 100%;
+}
+
+.auth-submit .btn {
+    width: 100%;
+    padding: 0.55rem 1rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.auth-footer {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    color: var(--muted-color);
+}
+
+.auth-return {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    color: var(--muted-color);
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 1.25rem;
+}
+
+.form-check-input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.form-check-label {
+    font-size: var(--font-size-base);
+    color: var(--body-color);
+    cursor: pointer;
+}
+
+.auth-alert {
+    display: none;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: var(--font-size-base);
+}
+
+.auth-alert.is-visible {
+    display: block;
+}
+
+.auth-alert-danger {
+    color: #842029;
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+}
+
+.auth-alert-success {
+    color: #0f5132;
+    background-color: #d1e7dd;
+    border-color: #badbcc;
+}
+
+.invalid-feedback {
+    display: none;
+    margin-top: 0.3rem;
+    font-size: 12px;
+    color: var(--danger);
+}
+
+.form-control.is-invalid {
+    border-color: var(--danger);
+}
+
+.form-control.is-invalid:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.form-control.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+@media (max-width: 576px) {
+    .auth-box {
+        padding: 24px 16px;
+    }
+
+    .auth-card {
+        padding: 1.25rem;
+    }
+}

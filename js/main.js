@@ -103,7 +103,10 @@
         'toggle-sidenav': toggleSidenav,
         'close-sidenav': closeMobileMenu,
         'toggle-on-hover': toggleOnHover,
-        'logout': () => showToast('Signing out is disabled in this standalone demo.')
+        'logout': () => {
+            if (window.MolofyAuth) window.MolofyAuth.logout();
+            window.location.href = 'index.html';
+        }
     };
 
     function bindEvents() {
