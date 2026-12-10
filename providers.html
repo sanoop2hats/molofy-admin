@@ -47,16 +47,16 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=26">
+    <link rel="stylesheet" href="css/style.css?v=27">
     <script src="js/auth.js?v=2"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
-    <link rel="stylesheet" href="css/dashboard.css?v=18">
-    <link rel="stylesheet" href="css/providers.css?v=12">
+    <link rel="stylesheet" href="css/dashboard.css?v=20">
+    <link rel="stylesheet" href="css/providers.css?v=13">
     <link rel="stylesheet" href="css/responsive.css?v=10">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/providers.js?v=13" defer></script>
+    <script src="js/providers.js?v=14" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -74,7 +74,9 @@
 
                     <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
                         data-action="toggle-sidenav" aria-label="Toggle sidebar">
-                        <svg class="icon"><use href="#ri-menu"></use></svg>
+                        <svg class="icon">
+                            <use href="#ri-menu"></use>
+                        </svg>
                     </button>
                 </div>
 
@@ -83,13 +85,23 @@
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
                                 aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
-                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
+                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18"
+                                    width="18" id="selected-language-flag">
                                 <span id="selected-language-code">EN</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en" data-flag="us"><img src="assets/images/flags/us.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>English</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de" data-flag="de"><img src="assets/images/flags/de.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Deutsch</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it" data-flag="it"><img src="assets/images/flags/it.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Italiano</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en"
+                                        data-flag="us"><img src="assets/images/flags/us.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>English</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de"
+                                        data-flag="de"><img src="assets/images/flags/de.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>Deutsch</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it"
+                                        data-flag="it"><img src="assets/images/flags/it.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>Italiano</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -98,16 +110,24 @@
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
                                 aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
-                                <img src="assets/images/users/user-1.jpg" width="32" height="32" class="rounded-circle nav-user-avatar" alt="">
+                                <img src="assets/images/users/user-1.jpg" width="32" height="32"
+                                    class="rounded-circle nav-user-avatar" alt="">
                                 <span class="nav-user-name">
                                     <span class="nav-user-title" data-user-name>Test User</span>
-                                    <svg class="icon"><use href="#ri-arrow-down"></use></svg>
+                                    <svg class="icon">
+                                        <use href="#ri-arrow-down"></use>
+                                    </svg>
                                 </span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" role="menu">
-                                <li class="dropdown-header"><h6 class="text-overflow" data-user-email>molofy@test.com</h6></li>
-                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem" data-action="logout">
-                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Log out</span></button></li>
+                                <li class="dropdown-header">
+                                    <h6 class="text-overflow" data-user-email>molofy@test.com</h6>
+                                </li>
+                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem"
+                                        data-action="logout">
+                                        <svg class="icon me-1 fs-lg">
+                                            <use href="#ri-logout"></use>
+                                        </svg><span>Log out</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -122,11 +142,14 @@
                 <span class="brand-name logo-lg">MOLOFY</span>
             </a>
 
-            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Pin or unpin sidebar">
+            <button type="button" class="button-on-hover" data-action="toggle-on-hover"
+                aria-label="Pin or unpin sidebar">
                 <span class="btn-on-hover-icon"></span>
             </button>
             <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
-                <svg class="icon"><use href="#ri-menu"></use></svg>
+                <svg class="icon">
+                    <use href="#ri-menu"></use>
+                </svg>
             </button>
 
             <div class="sidenav-scroll">
@@ -134,38 +157,50 @@
                     <li class="side-nav-title">Main menu</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="dashboard.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-dashboard"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-dashboard"></use>
+                                </svg></span>
                             <span class="menu-text">Dashboard</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="bookings.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-file-list"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-file-list"></use>
+                                </svg></span>
                             <span class="menu-text">Booking list</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="departures.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-calendar"></use>
+                                </svg></span>
                             <span class="menu-text">Departures &amp; Availability</span>
                         </a>
                     </li>
                     <li class="side-nav-item active">
                         <a class="side-nav-link active" href="providers.html" aria-current="page">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-ship"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-ship"></use>
+                                </svg></span>
                             <span class="menu-text">Providers</span>
                         </a>
                     </li>
                     <li class="side-nav-title">Settings</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="deposit-settings.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-percent"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-percent"></use>
+                                </svg></span>
                             <span class="menu-text">Deposit Settings</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="cancellation-settings.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar-close"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-calendar-close"></use>
+                                </svg></span>
                             <span class="menu-text">Cancellation Settings</span>
                         </a>
                     </li>
@@ -179,7 +214,8 @@
                 <div class="page-title-head">
                     <div>
                         <h4 class="page-main-title">Operators / Providers</h4>
-                        <p class="page-subtitle text-muted mb-0">View operator details and manage private boarding scan credentials.</p>
+                        <p class="page-subtitle text-muted mb-0">View operator details and manage private boarding scan
+                            credentials.</p>
                     </div>
                     <nav aria-label="Breadcrumb">
                         <ol class="breadcrumb">
@@ -190,8 +226,13 @@
                 </div>
 
                 <section class="card" aria-labelledby="providers-title">
-                    <div class="card-header">
+                    <div class="card-header providers-header">
                         <h4 class="card-title" id="providers-title">Operators / Providers</h4>
+                        <div class="form-field table-search mb-0">
+                            <label class="visually-hidden" for="provider-search">Search operators</label>
+                            <input type="search" class="form-control" id="provider-search"
+                                placeholder="Search operator, boat or experience…" autocomplete="off">
+                        </div>
                     </div>
                     <div class="card-body">
                         <div class="provider-list" id="provider-list"></div>
@@ -216,7 +257,9 @@
                     <p class="text-muted mb-0" id="provider-modal-subtitle"></p>
                 </div>
                 <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Close">
-                    <svg class="icon"><use href="#ri-close"></use></svg>
+                    <svg class="icon">
+                        <use href="#ri-close"></use>
+                    </svg>
                 </button>
             </div>
             <div class="modal-body" id="provider-modal-body"></div>

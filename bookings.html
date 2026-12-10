@@ -47,16 +47,16 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=26">
+    <link rel="stylesheet" href="css/style.css?v=27">
     <script src="js/auth.js?v=2"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
-    <link rel="stylesheet" href="css/dashboard.css?v=18">
-    <link rel="stylesheet" href="css/bookings.css?v=14">
+    <link rel="stylesheet" href="css/dashboard.css?v=20">
+    <link rel="stylesheet" href="css/bookings.css?v=16">
     <link rel="stylesheet" href="css/responsive.css?v=13">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/bookings.js?v=4" defer></script>
+    <script src="js/bookings.js?v=8" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -74,7 +74,9 @@
 
                     <button type="button" class="btn btn-default btn-icon sidenav-toggle-button"
                         data-action="toggle-sidenav" aria-label="Toggle sidebar">
-                        <svg class="icon"><use href="#ri-menu"></use></svg>
+                        <svg class="icon">
+                            <use href="#ri-menu"></use>
+                        </svg>
                     </button>
                 </div>
 
@@ -83,13 +85,23 @@
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn fw-bold" data-toggle="dropdown"
                                 aria-expanded="false" aria-haspopup="menu" aria-label="Select language">
-                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18" width="18" id="selected-language-flag">
+                                <img src="assets/images/flags/us.svg" alt="" class="rounded-circle me-2" height="18"
+                                    width="18" id="selected-language-flag">
                                 <span id="selected-language-code">EN</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" role="menu" id="language-menu">
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en" data-flag="us"><img src="assets/images/flags/us.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>English</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de" data-flag="de"><img src="assets/images/flags/de.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Deutsch</span></button></li>
-                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it" data-flag="it"><img src="assets/images/flags/it.svg" alt="" class="me-1 rounded-circle" height="18" width="18"><span>Italiano</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="en"
+                                        data-flag="us"><img src="assets/images/flags/us.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>English</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="de"
+                                        data-flag="de"><img src="assets/images/flags/de.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>Deutsch</span></button></li>
+                                <li><button type="button" class="dropdown-item" role="menuitem" data-lang="it"
+                                        data-flag="it"><img src="assets/images/flags/it.svg" alt=""
+                                            class="me-1 rounded-circle" height="18"
+                                            width="18"><span>Italiano</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -98,16 +110,24 @@
                         <div class="dropdown">
                             <button type="button" class="topbar-link topbar-btn" data-toggle="dropdown"
                                 aria-expanded="false" aria-haspopup="menu" aria-label="Account menu">
-                                <img src="assets/images/users/user-1.jpg" width="32" height="32" class="rounded-circle nav-user-avatar" alt="">
+                                <img src="assets/images/users/user-1.jpg" width="32" height="32"
+                                    class="rounded-circle nav-user-avatar" alt="">
                                 <span class="nav-user-name">
                                     <span class="nav-user-title" data-user-name>Test User</span>
-                                    <svg class="icon"><use href="#ri-arrow-down"></use></svg>
+                                    <svg class="icon">
+                                        <use href="#ri-arrow-down"></use>
+                                    </svg>
                                 </span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end" role="menu">
-                                <li class="dropdown-header"><h6 class="text-overflow" data-user-email>molofy@test.com</h6></li>
-                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem" data-action="logout">
-                                        <svg class="icon me-1 fs-lg"><use href="#ri-logout"></use></svg><span>Log out</span></button></li>
+                                <li class="dropdown-header">
+                                    <h6 class="text-overflow" data-user-email>molofy@test.com</h6>
+                                </li>
+                                <li><button type="button" class="dropdown-item fw-semibold text-danger" role="menuitem"
+                                        data-action="logout">
+                                        <svg class="icon me-1 fs-lg">
+                                            <use href="#ri-logout"></use>
+                                        </svg><span>Log out</span></button></li>
                             </ul>
                         </div>
                     </div>
@@ -122,11 +142,14 @@
                 <span class="brand-name logo-lg">MOLOFY</span>
             </a>
 
-            <button type="button" class="button-on-hover" data-action="toggle-on-hover" aria-label="Pin or unpin sidebar">
+            <button type="button" class="button-on-hover" data-action="toggle-on-hover"
+                aria-label="Pin or unpin sidebar">
                 <span class="btn-on-hover-icon"></span>
             </button>
             <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Close sidebar">
-                <svg class="icon"><use href="#ri-menu"></use></svg>
+                <svg class="icon">
+                    <use href="#ri-menu"></use>
+                </svg>
             </button>
 
             <div class="sidenav-scroll">
@@ -134,38 +157,50 @@
                     <li class="side-nav-title">Main menu</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="dashboard.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-dashboard"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-dashboard"></use>
+                                </svg></span>
                             <span class="menu-text">Dashboard</span>
                         </a>
                     </li>
                     <li class="side-nav-item active">
                         <a class="side-nav-link active" href="bookings.html" aria-current="page">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-file-list"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-file-list"></use>
+                                </svg></span>
                             <span class="menu-text">Booking list</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="departures.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-calendar"></use>
+                                </svg></span>
                             <span class="menu-text">Departures &amp; Availability</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="providers.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-ship"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-ship"></use>
+                                </svg></span>
                             <span class="menu-text">Providers</span>
                         </a>
                     </li>
                     <li class="side-nav-title">Settings</li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="deposit-settings.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-percent"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-percent"></use>
+                                </svg></span>
                             <span class="menu-text">Deposit Settings</span>
                         </a>
                     </li>
                     <li class="side-nav-item">
                         <a class="side-nav-link" href="cancellation-settings.html">
-                            <span class="menu-icon"><svg class="icon"><use href="#ri-calendar-close"></use></svg></span>
+                            <span class="menu-icon"><svg class="icon">
+                                    <use href="#ri-calendar-close"></use>
+                                </svg></span>
                             <span class="menu-text">Cancellation Settings</span>
                         </a>
                     </li>
@@ -200,15 +235,6 @@
                     </div>
                     <div class="card-body">
                         <form id="booking-filters" autocomplete="off">
-                            <div class="booking-search">
-                                <label class="visually-hidden" for="booking-search">Search bookings</label>
-                                <span class="booking-search-icon" aria-hidden="true">
-                                    <svg class="icon"><use href="#ri-search"></use></svg>
-                                </span>
-                                <input type="search" class="form-control" id="booking-search" name="q"
-                                    placeholder="Search by booking reference, guest name or email">
-                            </div>
-
                             <div class="filter-grid">
                                 <div class="form-field">
                                     <label class="form-label" for="filter-experience">Experience</label>
@@ -257,16 +283,24 @@
                 </section>
 
                 <section class="card" id="booking-table" aria-labelledby="booking-table-title">
-                    <div class="card-header">
-                        <h4 class="card-title" id="booking-table-title">Booking list</h4>
-                        <span class="text-muted" id="booking-table-caption"></span>
+                    <div class="card-header bookings-list-header">
+                        <div class="bookings-list-heading">
+                            <h4 class="card-title" id="booking-table-title">Booking list</h4>
+                            <span class="text-muted" id="booking-table-caption"></span>
+                        </div>
+                        <div class="form-field table-search mb-0">
+                            <label class="visually-hidden" for="booking-search">Search bookings</label>
+                            <input type="search" class="form-control" id="booking-search" name="q"
+                                form="booking-filters" placeholder="Search reference, guest, email or experience…"
+                                autocomplete="off">
+                        </div>
                     </div>
                     <div class="table-responsive bookings-list-table">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="is-sticky-col">Experience</th>
-                                    <th scope="col">Booking reference</th>
+                                    <th scope="col" class="is-sticky-col">Booking reference</th>
+                                    <th scope="col">Experience</th>
                                     <th scope="col">Guest name</th>
                                     <th scope="col">Date and departure time</th>
                                     <th scope="col">Operator / Provider</th>
@@ -286,12 +320,18 @@
                     <div class="table-pagination" id="bookings-list-pagination" hidden>
                         <p class="table-pagination-meta text-muted mb-0" id="bookings-list-pagination-meta"></p>
                         <nav class="pagination" aria-label="Booking list pagination">
-                            <button type="button" class="btn btn-light btn-icon" data-page="prev" aria-label="Previous page">
-                                <svg class="icon"><use href="#ri-chevron-left"></use></svg>
+                            <button type="button" class="btn btn-light btn-icon" data-page="prev"
+                                aria-label="Previous page">
+                                <svg class="icon">
+                                    <use href="#ri-chevron-left"></use>
+                                </svg>
                             </button>
                             <div class="pagination-pages" id="bookings-list-pagination-pages"></div>
-                            <button type="button" class="btn btn-light btn-icon" data-page="next" aria-label="Next page">
-                                <svg class="icon"><use href="#ri-chevron-right"></use></svg>
+                            <button type="button" class="btn btn-light btn-icon" data-page="next"
+                                aria-label="Next page">
+                                <svg class="icon">
+                                    <use href="#ri-chevron-right"></use>
+                                </svg>
                             </button>
                         </nav>
                     </div>

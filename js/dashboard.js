@@ -82,6 +82,7 @@
     const operatorSelect = form.elements.operator;
     const PAGE_SIZE = 10;
     let currentPage = 1;
+    let tableSearch = '';
     const sum = (bookings, key) => bookings.reduce((total, booking) => total + booking[key], 0);
     const formatDate = (iso) => shortDate.format(new Date(`${iso}T00:00:00`));
     const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -93,6 +94,19 @@
             booking.date >= fromInput.value &&
             booking.date <= toInput.value &&
             (!operatorSelect.value || booking.operator === operatorSelect.value));
+    }
+
+    function bookingsForTable() {
+        const bookings = bookingsInPeriod();
+        if (!tableSearch) return bookings;
+        return bookings.filter((booking) => {
+            const statusLabel = STATUSES[booking.status].label;
+            const haystack = [
+                booking.ref, booking.experienceName, operatorName(booking.operator),
+                booking.status, statusLabel, booking.date
+            ].join(' ').toLowerCase();
+            return haystack.includes(tableSearch);
+        });
     }
 
     /* ---------- Rendering ---------- */
@@ -224,7 +238,7 @@
         const bookings = bookingsInPeriod();
         renderKpis(bookings);
         renderOperatorOverview(bookings);
-        renderBookings(bookings);
+        renderBookings(bookingsForTable());
     }
 
     /* ---------- CSV export ---------- */
@@ -290,17 +304,22 @@
             document.getElementById('underlying-bookings').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
+        document.getElementById('booking-table-search').addEventListener('input', (event) => {
+            tableSearch = event.target.value.trim().toLowerCase();
+            render(true);
+        });
+
         document.getElementById('bookings-pagination').addEventListener('click', (event) => {
             const pageNumber = event.target.closest('[data-page-number]')?.dataset.pageNumber;
             const direction = event.target.closest('[data-page]')?.dataset.page;
-            const totalPages = Math.max(1, Math.ceil(bookingsInPeriod().length / PAGE_SIZE));
+            const totalPages = Math.max(1, Math.ceil(bookingsForTable().length / PAGE_SIZE));
 
             if (pageNumber) currentPage = Number(pageNumber);
             else if (direction === 'prev' && currentPage > 1) currentPage -= 1;
             else if (direction === 'next' && currentPage < totalPages) currentPage += 1;
             else return;
 
-            renderBookings(bookingsInPeriod());
+            renderBookings(bookingsForTable());
         });
     }
 

@@ -123,7 +123,10 @@
                 if ((booking.boardingStatus || '') !== applied.boardingStatus) return false;
             }
             if (!applied.q) return true;
-            const haystack = `${booking.ref} ${booking.guest} ${booking.email}`.toLowerCase();
+            const haystack = [
+                booking.ref, booking.guest, booking.email,
+                booking.experienceName, booking.experienceShort
+            ].join(' ').toLowerCase();
             return haystack.includes(applied.q);
         });
     }
@@ -159,8 +162,10 @@
         document.getElementById('bookings-list-body').innerHTML = pageItems.length
             ? pageItems.map((booking) => `
                 <tr class="${booking.unresolved ? 'is-unresolved' : ''}">
-                    <td class="is-sticky-col">${escapeHtml(booking.experienceName)}</td>
-                    <td><a class="booking-ref" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}">${escapeHtml(booking.ref)}</a></td>
+                    <td class="is-sticky-col">
+                        <a class="booking-ref" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}">${escapeHtml(booking.ref)}</a>
+                    </td>
+                    <td>${escapeHtml(booking.experienceName)}</td>
                     <td>
                         <div class="fw-semibold">${escapeHtml(booking.guest)}</div>
                         <div class="text-muted">${escapeHtml(booking.email)}</div>
@@ -252,17 +257,24 @@
         renderTable(bookings);
     }
 
+    function applyFilters(resetPage = true) {
+        applied = readFilters();
+        render(resetPage);
+    }
+
     function bindEvents() {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            applied = readFilters();
-            render(true);
+            applyFilters(true);
         });
+
+        form.addEventListener('input', () => applyFilters(true));
+        form.addEventListener('change', () => applyFilters(true));
+        searchInput.addEventListener('input', () => applyFilters(true));
 
         document.getElementById('reset-filters').addEventListener('click', () => {
             form.reset();
-            applied = readFilters();
-            render(true);
+            applyFilters(true);
         });
 
         document.getElementById('booking-stats').addEventListener('click', (event) => {
@@ -270,8 +282,7 @@
             if (!link) return;
             event.preventDefault();
             form.reset();
-            applied = readFilters();
-            render(true);
+            applyFilters(true);
             document.getElementById('booking-table').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 

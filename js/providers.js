@@ -48,6 +48,7 @@
     });
 
     let selectedId = null;
+    let searchQuery = '';
     let modalMode = null;
     let pinVisible = {};
 
@@ -165,8 +166,29 @@
             </ul>`;
     }
 
+    function filteredProviders() {
+        if (!searchQuery) return PROVIDERS;
+        return PROVIDERS.filter((provider) => {
+            const boats = provider.boats.map((boat) => boat.boatName).join(' ');
+            const experiences = provider.boats
+                .flatMap((boat) => boat.experiences.map((experience) => experience.name))
+                .join(' ');
+            const haystack = [
+                provider.name, provider.contactName, provider.email, provider.phone,
+                boats, experiences
+            ].join(' ').toLowerCase();
+            return haystack.includes(searchQuery);
+        });
+    }
+
     function renderList() {
-        listHost.innerHTML = PROVIDERS.map((provider) => `
+        const providers = filteredProviders();
+        if (!providers.length) {
+            listHost.innerHTML = '<p class="table-empty mb-0">No operators match this search.</p>';
+            return;
+        }
+
+        listHost.innerHTML = providers.map((provider) => `
             <article class="provider-card" data-provider="${escapeHtml(provider.id)}">
                 <div class="provider-card-head">
                     <span class="provider-avatar icon-box" aria-hidden="true">${icon('ship')}</span>
@@ -366,6 +388,11 @@
     }
 
     function bindEvents() {
+        document.getElementById('provider-search').addEventListener('input', (event) => {
+            searchQuery = event.target.value.trim().toLowerCase();
+            renderList();
+        });
+
         listHost.addEventListener('click', (event) => {
             const card = event.target.closest('[data-provider]');
             if (!card) return;

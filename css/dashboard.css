@@ -322,14 +322,28 @@
     z-index: 1;
 }
 
+.bookings-table-header {
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bookings-table-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+
 .bookings-table .booking-ref {
     font-weight: var(--font-weight-semibold);
-    color: var(--primary);
-    text-decoration: none;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .bookings-table .booking-ref:hover {
-    text-decoration: underline;
+    color: var(--accent-hover);
 }
 
 /* View-details icon buttons inherit shared gold styling from style.css */

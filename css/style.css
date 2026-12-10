@@ -348,6 +348,15 @@ ol {
     margin-bottom: 12px;
 }
 
+.table-search {
+    min-width: min(100%, 260px);
+    margin: 0;
+}
+
+.table-search .form-control {
+    min-width: 220px;
+}
+
 .form-label {
     display: block;
     margin-bottom: 4px;

@@ -78,6 +78,7 @@
     let activeBoatId = BOATS[0].id;
     let viewMode = 'calendar';
     let experienceFilter = '';
+    let searchQuery = '';
     let calendarMonth = new Date(2026, 11, 1);
     let selectedDate = '2026-12-13';
     let selectedDepartureId = null;
@@ -97,6 +98,14 @@
         return DEPARTURES.filter((item) => {
             if (item.boatId !== activeBoatId) return false;
             if (experienceFilter && item.experienceId !== experienceFilter) return false;
+            if (searchQuery) {
+                const statusLabel = (STATUS[item.status] || STATUS.available).label;
+                const haystack = [
+                    item.experienceName, item.experienceShort, item.boatName, item.operator,
+                    item.date, item.time, item.returnTime, item.status, statusLabel
+                ].join(' ').toLowerCase();
+                if (!haystack.includes(searchQuery)) return false;
+            }
             return true;
         });
     }
@@ -295,7 +304,9 @@
                     <td class="text-end">${item.checkedIn}</td>
                     <td>${badge(item.status)}</td>
                     <td class="text-end">
-                        <button type="button" class="btn btn-light btn-sm" data-open-departure="${item.id}">Details</button>
+                        <button type="button" class="btn btn-view btn-icon" data-open-departure="${item.id}" aria-label="View departure details">
+                            ${icon('eye')}
+                        </button>
                     </td>
                 </tr>`).join('')
             : '<tr><td colspan="12" class="table-empty">No departures for this boat and filter.</td></tr>';
@@ -490,6 +501,12 @@
 
         document.getElementById('filter-experience').addEventListener('change', (event) => {
             experienceFilter = event.target.value;
+            listPage = 1;
+            render();
+        });
+
+        document.getElementById('departure-search').addEventListener('input', (event) => {
+            searchQuery = event.target.value.trim().toLowerCase();
             listPage = 1;
             render();
         });
