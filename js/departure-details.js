@@ -380,7 +380,7 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col">Booking</th>
+                                <th scope="col" class="is-sticky-col">Booking</th>
                                 <th scope="col">Guest</th>
                                 <th scope="col">Trip date</th>
                                 <th scope="col">Operator</th>
@@ -467,7 +467,7 @@
                 const showRefund = canRefundBooking(booking, activeDeparture);
                 return `
                 <tr>
-                    <td><a class="booking-ref" href="${detailsHref}">${escapeHtml(booking.ref)}</a></td>
+                    <td class="is-sticky-col"><a class="booking-ref" href="${detailsHref}">${escapeHtml(booking.ref)}</a></td>
                     <td>${escapeHtml(booking.guest)}</td>
                     <td>${formatDate(booking.date)}</td>
                     <td>${escapeHtml(operatorName(booking.operator))}</td>
