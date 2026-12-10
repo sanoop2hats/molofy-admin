@@ -103,7 +103,7 @@
     position: relative;
     margin: 0;
     padding-inline-start: 12px;
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
     color: var(--body-color);
 }
@@ -214,7 +214,7 @@
 
 .kpi-caption {
     margin: 4px 0 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted-color);
 }
 

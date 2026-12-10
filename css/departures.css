@@ -432,6 +432,64 @@
     justify-items: end;
 }
 
+.departure-details-card .card-header {
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.departure-bookings-card {
+    margin-top: 1.25rem;
+}
+
+.departure-bookings-card .bookings-table-header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.departure-bookings-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.departure-bookings-toolbar .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.departure-bookings-toolbar .table-search {
+    min-width: 0;
+    width: 240px;
+}
+
+.departure-bookings-toolbar .table-search .form-control {
+    min-width: 0;
+    width: 100%;
+}
+
+.departure-bookings-card .table-row-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+}
+
+.departure-details-card .card-header .text-muted {
+    margin-top: 0.15rem;
+}
+
 .departure-kpi-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-bottom: 14px;
@@ -445,6 +503,29 @@
 
 .departure-meta {
     margin-top: 16px;
+}
+
+.departure-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.departure-meta-block {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--surface-bg);
+}
+
+.departure-meta-block .section-title {
+    margin-bottom: 0.85rem;
+}
+
+.departure-boarding-note {
+    margin: 0.85rem 0 0;
+    font-size: 13px;
 }
 
 .seat-chips {
@@ -641,6 +722,26 @@ body.modal-open {
     background-color: color-mix(in srgb, #c47b1a 14%, transparent);
 }
 
+.close-refund-alert {
+    margin: 0 0 1rem;
+}
+
+.close-refund-option {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: 0 0 0.75rem;
+}
+
+.close-refund-option input {
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+.close-refund-hint {
+    margin-top: 0;
+}
+
 .summary-rows {
     display: grid;
     gap: 10px;
@@ -671,7 +772,8 @@ body.modal-open {
 
 @media (max-width: 991.98px) {
     .boat-tabs,
-    .departure-kpi-grid {
+    .departure-kpi-grid,
+    .departure-meta-grid {
         grid-template-columns: 1fr;
     }
 

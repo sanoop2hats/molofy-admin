@@ -47,16 +47,17 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="css/style.css?v=27">
+    <link rel="stylesheet" href="css/style.css?v=28">
     <script src="js/auth.js?v=2"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
-    <link rel="stylesheet" href="css/dashboard.css?v=20">
-    <link rel="stylesheet" href="css/departures.css?v=30">
+    <link rel="stylesheet" href="css/dashboard.css?v=21">
+    <link rel="stylesheet" href="css/departures.css?v=32">
     <link rel="stylesheet" href="css/responsive.css?v=10">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=7" defer></script>
-    <script src="js/departures.js?v=26" defer></script>
+    <script src="js/departures-data.js?v=1" defer></script>
+    <script src="js/departures.js?v=28" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
@@ -324,24 +325,6 @@
     </div>
 
     <div class="sidenav-backdrop" data-action="close-sidenav"></div>
-
-    <div class="modal-root" id="departure-modal" hidden>
-        <div class="modal-backdrop" data-modal-close></div>
-        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="departure-modal-title">
-            <div class="modal-header">
-                <div>
-                    <h4 class="modal-title" id="departure-modal-title">Departure details</h4>
-                    <p class="text-muted mb-0" id="departure-modal-subtitle"></p>
-                </div>
-                <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Close">
-                    <svg class="icon">
-                        <use href="#ri-close"></use>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal-body" id="departure-modal-body"></div>
-        </div>
-    </div>
 </body>
 
 </html>
