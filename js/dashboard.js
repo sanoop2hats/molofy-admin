@@ -7,8 +7,8 @@
     const { icon, escapeHtml, showToast } = window.MolofyUI;
     const { OPERATORS, EXPERIENCES, operatorName } = window.MolofyCatalog;
 
-    /* Same rule as the public site: 10% paid online, the rest on board. */
-    const DEPOSIT_RATE = 0.1;
+    /* Same rule as the public site: 20% paid online, the rest on board. */
+    const DEPOSIT_RATE = 0.2;
 
     const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
@@ -63,6 +63,7 @@
             ...booking,
             operator: experience.operator,
             experienceName: experience.name,
+            guests: booking.adults + booking.children,
             value,
             deposit,
             refund: booking.status.startsWith('refunded') ? deposit : 0
@@ -80,6 +81,7 @@
     const fromInput = form.elements.from;
     const toInput = form.elements.to;
     const operatorSelect = form.elements.operator;
+    const sortSelect = document.getElementById('booking-table-sort');
     const PAGE_SIZE = 10;
     let currentPage = 1;
     let tableSearch = '';
@@ -96,16 +98,54 @@
             (!operatorSelect.value || booking.operator === operatorSelect.value));
     }
 
+    function providerGuestTotals(bookings) {
+        const totals = {};
+        bookings.forEach((booking) => {
+            const row = totals[booking.operator] || (totals[booking.operator] = {
+                guests: 0,
+                cancellations: 0
+            });
+            row.guests += booking.guests;
+            if (isCancelled(booking)) row.cancellations += 1;
+        });
+        return totals;
+    }
+
     function bookingsForTable() {
-        const bookings = bookingsInPeriod();
-        if (!tableSearch) return bookings;
-        return bookings.filter((booking) => {
-            const statusLabel = STATUSES[booking.status].label;
-            const haystack = [
-                booking.ref, booking.experienceName, operatorName(booking.operator),
-                booking.status, statusLabel, booking.date
-            ].join(' ').toLowerCase();
-            return haystack.includes(tableSearch);
+        let bookings = bookingsInPeriod();
+        if (tableSearch) {
+            bookings = bookings.filter((booking) => {
+                const statusLabel = STATUSES[booking.status].label;
+                const haystack = [
+                    booking.ref, booking.experienceName, operatorName(booking.operator),
+                    booking.status, statusLabel, booking.date
+                ].join(' ').toLowerCase();
+                return haystack.includes(tableSearch);
+            });
+        }
+
+        const sort = sortSelect.value;
+        if (!sort) return bookings;
+
+        const providerTotals = providerGuestTotals(bookingsInPeriod());
+        return bookings.slice().sort((a, b) => {
+            const empty = { guests: 0, cancellations: 0 };
+            const aStats = providerTotals[a.operator] || empty;
+            const bStats = providerTotals[b.operator] || empty;
+            let delta = 0;
+            if (sort === 'fewest-bookings') delta = aStats.guests - bStats.guests;
+            else if (sort === 'most-bookings') delta = bStats.guests - aStats.guests;
+            else if (sort === 'most-cancellations') {
+                const aCancelled = isCancelled(a) ? 1 : 0;
+                const bCancelled = isCancelled(b) ? 1 : 0;
+                delta = bCancelled - aCancelled;
+                if (delta === 0) delta = bStats.cancellations - aStats.cancellations;
+            }
+            if (delta === 0 && sort !== 'most-cancellations') {
+                delta = sort === 'fewest-bookings' ? a.guests - b.guests : b.guests - a.guests;
+            }
+            if (delta !== 0) return delta;
+            return a.ref.localeCompare(b.ref);
         });
     }
 
@@ -178,7 +218,7 @@
                     <td><a class="booking-ref" href="${detailsHref}">${escapeHtml(booking.ref)}</a></td>
                     <td>${formatDate(booking.date)}</td>
                     <td>${escapeHtml(operatorName(booking.operator))}</td>
-                    <td>${escapeHtml(booking.experienceName)}</td>
+                    <td class="is-wrap-col">${escapeHtml(booking.experienceName)}</td>
                     <td class="text-end">${booking.adults + booking.children}</td>
                     <td class="text-end">${money.format(booking.value)}</td>
                     <td class="text-end">${money.format(booking.deposit)}</td>
@@ -307,6 +347,11 @@
         document.getElementById('booking-table-search').addEventListener('input', (event) => {
             tableSearch = event.target.value.trim().toLowerCase();
             render(true);
+        });
+
+        sortSelect.addEventListener('change', () => {
+            currentPage = 1;
+            renderBookings(bookingsForTable());
         });
 
         document.getElementById('bookings-pagination').addEventListener('click', (event) => {

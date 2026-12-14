@@ -334,6 +334,21 @@
     z-index: 1;
 }
 
+.bookings-table .is-wrap-col {
+    width: 8rem;
+    max-width: 9rem;
+    min-width: 7rem;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    line-height: 1.35;
+    vertical-align: middle;
+}
+
+.bookings-table th.is-wrap-col {
+    white-space: nowrap;
+}
+
 .bookings-table-header {
     justify-content: space-between;
     align-items: center;
@@ -345,6 +360,22 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.5rem;
+}
+
+.bookings-list-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.bookings-list-tools .form-field {
+    min-width: 12.5rem;
+}
+
+.bookings-list-tools .table-search {
+    min-width: min(100%, 220px);
 }
 
 .bookings-table .booking-ref {

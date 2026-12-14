@@ -99,6 +99,11 @@
     pointer-events: none;
 }
 
+.deposit-value-hint {
+    margin-top: 0.45rem;
+    font-size: 13px;
+}
+
 .deposit-preview {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

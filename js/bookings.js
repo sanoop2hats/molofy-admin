@@ -6,7 +6,7 @@
 
     const { icon, escapeHtml } = window.MolofyUI;
     const { OPERATORS, EXPERIENCES, operatorName } = window.MolofyCatalog;
-    const DEPOSIT_RATE = 0.1;
+    const DEPOSIT_RATE = 0.2;
 
     const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
@@ -16,45 +16,30 @@
         cancelled: { label: 'Storniert', tone: 'danger' }
     };
 
-    const PAYMENT_STATUS = {
-        paid: { label: 'Bezahlt', tone: 'success' },
-        pending: { label: 'Ausstehend', tone: 'warning' },
-        refunded: { label: 'Erstattet', tone: 'info' },
-        'partially-refunded': { label: 'Teilweise erstattet', tone: 'primary' },
-        'refund-pending': { label: 'Erstattung ausstehend', tone: 'warning' },
-        failed: { label: 'Fehlgeschlagen', tone: 'danger' },
-        'needs-review': { label: 'Prüfung erforderlich', tone: 'warning' }
-    };
-
-    const BOARDING_STATUS = {
-        'checked-in': { label: 'Eingecheckt', tone: 'success' },
-        'not-checked-in': { label: 'Nicht eingecheckt', tone: 'muted' }
-    };
-
     const UNRESOLVED_PAYMENTS = new Set(['pending', 'failed', 'needs-review', 'refund-pending']);
 
 
     const RAW_BOOKINGS = [
-        { ref: 'MLF-2026-00001', guest: 'Anna Müller', email: 'anna.mueller@example.com', experience: 'caribbean', date: '2026-12-12', time: '09:00', adults: 3, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00002', guest: 'Peter Weber', email: 'peter.weber@example.com', experience: 'sailing', date: '2026-12-12', time: '09:30', adults: 2, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00003', guest: 'Laura Bianchi', email: 'laura.bianchi@example.com', experience: 'yacht', date: '2026-12-13', time: '10:00', adults: 4, children: 0, bookingStatus: 'pending', paymentStatus: 'pending', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00004', guest: 'Jonas Keller', email: 'jonas.keller@example.com', experience: 'caribbean', date: '2026-12-13', time: '09:00', adults: 2, children: 1, bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null },
-        { ref: 'MLF-2026-00005', guest: 'Sophie Martin', email: 'sophie.martin@example.com', experience: 'sailing', date: '2026-12-14', time: '08:45', adults: 3, children: 0, bookingStatus: 'confirmed', paymentStatus: 'needs-review', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00006', guest: 'Marco Rossi', email: 'marco.rossi@example.com', experience: 'yacht', date: '2026-12-14', time: '10:00', adults: 6, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00007', guest: 'Elena Fischer', email: 'elena.fischer@example.com', experience: 'caribbean', date: '2026-12-15', time: '09:00', adults: 1, children: 0, bookingStatus: 'confirmed', paymentStatus: 'failed', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00008', guest: 'Thomas Braun', email: 'thomas.braun@example.com', experience: 'sailing', date: '2026-12-15', time: '09:30', adults: 2, children: 2, bookingStatus: 'cancelled', paymentStatus: 'partially-refunded', boardingStatus: null },
-        { ref: 'MLF-2026-00009', guest: 'Giulia Conti', email: 'giulia.conti@example.com', experience: 'yacht', date: '2026-12-16', time: '10:00', adults: 4, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00010', guest: 'Hans Richter', email: 'hans.richter@example.com', experience: 'caribbean', date: '2026-12-16', time: '09:00', adults: 2, children: 0, bookingStatus: 'pending', paymentStatus: 'refund-pending', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00011', guest: 'Clara Novak', email: 'clara.novak@example.com', experience: 'sailing', date: '2026-12-17', time: '08:45', adults: 5, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00012', guest: 'Luca Esposito', email: 'luca.esposito@example.com', experience: 'yacht', date: '2026-12-17', time: '10:00', adults: 2, children: 0, bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null },
-        { ref: 'MLF-2026-00013', guest: 'Mia Hofmann', email: 'mia.hofmann@example.com', experience: 'caribbean', date: '2026-12-18', time: '09:00', adults: 3, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00014', guest: 'Paul Schneider', email: 'paul.schneider@example.com', experience: 'sailing', date: '2026-12-18', time: '09:30', adults: 2, children: 0, bookingStatus: 'confirmed', paymentStatus: 'needs-review', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00015', guest: 'Sara Greco', email: 'sara.greco@example.com', experience: 'yacht', date: '2026-12-19', time: '10:00', adults: 4, children: 2, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00016', guest: 'Felix Wagner', email: 'felix.wagner@example.com', experience: 'caribbean', date: '2026-12-19', time: '09:00', adults: 2, children: 0, bookingStatus: 'pending', paymentStatus: 'pending', boardingStatus: 'not-checked-in' },
-        { ref: 'MLF-2026-00017', guest: 'Nina Becker', email: 'nina.becker@example.com', experience: 'sailing', date: '2026-12-20', time: '08:45', adults: 3, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00018', guest: 'Andrea Colombo', email: 'andrea.colombo@example.com', experience: 'yacht', date: '2026-12-20', time: '10:00', adults: 6, children: 0, bookingStatus: 'cancelled', paymentStatus: 'failed', boardingStatus: null },
-        { ref: 'MLF-2026-00019', guest: 'Emma Schulz', email: 'emma.schulz@example.com', experience: 'caribbean', date: '2026-12-21', time: '09:00', adults: 2, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
-        { ref: 'MLF-2026-00020', guest: 'David Klein', email: 'david.klein@example.com', experience: 'sailing', date: '2026-12-21', time: '09:30', adults: 4, children: 0, bookingStatus: 'confirmed', paymentStatus: 'partially-refunded', boardingStatus: 'not-checked-in' }
+        { ref: 'MLF-2026-00001', guest: 'Anna Müller', email: 'anna.mueller@example.com', phoneCode: '+49', phone: '15123456789', experience: 'caribbean', date: '2026-12-12', time: '09:00', adults: 3, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00002', guest: 'Peter Weber', email: 'peter.weber@example.com', phoneCode: '+49', phone: '17098765432', experience: 'sailing', date: '2026-12-12', time: '09:30', adults: 2, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00003', guest: 'Laura Bianchi', email: 'laura.bianchi@example.com', phoneCode: '+39', phone: '3331234567', experience: 'yacht', date: '2026-12-13', time: '10:00', adults: 4, children: 0, bookingStatus: 'pending', paymentStatus: 'pending', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00004', guest: 'Jonas Keller', email: 'jonas.keller@example.com', phoneCode: '+49', phone: '15222233445', experience: 'caribbean', date: '2026-12-13', time: '09:00', adults: 2, children: 1, bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null },
+        { ref: 'MLF-2026-00005', guest: 'Sophie Martin', email: 'sophie.martin@example.com', phoneCode: '+33', phone: '612345678', experience: 'sailing', date: '2026-12-14', time: '08:45', adults: 3, children: 0, bookingStatus: 'confirmed', paymentStatus: 'needs-review', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00006', guest: 'Marco Rossi', email: 'marco.rossi@example.com', phoneCode: '+39', phone: '3409988776', experience: 'yacht', date: '2026-12-14', time: '10:00', adults: 6, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00007', guest: 'Elena Fischer', email: 'elena.fischer@example.com', phoneCode: '+49', phone: '17655544332', experience: 'caribbean', date: '2026-12-15', time: '09:00', adults: 1, children: 0, bookingStatus: 'confirmed', paymentStatus: 'failed', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00008', guest: 'Thomas Braun', email: 'thomas.braun@example.com', phoneCode: '+49', phone: '15111122334', experience: 'sailing', date: '2026-12-15', time: '09:30', adults: 2, children: 2, bookingStatus: 'cancelled', paymentStatus: 'partially-refunded', boardingStatus: null },
+        { ref: 'MLF-2026-00009', guest: 'Giulia Conti', email: 'giulia.conti@example.com', phoneCode: '+39', phone: '3471122334', experience: 'yacht', date: '2026-12-16', time: '10:00', adults: 4, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00010', guest: 'Hans Richter', email: 'hans.richter@example.com', phoneCode: '+49', phone: '16044556677', experience: 'caribbean', date: '2026-12-16', time: '09:00', adults: 2, children: 0, bookingStatus: 'pending', paymentStatus: 'refund-pending', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00011', guest: 'Clara Novak', email: 'clara.novak@example.com', phoneCode: '+49', phone: '17233445566', experience: 'sailing', date: '2026-12-17', time: '08:45', adults: 5, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00012', guest: 'Luca Esposito', email: 'luca.esposito@example.com', phoneCode: '+39', phone: '3387766554', experience: 'yacht', date: '2026-12-17', time: '10:00', adults: 2, children: 0, bookingStatus: 'cancelled', paymentStatus: 'refunded', boardingStatus: null },
+        { ref: 'MLF-2026-00013', guest: 'Mia Hofmann', email: 'mia.hofmann@example.com', phoneCode: '+49', phone: '15988776655', experience: 'caribbean', date: '2026-12-18', time: '09:00', adults: 3, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00014', guest: 'Paul Schneider', email: 'paul.schneider@example.com', phoneCode: '+49', phone: '16322110099', experience: 'sailing', date: '2026-12-18', time: '09:30', adults: 2, children: 0, bookingStatus: 'confirmed', paymentStatus: 'needs-review', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00015', guest: 'Sara Greco', email: 'sara.greco@example.com', phoneCode: '+39', phone: '3495544332', experience: 'yacht', date: '2026-12-19', time: '10:00', adults: 4, children: 2, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00016', guest: 'Felix Wagner', email: 'felix.wagner@example.com', phoneCode: '+49', phone: '15766554433', experience: 'caribbean', date: '2026-12-19', time: '09:00', adults: 2, children: 0, bookingStatus: 'pending', paymentStatus: 'pending', boardingStatus: 'not-checked-in' },
+        { ref: 'MLF-2026-00017', guest: 'Nina Becker', email: 'nina.becker@example.com', phoneCode: '+49', phone: '17199887766', experience: 'sailing', date: '2026-12-20', time: '08:45', adults: 3, children: 0, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00018', guest: 'Andrea Colombo', email: 'andrea.colombo@example.com', phoneCode: '+39', phone: '3201122334', experience: 'yacht', date: '2026-12-20', time: '10:00', adults: 6, children: 0, bookingStatus: 'cancelled', paymentStatus: 'failed', boardingStatus: null },
+        { ref: 'MLF-2026-00019', guest: 'Emma Schulz', email: 'emma.schulz@example.com', phoneCode: '+49', phone: '15233445566', experience: 'caribbean', date: '2026-12-21', time: '09:00', adults: 2, children: 1, bookingStatus: 'confirmed', paymentStatus: 'paid', boardingStatus: 'checked-in' },
+        { ref: 'MLF-2026-00020', guest: 'David Klein', email: 'david.klein@example.com', phoneCode: '+49', phone: '17622334455', experience: 'sailing', date: '2026-12-21', time: '09:30', adults: 4, children: 0, bookingStatus: 'confirmed', paymentStatus: 'partially-refunded', boardingStatus: 'not-checked-in' }
     ];
 
     const BOOKINGS = RAW_BOOKINGS.map((booking) => {
@@ -66,6 +51,7 @@
         const balance = cancelled || refundedFully ? 0 : total - deposit;
         return {
             ...booking,
+            phoneDisplay: `${booking.phoneCode} ${booking.phone}`,
             experienceName: experience.name,
             experienceShort: experience.short,
             operator: experience.operator,
@@ -87,19 +73,33 @@
 
     const form = document.getElementById('booking-filters');
     const searchInput = form.elements.q;
+    const sortSelect = document.getElementById('booking-sort');
     const PAGE_SIZE = 10;
     let currentPage = 1;
+    /* KPI shortcut filter — independent of form dropdowns; null until a metric is clicked. */
+    let kpiFilter = null;
     let applied = readFilters();
     function readFilters() {
         return {
             q: searchInput.value.trim().toLowerCase(),
-            experience: form.elements.experience.value,
             departure: form.elements.departure.value,
             operator: form.elements.operator.value,
-            bookingStatus: form.elements.bookingStatus.value,
-            paymentStatus: form.elements.paymentStatus.value,
-            boardingStatus: form.elements.boardingStatus.value
+            bookingStatus: form.elements.bookingStatus.value
         };
+    }
+
+    /* Guest / cancellation totals per provider — used for list sorting. */
+    function providerGuestTotals() {
+        const totals = {};
+        BOOKINGS.forEach((booking) => {
+            const row = totals[booking.operator] || (totals[booking.operator] = {
+                guests: 0,
+                cancellations: 0
+            });
+            row.guests += booking.guests;
+            if (booking.bookingStatus === 'cancelled') row.cancellations += 1;
+        });
+        return totals;
     }
 
     function formatDeparture(booking) {
@@ -112,45 +112,110 @@
         return `<span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span>`;
     }
 
+    function matchesSharedFilters(booking) {
+        if (applied.departure && booking.date !== applied.departure) return false;
+        if (applied.operator && booking.operator !== applied.operator) return false;
+        if (!applied.q) return true;
+        const haystack = [
+            booking.ref, booking.guest, booking.email, booking.phoneDisplay,
+            booking.experienceName, booking.experienceShort
+        ].join(' ').toLowerCase();
+        return haystack.includes(applied.q);
+    }
+
+    function statusFilters() {
+        if (kpiFilter) {
+            return {
+                bookingStatus: kpiFilter.bookingStatus || '',
+                boardingStatus: kpiFilter.boardingStatus || ''
+            };
+        }
+        return {
+            bookingStatus: applied.bookingStatus || '',
+            boardingStatus: ''
+        };
+    }
+
     function filteredBookings() {
-        return BOOKINGS.filter((booking) => {
-            if (applied.experience && booking.experience !== applied.experience) return false;
-            if (applied.departure && booking.date !== applied.departure) return false;
-            if (applied.operator && booking.operator !== applied.operator) return false;
-            if (applied.bookingStatus && booking.bookingStatus !== applied.bookingStatus) return false;
-            if (applied.paymentStatus && booking.paymentStatus !== applied.paymentStatus) return false;
-            if (applied.boardingStatus) {
-                if ((booking.boardingStatus || '') !== applied.boardingStatus) return false;
+        const { bookingStatus, boardingStatus } = statusFilters();
+        const sort = sortSelect.value;
+        const providerTotals = sort ? providerGuestTotals() : null;
+        const items = BOOKINGS.filter((booking) => {
+            if (!matchesSharedFilters(booking)) return false;
+            if (bookingStatus && booking.bookingStatus !== bookingStatus) return false;
+            if (boardingStatus && (booking.boardingStatus || '') !== boardingStatus) return false;
+            return true;
+        });
+
+        if (!sort) return items;
+
+        return items.slice().sort((a, b) => {
+            const empty = { guests: 0, cancellations: 0 };
+            const aStats = providerTotals[a.operator] || empty;
+            const bStats = providerTotals[b.operator] || empty;
+            let delta = 0;
+            if (sort === 'fewest-bookings') delta = aStats.guests - bStats.guests;
+            else if (sort === 'most-bookings') delta = bStats.guests - aStats.guests;
+            else if (sort === 'most-cancellations') {
+                /* Cancelled booking status always above confirmed/pending, then by provider cancel count. */
+                const aCancelled = a.bookingStatus === 'cancelled' ? 1 : 0;
+                const bCancelled = b.bookingStatus === 'cancelled' ? 1 : 0;
+                delta = bCancelled - aCancelled;
+                if (delta === 0) delta = bStats.cancellations - aStats.cancellations;
             }
-            if (!applied.q) return true;
-            const haystack = [
-                booking.ref, booking.guest, booking.email,
-                booking.experienceName, booking.experienceShort
-            ].join(' ').toLowerCase();
-            return haystack.includes(applied.q);
+            /* Within the same provider: fewest guests first for fewest-bookings, otherwise most first. */
+            if (delta === 0 && sort !== 'most-cancellations') {
+                delta = sort === 'fewest-bookings' ? a.guests - b.guests : b.guests - a.guests;
+            }
+            if (delta !== 0) return delta;
+            return a.ref.localeCompare(b.ref);
         });
     }
 
-    function renderStats(bookings) {
+    function bookingsForStats() {
+        return BOOKINGS.filter(matchesSharedFilters);
+    }
+
+    function renderStats() {
+        const bookings = bookingsForStats();
         const stats = [
-            { label: 'Buchungen gesamt', value: bookings.length, icon: 'ticket', tone: 'primary' },
-            { label: 'Bestätigt', value: bookings.filter((b) => b.bookingStatus === 'confirmed').length, icon: 'check', tone: 'success', emphasize: 'success' },
-            { label: 'Storniert', value: bookings.filter((b) => b.bookingStatus === 'cancelled').length, icon: 'calendar-close', tone: 'danger', emphasize: 'danger' },
-            { label: 'Eingecheckt', value: bookings.filter((b) => b.boardingStatus === 'checked-in').length, icon: 'qr-code', tone: 'success', emphasize: 'success' }
+            {
+                id: 'all', label: 'Buchungen gesamt', value: bookings.length,
+                icon: 'ticket', tone: 'primary', bookingStatus: '', boardingStatus: ''
+            },
+            {
+                id: 'confirmed', label: 'Bestätigt',
+                value: bookings.filter((b) => b.bookingStatus === 'confirmed').length,
+                icon: 'check', tone: 'success', emphasize: 'success',
+                bookingStatus: 'confirmed', boardingStatus: ''
+            },
+            {
+                id: 'cancelled', label: 'Storniert',
+                value: bookings.filter((b) => b.bookingStatus === 'cancelled').length,
+                icon: 'calendar-close', tone: 'danger', emphasize: 'danger',
+                bookingStatus: 'cancelled', boardingStatus: ''
+            },
+            {
+                id: 'checked-in', label: 'Eingecheckt',
+                value: bookings.filter((b) => b.boardingStatus === 'checked-in').length,
+                icon: 'qr-code', tone: 'success', emphasize: 'success',
+                bookingStatus: '', boardingStatus: 'checked-in'
+            }
         ];
 
-        document.getElementById('booking-stats').innerHTML = `${stats.map((stat) => `
-            <div class="kpi">
+        const activeId = kpiFilter?.id || '';
+
+        document.getElementById('booking-stats').innerHTML = stats.map((stat) => `
+            <button type="button" class="kpi booking-kpi-link${activeId === stat.id ? ' is-active' : ''}"
+                data-booking-kpi="${stat.id}"
+                data-booking-status="${escapeHtml(stat.bookingStatus)}"
+                data-boarding-status="${escapeHtml(stat.boardingStatus)}">
                 <span class="kpi-icon tone-${stat.tone}">${icon(stat.icon)}</span>
                 <div class="kpi-body">
                     <span class="kpi-label">${escapeHtml(stat.label)}</span>
                     <p class="kpi-value${stat.emphasize ? ` is-${stat.emphasize}` : ''}">${stat.value}</p>
                 </div>
-            </div>`).join('')}
-            <a href="#booking-table" class="kpi booking-kpi-link" id="all-bookings-link">
-                <span class="kpi-label">Liste durchsuchen</span>
-                <p class="kpi-value">Alle Buchungen</p>
-            </a>`;
+            </button>`).join('');
     }
 
     function renderTable(bookings) {
@@ -165,27 +230,23 @@
                     <td class="is-sticky-col">
                         <a class="booking-ref" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}">${escapeHtml(booking.ref)}</a>
                     </td>
-                    <td>${escapeHtml(booking.experienceName)}</td>
                     <td>
                         <div class="fw-semibold">${escapeHtml(booking.guest)}</div>
-                        <div class="text-muted">${escapeHtml(booking.email)}</div>
+                        <div class="text-muted">${escapeHtml(booking.phoneDisplay)}</div>
                     </td>
                     <td>${escapeHtml(formatDeparture(booking))}</td>
                     <td>${escapeHtml(operatorName(booking.operator))}</td>
                     <td class="text-end">${booking.guests}</td>
                     <td class="text-end">${money.format(booking.total)}</td>
                     <td class="text-end">${money.format(booking.deposit)}</td>
-                    <td class="text-end">${booking.balance ? money.format(booking.balance) : '–'}</td>
                     <td>${badge(BOOKING_STATUS, booking.bookingStatus)}</td>
-                    <td>${badge(PAYMENT_STATUS, booking.paymentStatus)}</td>
-                    <td>${badge(BOARDING_STATUS, booking.boardingStatus)}</td>
                     <td>
                         <a class="btn btn-view btn-icon" href="booking-details.html?ref=${encodeURIComponent(booking.ref)}" aria-label="${escapeHtml(booking.ref)} anzeigen">
                             ${icon('eye')}
                         </a>
                     </td>
                 </tr>`).join('')
-            : `<tr><td colspan="13" class="table-empty">Keine Buchungen entsprechen diesen Filtern.</td></tr>`;
+            : `<tr><td colspan="9" class="table-empty">Keine Buchungen entsprechen diesen Filtern.</td></tr>`;
 
         const unresolved = bookings.filter((booking) => booking.unresolved).length;
         document.getElementById('booking-table-caption').textContent = unresolved
@@ -236,30 +297,35 @@
     }
 
     function initFilterOptions() {
-        fillSelect(form.elements.experience, Object.entries(EXPERIENCES).map(([id, item]) => [id, item.name]));
         fillSelect(form.elements.operator, Object.entries(OPERATORS).map(([id, operator]) => [id, operator.name]));
         fillSelect(form.elements.bookingStatus, Object.entries(BOOKING_STATUS).map(([id, item]) => [id, item.label]));
-        fillSelect(form.elements.paymentStatus, Object.entries(PAYMENT_STATUS).map(([id, item]) => [id, item.label]));
-        fillSelect(form.elements.boardingStatus, Object.entries(BOARDING_STATUS).map(([id, item]) => [id, item.label]));
-
-        const dates = [...new Set(BOOKINGS.map((booking) => booking.date))].sort();
-        fillSelect(form.elements.departure, dates.map((date) => {
-            const label = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', year: 'numeric' })
-                .format(new Date(`${date}T00:00:00`));
-            return [date, label];
-        }));
     }
 
     function render(resetPage = false) {
         if (resetPage) currentPage = 1;
-        const bookings = filteredBookings();
-        renderStats(bookings);
-        renderTable(bookings);
+        renderStats();
+        renderTable(filteredBookings());
     }
 
     function applyFilters(resetPage = true) {
+        kpiFilter = null;
         applied = readFilters();
         render(resetPage);
+    }
+
+    function scrollToBookingTable() {
+        document.getElementById('booking-table').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function applyKpiFilter(id, bookingStatus, boardingStatus) {
+        kpiFilter = {
+            id,
+            bookingStatus: bookingStatus || '',
+            boardingStatus: boardingStatus || ''
+        };
+        currentPage = 1;
+        render();
+        scrollToBookingTable();
     }
 
     function bindEvents() {
@@ -271,19 +337,21 @@
         form.addEventListener('input', () => applyFilters(true));
         form.addEventListener('change', () => applyFilters(true));
         searchInput.addEventListener('input', () => applyFilters(true));
+        sortSelect.addEventListener('change', () => {
+            currentPage = 1;
+            render();
+        });
 
         document.getElementById('reset-filters').addEventListener('click', () => {
             form.reset();
+            sortSelect.value = '';
             applyFilters(true);
         });
 
         document.getElementById('booking-stats').addEventListener('click', (event) => {
-            const link = event.target.closest('#all-bookings-link');
-            if (!link) return;
-            event.preventDefault();
-            form.reset();
-            applyFilters(true);
-            document.getElementById('booking-table').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const kpi = event.target.closest('[data-booking-kpi]');
+            if (!kpi) return;
+            applyKpiFilter(kpi.dataset.bookingKpi, kpi.dataset.bookingStatus, kpi.dataset.boardingStatus);
         });
 
         document.getElementById('bookings-list-pagination').addEventListener('click', (event) => {

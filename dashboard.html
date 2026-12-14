@@ -50,12 +50,12 @@
     <link rel="stylesheet" href="css/style.css?v=28">
     <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
-    <link rel="stylesheet" href="css/dashboard.css?v=23">
+    <link rel="stylesheet" href="css/dashboard.css?v=26">
     <link rel="stylesheet" href="css/responsive.css?v=14">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=8" defer></script>
-    <script src="js/dashboard.js?v=7" defer></script>
+    <script src="js/dashboard.js?v=10" defer></script>
     <script src="js/main.js?v=2" defer></script>
 </head>
 
@@ -136,7 +136,8 @@
                 aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav"
+                aria-label="Seitenleiste schließen">
                 <svg class="icon">
                     <use href="#ri-menu"></use>
                 </svg>
@@ -215,7 +216,8 @@
                     <div class="card-header deposits-header">
                         <div>
                             <h4 class="card-title" id="deposits-title">Anzahlungsübersicht</h4>
-                            <p class="text-muted mb-0">Nach Zeitraum und Betreiber filtern, um Anzahlungen zu prüfen.</p>
+                            <p class="text-muted mb-0">Nach Zeitraum und Betreiber filtern, um Anzahlungen zu prüfen.
+                            </p>
                         </div>
                         <form class="deposit-filters" id="deposit-filters">
                             <div class="form-field">
@@ -275,10 +277,21 @@
                             <h4 class="card-title" id="bookings-title">Zugehörige Buchungen</h4>
                             <span class="text-muted" id="bookings-caption"></span>
                         </div>
-                        <div class="form-field table-search mb-0">
-                            <label class="visually-hidden" for="booking-table-search">Buchungen suchen</label>
-                            <input type="search" class="form-control" id="booking-table-search"
-                                placeholder="Buchung suchen" autocomplete="off">
+                        <div class="bookings-list-tools">
+                            <div class="form-field mb-0">
+                                <label class="visually-hidden" for="booking-table-sort">Sortierung</label>
+                                <select class="form-control" id="booking-table-sort">
+                                    <option value="">Standard</option>
+                                    <option value="fewest-bookings">Wenigste Buchungen</option>
+                                    <option value="most-bookings">Meiste Buchungen</option>
+                                    <option value="most-cancellations">Meiste Stornierungen</option>
+                                </select>
+                            </div>
+                            <div class="form-field table-search mb-0">
+                                <label class="visually-hidden" for="booking-table-search">Buchungen suchen</label>
+                                <input type="search" class="form-control" id="booking-table-search"
+                                    placeholder="Buchung suchen" autocomplete="off">
+                            </div>
                         </div>
                     </div>
                     <div class="table-responsive bookings-table">
@@ -288,7 +301,7 @@
                                     <th scope="col">Buchung</th>
                                     <th scope="col">Abfahrtsdatum</th>
                                     <th scope="col">Betreiber</th>
-                                    <th scope="col">Erlebnis</th>
+                                    <th scope="col" class="is-wrap-col">Erlebnis</th>
                                     <th scope="col" class="text-end">Gäste</th>
                                     <th scope="col" class="text-end">Buchungswert</th>
                                     <th scope="col" class="text-end">Anzahlung</th>

@@ -326,6 +326,11 @@
     backdrop-filter: blur(4px);
 }
 
+.cal-event.is-limit {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, #fff);
+}
+
 .cal-event.is-available {
     color: var(--success);
     background: color-mix(in srgb, var(--success) 14%, #fff);
@@ -627,8 +632,89 @@
     padding: 1.25rem 1.35rem 1.5rem;
 }
 
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 1rem 1.35rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+}
+
 body.modal-open {
     overflow: hidden;
+}
+
+.day-departure-block + .day-departure-block {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.day-departure-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.day-departure-block-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.action-item.is-disabled {
+    opacity: 0.55;
+}
+
+.action-item.is-disabled .action-toggle {
+    cursor: not-allowed;
+}
+
+.day-departure-rows {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 1rem;
+}
+
+.day-departure-rows > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 8px;
+    align-items: baseline;
+}
+
+.day-departure-rows dt {
+    margin: 0;
+    color: var(--muted-color);
+    font-weight: var(--font-weight-regular, 400);
+}
+
+.day-departure-rows dd {
+    margin: 0;
+    color: var(--heading-color);
+    font-weight: var(--font-weight-semibold);
+    text-align: end;
+}
+
+.day-departure-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.day-departure-adjust {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--surface-bg);
 }
 
 /* Action list inside modal — matched to booking-details accordion */

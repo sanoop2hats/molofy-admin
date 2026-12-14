@@ -51,13 +51,13 @@
     <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
-    <link rel="stylesheet" href="css/departures.css?v=32">
+    <link rel="stylesheet" href="css/departures.css?v=43">
     <link rel="stylesheet" href="css/responsive.css?v=11">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=8" defer></script>
     <script src="js/departures-data.js?v=3" defer></script>
-    <script src="js/departures.js?v=29" defer></script>
+    <script src="js/departures.js?v=37" defer></script>
     <script src="js/main.js?v=2" defer></script>
 </head>
 
@@ -138,7 +138,8 @@
                 aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav"
+                aria-label="Seitenleiste schließen">
                 <svg class="icon">
                     <use href="#ri-menu"></use>
                 </svg>
@@ -206,7 +207,8 @@
                 <div class="page-title-head">
                     <div>
                         <h4 class="page-title">Abfahrten &amp; Verfügbarkeit</h4>
-                        <p class="page-subtitle text-muted mb-0">Verwalten Sie Sitzplatzverteilung, Abfahrtsstatus und Verfügbarkeit nach Boot.</p>
+                        <p class="page-subtitle text-muted mb-0">Verwalten Sie Sitzplatzverteilung, Abfahrtsstatus und
+                            Verfügbarkeit nach Boot.</p>
                     </div>
                     <nav aria-label="Brotkrumen">
                         <ol class="breadcrumb">
@@ -224,12 +226,12 @@
                         <div class="view-toggle" role="group" aria-label="Ansichtsmodus">
                             <button type="button" class="btn btn-light is-active" data-view="calendar"
                                 id="view-calendar">Kalenderansicht</button>
-                            <button type="button" class="btn btn-light" data-view="list" id="view-list">Listenansicht</button>
+                            <button type="button" class="btn btn-light" data-view="list"
+                                id="view-list">Listenansicht</button>
                         </div>
                         <div class="form-field departures-experience-filter mb-0">
                             <label class="form-label" for="filter-experience">Erlebnis</label>
                             <select class="form-control" id="filter-experience">
-                                <option value="">Alle Erlebnisse</option>
                             </select>
                         </div>
                     </div>
@@ -242,12 +244,6 @@
                         </div>
                     </section>
 
-                    <section class="card" id="day-departures-card">
-                        <div class="card-header">
-                            <h4 class="card-title" id="day-departures-title">Abfahrten</h4>
-                        </div>
-                        <div class="card-body" id="day-departures"></div>
-                    </section>
                 </div>
 
                 <div id="list-view" hidden>
@@ -314,6 +310,27 @@
     </div>
 
     <div class="sidenav-backdrop" data-action="close-sidenav"></div>
+
+    <div class="modal-root" id="day-departure-modal" hidden>
+        <div class="modal-backdrop" data-modal-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="day-departure-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h4 class="modal-title" id="day-departure-modal-title">Abfahrt</h4>
+                    <p class="text-muted mb-0" id="day-departure-modal-subtitle"></p>
+                </div>
+                <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Schließen">
+                    <svg class="icon">
+                        <use href="#ri-close"></use>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="day-departure-modal-body"></div>
+            <div class="modal-footer" id="day-departure-modal-footer">
+                <button type="button" class="btn btn-light" data-modal-close>Schließen</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

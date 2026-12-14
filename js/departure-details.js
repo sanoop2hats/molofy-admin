@@ -9,7 +9,7 @@
     const { STATUS, getDeparture, saveDeparture, refreshStatus } = window.MolofyDepartures;
 
     const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
-    const DEPOSIT_RATE = 0.1;
+    const DEPOSIT_RATE = 0.2;
     const PAGE_SIZE = 10;
     const GUEST_NAMES = [
         'Anna Müller', 'Peter Weber', 'Laura Bianchi', 'Jonas Keller', 'Sophie Martin',

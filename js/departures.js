@@ -4,22 +4,29 @@
 (function () {
     'use strict';
 
-    const { icon, escapeHtml } = window.MolofyUI;
+    const { icon, escapeHtml, showToast } = window.MolofyUI;
     const { BOATS, EXPERIENCES } = window.MolofyCatalog;
-    const { STATUS, getDepartures } = window.MolofyDepartures;
+    const { STATUS, getDepartures, getDeparture, saveDeparture, refreshStatus } = window.MolofyDepartures;
     const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
 
     const PAGE_SIZE = 10;
     let activeBoatId = BOATS[0].id;
     let viewMode = 'calendar';
-    let experienceFilter = '';
+    let experienceFilter = BOATS[0].experiences[0] || '';
     let searchQuery = '';
     let calendarMonth = new Date(2026, 11, 1);
     let selectedDate = '2026-12-13';
     let listPage = 1;
+    /* Open accordion panel in day modal: { id, action } or null. */
+    let activePanel = null;
 
     const dayFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
     const monthFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+
+    const modal = document.getElementById('day-departure-modal');
+    const modalTitle = document.getElementById('day-departure-modal-title');
+    const modalSubtitle = document.getElementById('day-departure-modal-subtitle');
+    const modalBody = document.getElementById('day-departure-modal-body');
 
     function activeBoat() {
         return BOATS.find((boat) => boat.id === activeBoatId);
@@ -62,32 +69,183 @@
     function fillExperienceFilter() {
         const boat = activeBoat();
         const select = document.getElementById('filter-experience');
-        const options = boat.experiences.map((id) =>
-            `<option value="${id}"${experienceFilter === id ? ' selected' : ''}>${escapeHtml(EXPERIENCES[id].name)}</option>`).join('');
-        select.innerHTML = `<option value="">Alle Erlebnisse auf diesem Boot</option>${options}`;
-        if (experienceFilter && !boat.experiences.includes(experienceFilter)) {
-            experienceFilter = '';
-            select.value = '';
+        if (!boat.experiences.includes(experienceFilter)) {
+            experienceFilter = boat.experiences[0] || '';
         }
+        select.innerHTML = boat.experiences.map((id) =>
+            `<option value="${id}"${experienceFilter === id ? ' selected' : ''}>${escapeHtml(EXPERIENCES[id].name)}</option>`
+        ).join('');
+        select.value = experienceFilter;
     }
 
     function dayMeta(dateIso) {
         const items = filteredDepartures().filter((item) => item.date === dateIso);
-        if (!items.length) return { status: null, text: '', remaining: 0 };
+        if (!items.length) return { status: null, text: '', remaining: 0, onlineLimit: 0 };
+        const onlineLimit = items.reduce((sum, item) => sum + item.onlineLimit, 0);
         if (items.every((item) => item.status === 'closed')) {
-            return { status: 'closed', text: 'Geschlossen', remaining: 0 };
+            return { status: 'closed', text: 'Geschlossen', remaining: 0, onlineLimit };
         }
         const open = items.filter((item) => item.status !== 'closed');
         const remaining = open.reduce((sum, item) => sum + item.remaining, 0);
-        if (remaining === 0) return { status: 'full', text: '0 frei', remaining: 0 };
+        if (remaining === 0) return { status: 'full', text: '0 frei', remaining: 0, onlineLimit };
         if (open.some((item) => item.status === 'limited') || remaining <= 3) {
-            return { status: 'few', text: `${remaining} frei`, remaining };
+            return { status: 'few', text: `${remaining} frei`, remaining, onlineLimit };
         }
-        return { status: 'available', text: `${remaining} frei`, remaining };
+        return { status: 'available', text: `${remaining} frei`, remaining, onlineLimit };
     }
 
     function toIso(date) {
         return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function openModal() {
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        activePanel = null;
+    }
+
+    function isPanelOpen(itemId, action) {
+        return activePanel?.id === itemId && activePanel?.action === action;
+    }
+
+    function actionPanelHtml(item, action) {
+        if (action === 'adjust') {
+            const min = item.sold + item.held;
+            const max = item.boatCapacity;
+            return `
+                <div class="action-panel-body">
+                    <p class="text-muted">Die Verfügbarkeit beginnt beim Online-Platzlimit des Erlebnisses (${item.onlineLimit}). Sie dürfen nicht unter verkaufte oder reservierte Plätze (${min}) fallen oder die Bootskapazität (${max}) überschreiten.</p>
+                    <div class="form-field mb-0">
+                        <label class="form-label" for="adjust-seats-${escapeHtml(item.id)}">Zugewiesene Plätze *</label>
+                        <input type="number" class="form-control" id="adjust-seats-${escapeHtml(item.id)}"
+                            min="${min}" max="${max}" value="${item.allocated}">
+                    </div>
+                </div>
+                <div class="action-panel-footer">
+                    <button type="button" class="btn btn-light" data-panel-action="cancel" data-id="${escapeHtml(item.id)}">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" data-panel-action="save-adjust" data-id="${escapeHtml(item.id)}">Zuweisung speichern</button>
+                </div>`;
+        }
+
+        if (action === 'close') {
+            if (item.status === 'closed') {
+                return `
+                    <div class="action-panel-body">
+                        <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
+                    </div>
+                    <div class="action-panel-footer">
+                        <button type="button" class="btn btn-light" data-panel-action="cancel" data-id="${escapeHtml(item.id)}">Abbrechen</button>
+                        <button type="button" class="btn btn-primary" data-panel-action="confirm-reopen" data-id="${escapeHtml(item.id)}">Abfahrt wieder öffnen</button>
+                    </div>`;
+            }
+            return `
+                <div class="action-panel-body">
+                    ${item.sold > 0 ? `
+                        <div class="alert alert-warning close-refund-alert">
+                            ${icon('info')}
+                            <div>
+                                <strong>Diese Abfahrt hat ${item.sold} bestätigte Buchungsplatz${item.sold === 1 ? '' : 'e'}.</strong>
+                                <div>Beim Schließen kann der Administrator betroffene Buchungen in einem Schritt stornieren und erstatten.</div>
+                            </div>
+                        </div>
+                        <label class="form-field close-refund-option">
+                            <input type="checkbox" id="close-refund-${escapeHtml(item.id)}" checked>
+                            <span>Betroffene Buchungen beim Schließen dieser Abfahrt stornieren und erstatten</span>
+                        </label>
+                        <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
+                        <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
+                </div>
+                <div class="action-panel-footer">
+                    <button type="button" class="btn btn-light" data-panel-action="cancel" data-id="${escapeHtml(item.id)}">Abbrechen</button>
+                    <button type="button" class="btn btn-danger" data-panel-action="confirm-close" data-id="${escapeHtml(item.id)}">Abfahrt schließen</button>
+                </div>`;
+        }
+
+        return '';
+    }
+
+    function departureBlockHtml(item) {
+        const isClosed = item.status === 'closed';
+        const actions = [
+            { id: 'adjust', label: 'Verfügbare Plätze anpassen', icon: 'equalizer', disabled: isClosed },
+            {
+                id: 'close',
+                label: isClosed ? 'Abfahrt wieder öffnen' : 'Abfahrt schließen',
+                icon: isClosed ? 'check' : 'calendar-close',
+                danger: !isClosed
+            }
+        ];
+
+        return `
+            <article class="day-departure-block" data-departure-id="${escapeHtml(item.id)}">
+                <div class="day-departure-block-head">
+                    <div>
+                        <strong>${escapeHtml(item.experienceName)}</strong>
+                        <div class="text-muted">${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)} · ${escapeHtml(item.boatName)}</div>
+                    </div>
+                    ${badge(item.status)}
+                </div>
+                <dl class="day-departure-rows">
+                    <div><dt>Online-Platzlimit</dt><dd>${item.onlineLimit}</dd></div>
+                    <div><dt>Zugewiesene Plätze</dt><dd>${item.allocated}</dd></div>
+                    <div><dt>Verkaufte Plätze</dt><dd>${item.sold}</dd></div>
+                    <div><dt>Verbleibende Plätze</dt><dd>${item.remaining}</dd></div>
+                </dl>
+                <ul class="action-list">
+                    ${actions.map((action) => {
+                        const open = isPanelOpen(item.id, action.id);
+                        return `
+                        <li class="action-item${action.danger ? ' is-danger' : ''}${open ? ' is-open' : ''}${action.disabled ? ' is-disabled' : ''}" data-panel="${action.id}">
+                            <button type="button" class="action-toggle${action.danger ? ' is-danger' : ''}"
+                                data-toggle-panel="${action.id}" data-id="${escapeHtml(item.id)}"
+                                aria-expanded="${open}"${action.disabled ? ' disabled' : ''}>
+                                <span class="action-icon">${icon(action.icon)}</span>
+                                <span class="action-label">${escapeHtml(action.label)}</span>
+                                <span class="action-chevron">${icon('arrow-down')}</span>
+                            </button>
+                            <div class="action-panel">${open ? actionPanelHtml(item, action.id) : ''}</div>
+                        </li>`;
+                    }).join('')}
+                </ul>
+            </article>`;
+    }
+
+    function renderModalFooter(items) {
+        const footer = document.getElementById('day-departure-modal-footer');
+        const detailsId = items.length === 1 ? items[0].id : (activePanel?.id || items[0]?.id || '');
+        const detailsPrimary = detailsId
+            ? `<a class="btn btn-primary" href="${detailsHref(detailsId)}">${icon('eye')}<span>Details anzeigen</span></a>`
+            : '';
+        footer.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Schließen</button>
+            ${detailsPrimary}`;
+    }
+
+    function openDayModal(dateIso) {
+        const items = filteredDepartures()
+            .filter((item) => item.date === dateIso)
+            .sort((a, b) => a.time.localeCompare(b.time));
+
+        modalTitle.textContent = 'Abfahrten';
+        modalSubtitle.textContent = `${dayFmt.format(new Date(`${dateIso}T00:00:00`))} · ${activeBoat().boatName}`;
+
+        if (!items.length) {
+            modalBody.innerHTML = '<p class="text-muted mb-0">Keine Abfahrten für dieses Boot am ausgewählten Datum.</p>';
+        } else {
+            modalBody.innerHTML = items.map(departureBlockHtml).join('');
+        }
+        renderModalFooter(items);
+        openModal();
+    }
+
+    function refreshOpenModal() {
+        if (modal.hidden) return;
+        openDayModal(selectedDate);
     }
 
     function renderCalendar() {
@@ -106,12 +264,15 @@
             const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
             const iso = toIso(date);
             const inMonth = date.getMonth() === month;
-            const meta = inMonth ? dayMeta(iso) : { status: null, text: '' };
+            const meta = inMonth ? dayMeta(iso) : { status: null, text: '', onlineLimit: 0 };
             const isSelected = selectedDate === iso;
             const isToday = iso === todayIso;
             const disabled = !inMonth || !meta.status;
             const eventHtml = meta.status
-                ? `<span class="cal-event is-${meta.status}">${escapeHtml(meta.text)}</span>`
+                ? `${meta.onlineLimit
+                    ? `<span class="cal-event is-limit">Limit ${meta.onlineLimit}</span>`
+                    : ''}
+                   <span class="cal-event is-${meta.status}">${escapeHtml(meta.text)}</span>`
                 : '';
 
             cells += `
@@ -119,7 +280,7 @@
                     class="cal-day${!inMonth ? ' is-other' : ''}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}"
                     data-date="${iso}" ${disabled ? 'disabled' : ''}
                     aria-pressed="${isSelected}"
-                    aria-label="${dayFmt.format(date)}${meta.text ? `, ${meta.text}` : ''}">
+                    aria-label="${dayFmt.format(date)}${meta.onlineLimit ? `, Online-Platzlimit ${meta.onlineLimit}` : ''}${meta.text ? `, ${meta.text}` : ''}">
                     <span class="cal-day-top"><span class="cal-num">${date.getDate()}</span></span>
                     <span class="cal-events">${eventHtml}</span>
                 </button>`;
@@ -148,37 +309,6 @@
                 <li><span class="dot dot--full"></span>Ausverkauft</li>
                 <li><span class="dot dot--closed"></span>Geschlossen</li>
             </ul>`;
-        renderDayDepartures();
-    }
-
-    function renderDayDepartures() {
-        const items = filteredDepartures()
-            .filter((item) => item.date === selectedDate)
-            .sort((a, b) => a.time.localeCompare(b.time));
-        document.getElementById('day-departures-title').textContent =
-            `Abfahrten · ${dayFmt.format(new Date(`${selectedDate}T00:00:00`))}`;
-        const host = document.getElementById('day-departures');
-        if (!items.length) {
-            host.innerHTML = '<p class="text-muted mb-0">Keine Abfahrten für dieses Boot am ausgewählten Datum.</p>';
-            return;
-        }
-        host.innerHTML = `
-            <div class="departure-day-list">
-                ${items.map((item) => `
-                    <article class="departure-day-card">
-                        <div>
-                            <strong>${escapeHtml(item.experienceName)}</strong>
-                            <div class="text-muted">${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)} · ${escapeHtml(item.boatName)}</div>
-                        </div>
-                        <div class="departure-day-stats">
-                            <span>${item.remaining} verbleibend</span>
-                            ${badge(item.status)}
-                        </div>
-                        <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="Abfahrtsdetails anzeigen">
-                            ${icon('eye')}
-                        </a>
-                    </article>`).join('')}
-            </div>`;
     }
 
     function renderListPagination(total, totalPages, start) {
@@ -272,7 +402,9 @@
             const tab = event.target.closest('[data-boat]');
             if (!tab) return;
             activeBoatId = tab.dataset.boat;
+            experienceFilter = activeBoat().experiences[0] || '';
             listPage = 1;
+            closeModal();
             render();
         });
 
@@ -280,6 +412,7 @@
             experienceFilter = event.target.value;
             listPage = 1;
             render();
+            if (!modal.hidden) refreshOpenModal();
         });
 
         document.getElementById('departure-search').addEventListener('input', (event) => {
@@ -291,6 +424,7 @@
         document.getElementById('view-calendar').addEventListener('click', () => setView('calendar'));
         document.getElementById('view-list').addEventListener('click', () => {
             listPage = 1;
+            closeModal();
             setView('list');
         });
 
@@ -318,7 +452,94 @@
             const day = event.target.closest('[data-date]');
             if (!day || day.disabled) return;
             selectedDate = day.dataset.date;
+            activePanel = null;
             renderCalendar();
+            openDayModal(selectedDate);
+        });
+
+        modal.addEventListener('click', (event) => {
+            if (event.target.closest('[data-modal-close]')) {
+                closeModal();
+                return;
+            }
+
+            const toggle = event.target.closest('[data-toggle-panel]');
+            if (toggle && !toggle.disabled) {
+                const id = toggle.dataset.id;
+                const action = toggle.dataset.togglePanel;
+                activePanel = isPanelOpen(id, action) ? null : { id, action };
+                refreshOpenModal();
+                return;
+            }
+
+            const panelBtn = event.target.closest('[data-panel-action]');
+            if (!panelBtn) return;
+
+            const action = panelBtn.dataset.panelAction;
+            const id = panelBtn.dataset.id;
+
+            if (action === 'cancel') {
+                activePanel = null;
+                refreshOpenModal();
+                return;
+            }
+
+            if (action === 'save-adjust') {
+                const item = getDeparture(id);
+                if (!item) return;
+                const input = document.getElementById(`adjust-seats-${id}`);
+                const value = Number(input?.value);
+                const min = item.sold + item.held;
+                const max = item.boatCapacity;
+                if (!Number.isInteger(value) || value < min || value > max) {
+                    showToast(`Zuweisung muss zwischen ${min} und ${max} liegen.`);
+                    input?.focus();
+                    return;
+                }
+                item.allocated = value;
+                refreshStatus(item);
+                saveDeparture(item);
+                activePanel = null;
+                showToast('Platzzuweisung gespeichert.');
+                renderCalendar();
+                refreshOpenModal();
+                return;
+            }
+
+            if (action === 'confirm-close') {
+                const item = getDeparture(id);
+                if (!item) return;
+                const refund = document.getElementById(`close-refund-${id}`);
+                const withRefund = Boolean(refund?.checked);
+                item.status = 'closed';
+                item.remaining = 0;
+                item.closedWithBulkRefund = withRefund;
+                saveDeparture(item);
+                activePanel = null;
+                showToast(withRefund
+                    ? 'Abfahrt geschlossen. Betroffene Buchungen zur Stornierung und Erstattung markiert.'
+                    : 'Abfahrt geschlossen. Nutzen Sie „Erstatten“ in den Details, wenn Sie bereit sind.');
+                renderCalendar();
+                refreshOpenModal();
+                return;
+            }
+
+            if (action === 'confirm-reopen') {
+                const item = getDeparture(id);
+                if (!item) return;
+                item.status = 'available';
+                item.closedWithBulkRefund = false;
+                refreshStatus(item);
+                saveDeparture(item);
+                activePanel = null;
+                showToast('Abfahrt wieder geöffnet.');
+                renderCalendar();
+                refreshOpenModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.hidden) closeModal();
         });
     }
 

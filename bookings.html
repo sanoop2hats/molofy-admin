@@ -51,12 +51,12 @@
     <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
-    <link rel="stylesheet" href="css/bookings.css?v=16">
+    <link rel="stylesheet" href="css/bookings.css?v=21">
     <link rel="stylesheet" href="css/responsive.css?v=13">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=8" defer></script>
-    <script src="js/bookings.js?v=10" defer></script>
+    <script src="js/bookings.js?v=23" defer></script>
     <script src="js/main.js?v=2" defer></script>
 </head>
 
@@ -137,7 +137,8 @@
                 aria-label="Seitenleiste anheften oder lösen">
                 <span class="btn-on-hover-icon"></span>
             </button>
-            <button type="button" class="button-close-offcanvas" data-action="close-sidenav" aria-label="Seitenleiste schließen">
+            <button type="button" class="button-close-offcanvas" data-action="close-sidenav"
+                aria-label="Seitenleiste schließen">
                 <svg class="icon">
                     <use href="#ri-menu"></use>
                 </svg>
@@ -228,16 +229,8 @@
                         <form id="booking-filters" autocomplete="off">
                             <div class="filter-grid">
                                 <div class="form-field">
-                                    <label class="form-label" for="filter-experience">Erlebnis</label>
-                                    <select class="form-control" id="filter-experience" name="experience">
-                                        <option value="">Alle</option>
-                                    </select>
-                                </div>
-                                <div class="form-field">
                                     <label class="form-label" for="filter-departure">Abfahrtsdatum</label>
-                                    <select class="form-control" id="filter-departure" name="departure">
-                                        <option value="">Alle</option>
-                                    </select>
+                                    <input type="date" class="form-control" id="filter-departure" name="departure">
                                 </div>
                                 <div class="form-field">
                                     <label class="form-label" for="filter-operator">Betreiber / Anbieter</label>
@@ -251,22 +244,11 @@
                                         <option value="">Alle</option>
                                     </select>
                                 </div>
-                                <div class="form-field">
-                                    <label class="form-label" for="filter-payment-status">Zahlungsstatus</label>
-                                    <select class="form-control" id="filter-payment-status" name="paymentStatus">
-                                        <option value="">Alle</option>
-                                    </select>
-                                </div>
-                                <div class="form-field">
-                                    <label class="form-label" for="filter-boarding-status">Einstiegsstatus</label>
-                                    <select class="form-control" id="filter-boarding-status" name="boardingStatus">
-                                        <option value="">Alle</option>
-                                    </select>
-                                </div>
                             </div>
 
                             <div class="filter-actions">
-                                <button type="button" class="btn btn-link" id="reset-filters">Filter zurücksetzen</button>
+                                <button type="button" class="btn btn-link" id="reset-filters">Filter
+                                    zurücksetzen</button>
                                 <button type="submit" class="btn btn-primary">Filter anwenden</button>
                             </div>
                         </form>
@@ -279,29 +261,36 @@
                             <h4 class="card-title" id="booking-table-title">Buchungsliste</h4>
                             <span class="text-muted" id="booking-table-caption"></span>
                         </div>
-                        <div class="form-field table-search mb-0">
-                            <label class="visually-hidden" for="booking-search">Buchungen suchen</label>
-                            <input type="search" class="form-control" id="booking-search" name="q"
-                                form="booking-filters" placeholder="Buchung suchen" autocomplete="off">
+                        <div class="bookings-list-tools">
+                            <div class="form-field mb-0">
+                                <label class="visually-hidden" for="booking-sort">Sortierung</label>
+                                <select class="form-control" id="booking-sort" name="sort">
+                                    <option value="">Standard</option>
+                                    <option value="fewest-bookings">Wenigste Buchungen</option>
+                                    <option value="most-bookings">Meiste Buchungen</option>
+                                    <option value="most-cancellations">Meiste Stornierungen</option>
+                                </select>
+                            </div>
+                            <div class="form-field table-search mb-0">
+                                <label class="visually-hidden" for="booking-search">Buchungen suchen</label>
+                                <input type="search" class="form-control" id="booking-search" name="q"
+                                    form="booking-filters" placeholder="Buchung suchen" autocomplete="off">
+                            </div>
                         </div>
                     </div>
                     <div class="table-responsive bookings-list-table">
                         <table class="table">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="is-sticky-col">Buchungsreferenz</th>
-                                    <th scope="col">Erlebnis</th>
-                                    <th scope="col">Gastname</th>
-                                    <th scope="col">Datum und Abfahrtszeit</th>
-                                    <th scope="col">Betreiber / Anbieter</th>
-                                    <th scope="col" class="text-end">Gäste</th>
-                                    <th scope="col" class="text-end">Gesamtbuchungsbetrag</th>
-                                    <th scope="col" class="text-end">Anzahlung bezahlt</th>
-                                    <th scope="col" class="text-end">Restbetrag fällig</th>
-                                    <th scope="col">Buchungsstatus</th>
-                                    <th scope="col">Zahlungsstatus</th>
-                                    <th scope="col">Einstiegsstatus</th>
-                                    <th scope="col">Anzeigen</th>
+                                    <th scope="col" class="is-sticky-col">Referenz</th>
+                                    <th scope="col">Gast</th>
+                                    <th scope="col">Abfahrt</th>
+                                    <th scope="col">Betreiber</th>
+                                    <th scope="col" class="text-end is-narrow-col">Gäste</th>
+                                    <th scope="col" class="text-end is-money-col">Gesamtbetrag</th>
+                                    <th scope="col" class="text-end is-money-col">Anzahlung</th>
+                                    <th scope="col">Buchung</th>
+                                    <th scope="col" class="text-end is-narrow-col">Anzeigen</th>
                                 </tr>
                             </thead>
                             <tbody id="bookings-list-body"></tbody>
