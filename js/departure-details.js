@@ -200,6 +200,11 @@
                 return `
                     <div class="action-panel-body">
                         <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
+                        <div class="form-field mb-0" style="margin-top:12px;">
+                            <label class="form-label" for="close-internal-note">Interne Notiz</label>
+                            <textarea class="form-control" id="close-internal-note" rows="4"
+                                placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+                        </div>
                     </div>
                     <div class="action-panel-footer">
                         <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
@@ -222,6 +227,11 @@
                         </label>
                         <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
                         <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
+                    <div class="form-field mb-0" style="margin-top:12px;">
+                        <label class="form-label" for="close-internal-note">Interne Notiz</label>
+                        <textarea class="form-control" id="close-internal-note" rows="4"
+                            placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+                    </div>
                 </div>
                 <div class="action-panel-footer">
                     <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
@@ -338,6 +348,8 @@
                             </div>
                         </article>
                     </div>
+
+                    ${item.note ? `<div class="alert alert-info close-refund-alert">${icon('info')}<div><strong>Interne Notiz</strong><div>${escapeHtml(item.note)}</div></div></div>` : ''}
 
                     <section class="departure-actions">
                         <h5 class="section-title">Abfahrtsaktionen</h5>
@@ -591,6 +603,7 @@
             }
 
             if (action === 'confirm-reopen') {
+                item.note = document.getElementById('close-internal-note')?.value.trim() || item.note || '';
                 item.status = 'available';
                 item.closedWithBulkRefund = false;
                 refreshStatus(item);
@@ -604,6 +617,7 @@
             if (action === 'confirm-close') {
                 const refund = document.getElementById('close-refund');
                 const withRefund = Boolean(refund && refund.checked);
+                item.note = document.getElementById('close-internal-note')?.value.trim() || item.note || '';
                 item.status = 'closed';
                 item.closedWithBulkRefund = withRefund;
                 saveDeparture(item);

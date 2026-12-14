@@ -74,7 +74,8 @@
                         held,
                         remaining,
                         checkedIn,
-                        status
+                        status,
+                        note: ''
                     });
                 });
             }
@@ -117,7 +118,8 @@
             checkedIn: item.checkedIn,
             held: item.held,
             sold: item.sold,
-            closedWithBulkRefund: Boolean(item.closedWithBulkRefund)
+            closedWithBulkRefund: Boolean(item.closedWithBulkRefund),
+            note: item.note || ''
         };
         writeOverrides(overrides);
         return item;

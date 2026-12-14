@@ -823,6 +823,11 @@ body.modal-open {
     background-color: color-mix(in srgb, #c47b1a 14%, transparent);
 }
 
+.alert-info {
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
 .close-refund-alert {
     margin: 0 0 1rem;
 }

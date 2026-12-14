@@ -137,6 +137,11 @@
                 return `
                     <div class="action-panel-body">
                         <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
+                        <div class="form-field mb-0" style="margin-top:12px;">
+                            <label class="form-label" for="close-internal-note-${escapeHtml(item.id)}">Interne Notiz</label>
+                            <textarea class="form-control" id="close-internal-note-${escapeHtml(item.id)}" rows="4"
+                                placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+                        </div>
                     </div>
                     <div class="action-panel-footer">
                         <button type="button" class="btn btn-light" data-panel-action="cancel" data-id="${escapeHtml(item.id)}">Abbrechen</button>
@@ -159,6 +164,11 @@
                         </label>
                         <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
                         <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
+                    <div class="form-field mb-0" style="margin-top:12px;">
+                        <label class="form-label" for="close-internal-note-${escapeHtml(item.id)}">Interne Notiz</label>
+                        <textarea class="form-control" id="close-internal-note-${escapeHtml(item.id)}" rows="4"
+                            placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+                    </div>
                 </div>
                 <div class="action-panel-footer">
                     <button type="button" class="btn btn-light" data-panel-action="cancel" data-id="${escapeHtml(item.id)}">Abbrechen</button>
@@ -196,6 +206,7 @@
                     <div><dt>Verkaufte Plätze</dt><dd>${item.sold}</dd></div>
                     <div><dt>Verbleibende Plätze</dt><dd>${item.remaining}</dd></div>
                 </dl>
+                ${item.note ? `<div class="alert alert-info close-refund-alert">${icon('info')}<div><strong>Interne Notiz</strong><div>${escapeHtml(item.note)}</div></div></div>` : ''}
                 <ul class="action-list">
                     ${actions.map((action) => {
                         const open = isPanelOpen(item.id, action.id);
@@ -511,6 +522,7 @@
                 if (!item) return;
                 const refund = document.getElementById(`close-refund-${id}`);
                 const withRefund = Boolean(refund?.checked);
+                item.note = document.getElementById(`close-internal-note-${id}`)?.value.trim() || item.note || '';
                 item.status = 'closed';
                 item.remaining = 0;
                 item.closedWithBulkRefund = withRefund;
@@ -527,6 +539,7 @@
             if (action === 'confirm-reopen') {
                 const item = getDeparture(id);
                 if (!item) return;
+                item.note = document.getElementById(`close-internal-note-${id}`)?.value.trim() || item.note || '';
                 item.status = 'available';
                 item.closedWithBulkRefund = false;
                 refreshStatus(item);

@@ -714,6 +714,11 @@
                     <label class="form-label" for="cancel-reason">Begründung der Stornierung *</label>
                     <textarea class="form-control" id="cancel-reason" rows="3" required placeholder="Grund für die Stornierung eingeben …"></textarea>
                 </div>
+                <div class="form-field">
+                    <label class="form-label" for="cancel-internal-note">Interne Notiz</label>
+                    <textarea class="form-control" id="cancel-internal-note" rows="3"
+                        placeholder="Nur für Administratoren sichtbar">${escapeHtml(booking.note || '')}</textarea>
+                </div>
                 ${cancellationImpactHtml(booking.guests, { allTickets: true })}`;
             const refundType = document.getElementById('refund-type');
             const amountField = document.getElementById('refund-amount-field');
@@ -755,6 +760,11 @@
             <div class="form-field" style="margin-top:12px;">
                 <label class="form-label" for="cancel-reason">Begründung der Stornierung *</label>
                 <textarea class="form-control" id="cancel-reason" rows="3" required placeholder="Grund für die Stornierung eingeben …"></textarea>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="cancel-internal-note">Interne Notiz</label>
+                <textarea class="form-control" id="cancel-internal-note" rows="3"
+                    placeholder="Nur für Administratoren sichtbar">${escapeHtml(booking.note || '')}</textarea>
             </div>
             <div id="partial-impact-host"></div>`;
         ['cancel-adults', 'cancel-children'].forEach((id) => {
@@ -957,6 +967,8 @@
                 const amount = refundType === 'full' ? booking.deposit
                     : refundType === 'partial' ? Number(document.getElementById('refund-amount').value)
                         : 0;
+                const cancelNote = document.getElementById('cancel-internal-note')?.value.trim();
+                if (cancelNote) booking.note = cancelNote;
                 booking.bookingStatus = 'cancelled';
                 booking.boardingStatus = null;
                 booking.checkedInAt = null;
@@ -991,6 +1003,8 @@
             const depositRemaining = Math.round(booking.total * DEPOSIT_RATE);
             const free = panelBody().querySelector('input[name=freePeriod]:checked').value === 'yes';
             const refund = free ? booking.deposit - depositRemaining : 0;
+            const cancelNote = document.getElementById('cancel-internal-note')?.value.trim();
+            if (cancelNote) booking.note = cancelNote;
             booking.deposit = depositRemaining;
             booking.balance = booking.total - booking.deposit;
             if (refund > 0) booking.paymentStatus = 'partially-refunded';
