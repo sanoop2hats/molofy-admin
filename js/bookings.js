@@ -76,7 +76,7 @@
     const sortSelect = document.getElementById('booking-sort');
     const PAGE_SIZE = 10;
     let currentPage = 1;
-    /* KPI shortcut filter — independent of form dropdowns; null until a metric is clicked. */
+    /* KPI shortcut filter — null until a metric is clicked; syncs Buchungsstatus when set. */
     let kpiFilter = null;
     let applied = readFilters();
     function readFilters() {
@@ -323,6 +323,8 @@
             bookingStatus: bookingStatus || '',
             boardingStatus: boardingStatus || ''
         };
+        form.elements.bookingStatus.value = kpiFilter.bookingStatus;
+        applied = readFilters();
         currentPage = 1;
         render();
         scrollToBookingTable();

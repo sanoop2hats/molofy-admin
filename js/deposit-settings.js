@@ -27,7 +27,6 @@
     ]));
 
     const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-    const moneyInr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
     const stampFmt = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
@@ -64,7 +63,7 @@
         if (!hint) return;
         hint.textContent = currentType() === 'percentage'
             ? `Mindestens ${PERCENT_MIN} %, höchstens ${PERCENT_MAX} %.`
-            : `Mindestens ${FIXED_MIN} ₹.`;
+            : `Mindestens ${FIXED_MIN} €.`;
     }
 
     function updateValueConstraints({ resetDefault = false } = {}) {
@@ -105,7 +104,7 @@
     }
 
     function updateSuffix() {
-        valueSuffix.textContent = currentType() === 'percentage' ? '%' : '₹';
+        valueSuffix.textContent = currentType() === 'percentage' ? '%' : '€';
         valueInput.setAttribute('aria-describedby', 'deposit-value-suffix');
     }
 
@@ -127,8 +126,8 @@
         previewHost.hidden = false;
         if (type === 'fixed') {
             previewHost.innerHTML = `
-                <div class="deposit-preview-item"><span>Feste Anzahlung pro Platz</span><strong>${deposit === null ? '—' : moneyInr.format(deposit)}</strong></div>
-                <div class="deposit-preview-item"><span>Minimum</span><strong>${moneyInr.format(FIXED_MIN)}</strong></div>`;
+                <div class="deposit-preview-item"><span>Feste Anzahlung pro Platz</span><strong>${deposit === null ? '—' : money.format(deposit)}</strong></div>
+                <div class="deposit-preview-item"><span>Minimum</span><strong>${money.format(FIXED_MIN)}</strong></div>`;
             return;
         }
         if (deposit === null) {
@@ -177,7 +176,7 @@
                 return false;
             }
         } else if (!Number.isInteger(value) || value < FIXED_MIN) {
-            showToast(`Feste Anzahlung muss mindestens ${FIXED_MIN} ₹ betragen.`);
+            showToast(`Feste Anzahlung muss mindestens ${FIXED_MIN} € betragen.`);
             valueInput.focus();
             return false;
         }
