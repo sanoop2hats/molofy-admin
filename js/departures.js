@@ -80,18 +80,18 @@
 
     function dayMeta(dateIso) {
         const items = filteredDepartures().filter((item) => item.date === dateIso);
-        if (!items.length) return { status: null, text: '', remaining: 0, onlineLimit: 0 };
-        const onlineLimit = items.reduce((sum, item) => sum + item.onlineLimit, 0);
+        if (!items.length) return { status: null, text: '', remaining: 0, allocated: 0 };
+        const allocated = items.reduce((sum, item) => sum + item.allocated, 0);
         if (items.every((item) => item.status === 'closed')) {
-            return { status: 'closed', text: 'Geschlossen', remaining: 0, onlineLimit };
+            return { status: 'closed', text: 'Geschlossen', remaining: 0, allocated };
         }
         const open = items.filter((item) => item.status !== 'closed');
         const remaining = open.reduce((sum, item) => sum + item.remaining, 0);
-        if (remaining === 0) return { status: 'full', text: '0 frei', remaining: 0, onlineLimit };
+        if (remaining === 0) return { status: 'full', text: '0 frei', remaining: 0, allocated };
         if (open.some((item) => item.status === 'limited') || remaining <= 3) {
-            return { status: 'few', text: `${remaining} frei`, remaining, onlineLimit };
+            return { status: 'few', text: `${remaining} frei`, remaining, allocated };
         }
-        return { status: 'available', text: `${remaining} frei`, remaining, onlineLimit };
+        return { status: 'available', text: `${remaining} frei`, remaining, allocated };
     }
 
     function toIso(date) {
@@ -264,13 +264,13 @@
             const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
             const iso = toIso(date);
             const inMonth = date.getMonth() === month;
-            const meta = inMonth ? dayMeta(iso) : { status: null, text: '', onlineLimit: 0 };
+            const meta = inMonth ? dayMeta(iso) : { status: null, text: '', allocated: 0 };
             const isSelected = selectedDate === iso;
             const isToday = iso === todayIso;
             const disabled = !inMonth || !meta.status;
             const eventHtml = meta.status
-                ? `${meta.onlineLimit
-                    ? `<span class="cal-event is-limit">Limit ${meta.onlineLimit}</span>`
+                ? `${meta.allocated
+                    ? `<span class="cal-event is-limit">${meta.allocated} zugewiesen</span>`
                     : ''}
                    <span class="cal-event is-${meta.status}">${escapeHtml(meta.text)}</span>`
                 : '';
@@ -280,7 +280,7 @@
                     class="cal-day${!inMonth ? ' is-other' : ''}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}"
                     data-date="${iso}" ${disabled ? 'disabled' : ''}
                     aria-pressed="${isSelected}"
-                    aria-label="${dayFmt.format(date)}${meta.onlineLimit ? `, Online-Platzlimit ${meta.onlineLimit}` : ''}${meta.text ? `, ${meta.text}` : ''}">
+                    aria-label="${dayFmt.format(date)}${meta.allocated ? `, ${meta.allocated} zugewiesen` : ''}${meta.text ? `, ${meta.text}` : ''}">
                     <span class="cal-day-top"><span class="cal-num">${date.getDate()}</span></span>
                     <span class="cal-events">${eventHtml}</span>
                 </button>`;
