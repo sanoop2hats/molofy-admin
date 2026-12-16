@@ -14,27 +14,33 @@
 
 .provider-list {
     display: grid;
-    gap:32px;
+    gap: 32px;
 }
 
 .provider-card {
-    padding: 1.15rem 1.25rem 1.2rem;
-    background: var(--surface-bg);
-    border: 1px solid var(--card-border-color);
-    border-radius: var(--radius);
-    box-shadow: var(--box-shadow);
+    display: grid;
+    gap: 16px;
+}
+
+.provider-card + .provider-card {
+    padding-top: 28px;
+    border-top: 1px dashed var(--border-color);
 }
 
 .provider-card-head {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 14px;
 }
 
 .provider-card-copy {
     min-width: 0;
     flex: 1 1 auto;
+}
+
+.provider-card-head .btn-icon {
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .provider-card-copy h3 {
@@ -50,37 +56,16 @@
     font-size: 13.5px;
 }
 
-.provider-fleet-block {
-    margin: 0 0 14px;
-}
-
-.provider-fleet-block.is-modal {
-    margin: 18px 0 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-color);
-}
-
-.provider-fleet-title,
-.provider-fleet-block .section-title {
-    margin: 0 0 10px;
-    font-size: 13px;
-    font-weight: var(--font-weight-semibold);
-    color: var(--heading-color);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
 .provider-fleet {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .provider-boat {
-    padding: 0.75rem 0.85rem;
-    /* background: color-mix(in srgb, var(--tertiary-bg) 55%, #fff); */
+    padding: 1rem 1.1rem 1.15rem;
     border: 1px solid var(--card-border-color);
     border-radius: var(--radius);
 }
@@ -89,7 +74,7 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 14px;
 }
 
 .provider-boat-head .btn-icon {
@@ -114,29 +99,14 @@
     font-size: 12.5px;
 }
 
-.provider-experience-list {
-    display: grid;
-    gap: 6px;
-    margin: 0;
-    padding: 0 0 0 2.85rem;
-    list-style: none;
-}
-
-.provider-experience-list li {
-    display: grid;
-    gap: 4px;
-    padding: 8px 10px;
-    background: var(--surface-bg);
-    border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
-    border-radius: calc(var(--radius) - 2px);
-}
-
-.provider-experience-main {
+.provider-experience {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: 6px 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
 }
 
 .provider-experience-name {
@@ -148,13 +118,134 @@
 .provider-experience-meta {
     color: var(--muted-color);
     font-size: 12px;
+    font-weight: var(--font-weight-normal, 400);
     font-variant-numeric: tabular-nums;
 }
 
-.provider-experience-seats {
-    color: var(--icon-accent);
-    font-size: 12px;
+.provider-prices {
+    display: grid;
+    gap: 12px;
+    margin-top: 4px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.provider-prices-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.provider-prices-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+}
+
+.provider-prices-title h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--heading-color);
+}
+
+.provider-price-table {
+    margin: 0;
+}
+
+.provider-price-table th,
+.provider-price-table td {
+    font-size: 13px;
     font-weight: var(--font-weight-medium);
+    white-space: normal;
+}
+
+.provider-price-table td {
+    font-weight: 400;
+}
+
+.provider-season {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.provider-season-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--muted-color);
+}
+
+.provider-season-dot.is-low {
+    background: var(--info);
+}
+
+.provider-season-dot.is-main {
+    background: var(--gold);
+}
+
+.provider-season-dot.is-peak {
+    background: var(--primary);
+}
+
+.provider-prices-closed,
+.provider-prices-note {
+    margin: 0;
+    color: var(--muted-color);
+    font-size: 13px;
+}
+
+.provider-scan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--radius);
+    justify-content: space-between;
+}
+
+.provider-scan-item {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.provider-scan-copy {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+
+.provider-scan-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--heading-color);
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.provider-scan-link:hover,
+.provider-scan-link:focus-visible {
+    color: var(--primary);
+}
+
+.provider-scan-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .provider-seat-help {
@@ -206,10 +297,15 @@
     color: var(--heading-color);
 }
 
-.provider-edit-grid {
+.provider-edit-grid,
+.provider-edit-grid-prices {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
+}
+
+.provider-edit-grid-prices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .provider-edit-grid .form-field {
@@ -217,8 +313,14 @@
 }
 
 @media (max-width: 640px) {
-    .provider-edit-grid {
+    .provider-edit-grid,
+    .provider-edit-grid-prices {
         grid-template-columns: 1fr;
+    }
+
+    .provider-scan > .btn {
+        flex: 1 1 100%;
+        margin-left: 0;
     }
 }
 
@@ -264,11 +366,6 @@
 .provider-cred-value.is-mono {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.08em;
-}
-
-.provider-card .btn-renew {
-    width: 100%;
-    justify-content: center;
 }
 
 .provider-meta-chips {

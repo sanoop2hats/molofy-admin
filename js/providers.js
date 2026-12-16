@@ -47,6 +47,48 @@
         };
     });
 
+    const PRICE_DRAFTS = {
+        caribbean: {
+            year: 2027,
+            published: false,
+            copiedFrom: 2026,
+            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
+            seasons: [
+                { id: 'low', name: 'Nebensaison', tone: 'low', months: 'Oktober', adult: 110, child: 90 },
+                { id: 'main', name: 'Hauptsaison', tone: 'main', months: 'Juli, September', adult: 130, child: 110 },
+                { id: 'peak', name: 'Hochsaison', tone: 'peak', months: 'August', adult: 150, child: 130 }
+            ]
+        },
+        sailing: {
+            year: 2027,
+            published: false,
+            copiedFrom: 2026,
+            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
+            seasons: [
+                { id: 'low', name: 'Nebensaison', tone: 'low', months: 'Oktober', adult: 95, child: 70 },
+                { id: 'main', name: 'Hauptsaison', tone: 'main', months: 'Juli, September', adult: 115, child: 80 },
+                { id: 'peak', name: 'Hochsaison', tone: 'peak', months: 'August', adult: 135, child: 95 }
+            ]
+        },
+        yacht: {
+            year: 2027,
+            published: false,
+            copiedFrom: 2026,
+            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
+            seasons: [
+                { id: 'low', name: 'Nebensaison', tone: 'low', months: 'Oktober', adult: 180, child: 120 },
+                { id: 'main', name: 'Hauptsaison', tone: 'main', months: 'Juli, September', adult: 210, child: 140 },
+                { id: 'peak', name: 'Hochsaison', tone: 'peak', months: 'August', adult: 240, child: 160 }
+            ]
+        }
+    };
+
+    const money = new Intl.NumberFormat('de-DE', {
+        style: 'currency',
+        currency: 'EUR',
+        maximumFractionDigits: 0
+    });
+
     let selectedId = null;
     let searchQuery = '';
     let modalMode = null;
@@ -136,6 +178,56 @@
         return hours * 60 + minutes;
     }
 
+    function priceDraft(experience) {
+        return PRICE_DRAFTS[experience.id] || null;
+    }
+
+    function renderSeasonTable(draft) {
+        return `
+            <div class="table-responsive">
+                <table class="table provider-price-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Monate</th>
+                            <th scope="col">Erwachsene (9–99)</th>
+                            <th scope="col">Kinder (2–8)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${draft.seasons.map((season) => `
+                            <tr>
+                                <td>${escapeHtml(season.months)}</td>
+                                <td>${escapeHtml(money.format(season.adult))}</td>
+                                <td>${escapeHtml(money.format(season.child))}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    function renderExperience(boat, experience) {
+        const draft = priceDraft(experience);
+        const prices = draft ? `
+            <div class="provider-prices">
+                <div class="provider-prices-head">
+                    <div class="provider-prices-title">
+                        <h4>Saisonpreise ${draft.year}</h4>
+                    </div>
+                    
+                </div>
+                ${renderSeasonTable(draft)}
+                <p class="provider-prices-closed">${escapeHtml(draft.closed)}</p>
+                <p class="provider-prices-note">Entwurf, kopiert aus ${draft.copiedFrom}. Alter in Jahren.</p>
+            </div>` : '';
+
+        return `
+            <div class="provider-experience">
+                <span class="provider-experience-name">${escapeHtml(experience.name)}</span>
+                <span class="provider-experience-meta">${escapeHtml(experience.time)}–${escapeHtml(experience.returnTime)} · Online-Limit ${seatLimitFor(experience, boat.capacity)}</span>
+            </div>
+            ${prices}`;
+    }
+
     function renderFleet(provider) {
         return `
             <ul class="provider-fleet">
@@ -152,16 +244,7 @@
                                 ${icon('pencil')}
                             </button>
                         </div>
-                        <ul class="provider-experience-list">
-                            ${boat.experiences.map((experience) => `
-                                <li>
-                                    <div class="provider-experience-main">
-                                        <span class="provider-experience-name">${escapeHtml(experience.name)}</span>
-                                        <span class="provider-experience-meta">${escapeHtml(experience.time)}–${escapeHtml(experience.returnTime)}</span>
-                                    </div>
-                                    <span class="provider-experience-seats">Online-Limit ${seatLimitFor(experience, boat.capacity)}</span>
-                                </li>`).join('')}
-                        </ul>
+                        ${boat.experiences.map((experience) => renderExperience(boat, experience)).join('')}
                     </li>`).join('')}
             </ul>`;
     }
@@ -200,37 +283,30 @@
                         ${icon('eye')}
                     </button>
                 </div>
-                <section class="provider-fleet-block" aria-label="Boote und Erlebnisse">
-                    <h4 class="provider-fleet-title">Boote &amp; Erlebnisse</h4>
-                    ${renderFleet(provider)}
-                </section>
-                <ul class="provider-cred-list">
-                    <li class="provider-cred">
-                        <span class="provider-cred-icon">${icon('link')}</span>
-                        <div class="provider-cred-body">
+                ${renderFleet(provider)}
+                <div class="provider-scan">
+                    <div class="provider-scan-item">
+                        <span class="provider-cred-icon" aria-hidden="true">${icon('link')}</span>
+                        <div class="provider-scan-copy">
                             <span class="provider-cred-label">Privater Scan-Link</span>
-                            <span class="provider-cred-value">${escapeHtml(provider.scanLink)}</span>
+                            <button type="button" class="provider-scan-link" data-action="copy">${escapeHtml(provider.scanLink)}</button>
                         </div>
-                        <button type="button" class="btn btn-light btn-icon" data-action="copy" aria-label="Privaten Scan-Link kopieren">
-                            ${icon('file-copy')}
-                        </button>
-                    </li>
-                    <li class="provider-cred">
-                        <span class="provider-cred-icon">${icon('lock')}</span>
-                        <div class="provider-cred-body">
+                    </div>
+                    <div class="provider-scan-item">
+                        <span class="provider-cred-icon" aria-hidden="true">${icon('lock')}</span>
+                        <div class="provider-scan-copy">
                             <span class="provider-cred-label">Scan-PIN</span>
-                            <span class="provider-cred-value is-mono">${maskPin(provider.scanPin, !!pinVisible[provider.id])}</span>
+                            <span class="provider-scan-pin">
+                                <span class="provider-cred-value is-mono">${maskPin(provider.scanPin, !!pinVisible[provider.id])}</span>
+                                <button type="button" class="btn btn-light btn-icon" data-action="toggle-pin"
+                                    aria-label="${pinVisible[provider.id] ? 'Scan-PIN ausblenden' : 'Scan-PIN anzeigen'}">
+                                    ${icon(pinVisible[provider.id] ? 'eye-off' : 'eye')}
+                                </button>
+                            </span>
                         </div>
-                        <button type="button" class="btn btn-light btn-icon" data-action="toggle-pin"
-                            aria-label="${pinVisible[provider.id] ? 'Scan-PIN ausblenden' : 'Scan-PIN anzeigen'}">
-                            ${icon(pinVisible[provider.id] ? 'eye-off' : 'eye')}
-                        </button>
-                    </li>
-                </ul>
-                <button type="button" class="btn btn-light btn-renew" data-action="renew">
-                    ${icon('refresh')}
-                    <span>Scan-Link und PIN erneuern</span>
-                </button>
+                    </div>
+                    <button type="button" class="btn btn-light" data-action="renew">${icon('refresh')}<span>Scan-Link und PIN erneuern</span></button>
+                </div>
             </article>`).join('');
     }
 
@@ -366,6 +442,66 @@
         });
     }
 
+    function openPrices(provider, experienceId) {
+        const match = findExperience(provider, experienceId);
+        if (!match || !priceDraft(match.experience)) {
+            showToast('Saisonpreise für dieses Erlebnis wurden nicht gefunden.');
+            return;
+        }
+
+        const draft = priceDraft(match.experience);
+        selectedId = provider.id;
+        modalMode = 'prices';
+        modalTitle.textContent = 'Preise verwalten';
+        modalSubtitle.textContent = `${match.experience.name} · ${draft.year}`;
+        modalBody.innerHTML = `
+            <p class="provider-seat-help text-muted">Entwurf für ${draft.year}, kopiert aus ${draft.copiedFrom}.</p>
+            <form id="provider-price-form" autocomplete="off">
+                ${draft.seasons.map((season) => `
+                    <fieldset class="provider-edit-experience" data-season="${escapeHtml(season.id)}">
+                        <legend>${escapeHtml(season.name)} · ${escapeHtml(season.months)}</legend>
+                        <div class="provider-edit-grid provider-edit-grid-prices">
+                            <div class="form-field">
+                                <label class="form-label" for="price-adult-${escapeHtml(season.id)}">Erwachsene (9–99)</label>
+                                <input type="number" class="form-control" id="price-adult-${escapeHtml(season.id)}"
+                                    name="adult-${escapeHtml(season.id)}" min="0" step="1" value="${season.adult}" required>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="price-child-${escapeHtml(season.id)}">Kinder (2–8)</label>
+                                <input type="number" class="form-control" id="price-child-${escapeHtml(season.id)}"
+                                    name="child-${escapeHtml(season.id)}" min="0" step="1" value="${season.child}" required>
+                            </div>
+                        </div>
+                    </fieldset>`).join('')}
+            </form>`;
+        modalFooter.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            <button type="submit" class="btn btn-primary" form="provider-price-form">Preise speichern</button>`;
+        openModal();
+
+        document.getElementById('provider-price-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const fieldsets = [...event.currentTarget.querySelectorAll('fieldset[data-season]')];
+            const next = [];
+
+            for (const fieldset of fieldsets) {
+                const season = draft.seasons.find((item) => item.id === fieldset.dataset.season);
+                const adult = Number(fieldset.querySelector('input[name^="adult-"]').value);
+                const child = Number(fieldset.querySelector('input[name^="child-"]').value);
+                if (!season || !Number.isInteger(adult) || adult < 0 || !Number.isInteger(child) || child < 0) {
+                    showToast('Geben Sie ganzzahlige Preise ab 0 € ein.');
+                    return;
+                }
+                next.push({ ...season, adult, child });
+            }
+
+            draft.seasons = next;
+            showToast(`Saisonpreise für ${match.experience.name} gespeichert.`);
+            renderList();
+            closeModal();
+        });
+    }
+
     function openRenew(provider) {
         selectedId = provider.id;
         modalMode = 'renew';
@@ -403,6 +539,7 @@
             const action = actionBtn?.dataset.action;
             if (action === 'view') openDetails(provider);
             else if (action === 'edit-boat') openBoatEdit(provider, actionBtn.dataset.boat);
+            else if (action === 'manage-prices') openPrices(provider, actionBtn.dataset.experience);
             else if (action === 'copy') copyText(provider.scanLink);
             else if (action === 'toggle-pin') {
                 pinVisible[provider.id] = !pinVisible[provider.id];
