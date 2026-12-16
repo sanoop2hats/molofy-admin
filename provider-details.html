@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <title>Weiterleitung…</title>
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var id = params.get('id') || '';
+            var boatMap = {
+                'maddalena-sea-tours': 'maddalena',
+                'gallura-sailing': 'gallura',
+                'smeralda-yachts': 'smeralda'
+            };
+            var boatId = boatMap[id] || id;
+            var next = 'boat-details.html';
+            if (boatId) next += '?id=' + encodeURIComponent(boatId);
+            window.location.replace(next);
+        })();
+    </script>
+</head>
+
+<body>
+    <p>Weiterleitung zu Bootdetails… <a href="providers.html">Zur Anbieterliste</a></p>
+</body>
+
+</html>

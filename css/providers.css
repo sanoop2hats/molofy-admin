@@ -14,17 +14,17 @@
 
 .provider-list {
     display: grid;
-    gap: 32px;
+    gap: 16px;
 }
 
 .provider-card {
     display: grid;
     gap: 16px;
-}
-
-.provider-card + .provider-card {
-    padding-top: 28px;
-    border-top: 1px dashed var(--border-color);
+    padding: 1.15rem 1.25rem 1.2rem;
+    background: var(--surface-bg);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--box-shadow);
 }
 
 .provider-card-head {
@@ -74,10 +74,14 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
+}
+
+.provider-details .provider-boat-head {
     margin-bottom: 14px;
 }
 
-.provider-boat-head .btn-icon {
+.provider-boat-head .btn-icon,
+.provider-boat-head a.btn-icon {
     margin-left: auto;
     flex-shrink: 0;
 }
@@ -124,11 +128,69 @@
 
 .provider-prices {
     display: grid;
-    gap: 12px;
+    gap: 16px;
     margin-top: 4px;
     padding: 14px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
+}
+
+.provider-base-prices,
+.provider-season-prices {
+    display: grid;
+    gap: 10px;
+}
+
+.provider-base-prices {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.provider-base-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.provider-base-grid > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--tertiary-bg) 70%, #fff);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.provider-base-grid dt {
+    color: var(--muted-color);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.provider-base-grid dd {
+    margin: 0;
+    color: var(--heading-color);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .provider-base-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .provider-scan-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .provider-details .details-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .provider-prices-head {
@@ -200,6 +262,83 @@
     font-size: 13px;
 }
 
+.provider-details {
+    display: grid;
+    gap: 16px;
+}
+
+.provider-details .details-grid {
+    margin-bottom: 0;
+}
+
+.provider-details .card-title {
+    margin-bottom: 0;
+}
+
+.provider-details .provider-prices-note {
+    margin-top: 12px;
+}
+
+.provider-scan-link-text {
+    color: var(--heading-color);
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.provider-details .provider-scan-pin {
+    justify-content: flex-end;
+}
+
+.provider-scan-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.provider-scan-actions .btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.provider-inline-form {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--tertiary-bg) 45%, #fff);
+}
+
+.provider-inline-form.is-plain {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+}
+
+.provider-inline-form .section-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+    color: var(--heading-color);
+}
+
+.provider-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.provider-renew-confirm {
+    margin-top: 14px;
+}
+
+.provider-renew-confirm .provider-inline-actions {
+    margin-top: 12px;
+}
+
 .provider-scan {
     display: flex;
     flex-wrap: wrap;
@@ -209,6 +348,10 @@
     border: 1px solid var(--card-border-color);
     border-radius: var(--radius);
     justify-content: space-between;
+}
+
+.provider-scan--details {
+    margin: 0;
 }
 
 .provider-scan-item {
