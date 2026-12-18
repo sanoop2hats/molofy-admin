@@ -6,6 +6,7 @@
 
     const { BOATS, EXPERIENCES } = window.MolofyCatalog;
     const STORAGE_KEY = 'molofy-departures-overrides';
+    const MANUAL_BOOKINGS_KEY = 'molofy-departure-manual-bookings';
 
     const STATUS = {
         available: { label: 'Verfügbar', tone: 'success' },
@@ -125,6 +126,24 @@
         return item;
     }
 
+    function readManualBookings() {
+        try {
+            return JSON.parse(sessionStorage.getItem(MANUAL_BOOKINGS_KEY) || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function getManualBookings(departureId) {
+        return readManualBookings()[departureId] || [];
+    }
+
+    function saveManualBookings(departureId, bookings) {
+        const all = readManualBookings();
+        all[departureId] = bookings;
+        sessionStorage.setItem(MANUAL_BOOKINGS_KEY, JSON.stringify(all));
+    }
+
     function refreshStatus(item) {
         if (item.status === 'closed') return item;
         const limitedThreshold = Math.max(1, Math.min(3, Math.ceil(item.allocated * 0.15)));
@@ -140,6 +159,8 @@
         getDepartures,
         getDeparture,
         saveDeparture,
-        refreshStatus
+        refreshStatus,
+        getManualBookings,
+        saveManualBookings
     };
 })();

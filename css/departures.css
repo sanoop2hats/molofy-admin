@@ -524,6 +524,10 @@
     margin-bottom: 14px;
 }
 
+.departure-details-card .departure-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .departure-actions {
     margin-top: 20px;
     padding-top: 18px;
@@ -635,10 +639,24 @@
 .modal-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 8px;
     padding: 1rem 1.35rem 1.25rem;
     border-top: 1px solid var(--border-color);
+}
+
+.modal-footer .btn {
+    gap: 6px;
+}
+
+.btn-primary-blue {
+    --btn-bg: var(--primary);
+    --btn-border: var(--primary);
+    --btn-color: #fff;
+    --btn-hover-bg: var(--primary-hover);
+    --btn-hover-border: var(--primary-hover);
+    --btn-hover-color: #fff;
 }
 
 body.modal-open {
@@ -702,9 +720,98 @@ body.modal-open {
 }
 
 .day-departure-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.day-departure-actions.is-single {
+    grid-template-columns: 1fr;
+}
+
+.day-departure-actions.is-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.day-departure-actions .btn,
+.seat-booking-submit .btn {
+    gap: 6px;
+    justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+    .day-departure-actions,
+    .day-departure-actions.is-three {
+        grid-template-columns: 1fr;
+    }
+}
+
+.day-departure-closed {
+    display: grid;
+    gap: 12px;
+}
+
+.departure-top-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+}
+
+.departure-top-actions .btn {
+    gap: 6px;
+}
+
+#seat-adjust-root .card-header {
+    justify-content: space-between;
+}
+
+.seat-booking-form fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.seat-booking-note {
+    grid-column: 1 / -1;
+}
+
+.seat-booking-submit {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+@media (max-width: 767.98px) {
+    .seat-booking-form fieldset {
+        grid-template-columns: 1fr;
+    }
+
+    #create-booking-form fieldset {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    #create-booking-form fieldset {
+        grid-template-columns: 1fr;
+    }
+}
+
+#seat-adjust-root .table .seat-address-cell,
+#departure-bookings .table .seat-address-cell {
+    min-width: 150px;
+    max-width: 150px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.45;
+    vertical-align: middle;
 }
 
 .day-departure-adjust {
@@ -879,6 +986,7 @@ body.modal-open {
 @media (max-width: 991.98px) {
     .boat-tabs,
     .departure-kpi-grid,
+    .departure-details-card .departure-kpi-grid,
     .departure-meta-grid {
         grid-template-columns: 1fr;
     }

@@ -122,36 +122,26 @@
             year: 2027,
             published: false,
             copiedFrom: 2026,
-            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
-            seasons: [
-                { id: 'july', name: 'Juli', tone: 'main', months: 'Juli', adult: 130, child: 110 },
-                { id: 'august', name: 'August', tone: 'peak', months: 'August', adult: 150, child: 130 },
-                { id: 'october', name: 'Oktober', tone: 'low', months: 'Oktober', adult: 110, child: 90 }
-            ]
+            closed: '',
+            seasons: []
         },
         sailing: {
             year: 2027,
             published: false,
             copiedFrom: 2026,
-            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
-            seasons: [
-                { id: 'july', name: 'Juli', tone: 'main', months: 'Juli', adult: 115, child: 80 },
-                { id: 'august', name: 'August', tone: 'peak', months: 'August', adult: 135, child: 95 },
-                { id: 'october', name: 'Oktober', tone: 'low', months: 'Oktober', adult: 95, child: 70 }
-            ]
+            closed: '',
+            seasons: []
         },
         yacht: {
             year: 2027,
             published: false,
             copiedFrom: 2026,
-            closed: 'Januar–Juni, November und Dezember sind nicht buchbar.',
-            seasons: [
-                { id: 'july', name: 'Juli', tone: 'main', months: 'Juli', adult: 210, child: 140 },
-                { id: 'august', name: 'August', tone: 'peak', months: 'August', adult: 240, child: 160 },
-                { id: 'october', name: 'Oktober', tone: 'low', months: 'Oktober', adult: 180, child: 120 }
-            ]
+            closed: '',
+            seasons: []
         }
     };
+
+    const SEASON_PRICES_KEY = 'molofy-season-price-drafts';
 
     const EXPERIENCE_SETTINGS_KEY = 'molofy-admin-experience-settings';
 
@@ -252,14 +242,33 @@
         return OPERATOR_EXTRAS[operatorId] || null;
     }
 
+    function readStoredSeasonPrices() {
+        try {
+            return JSON.parse(sessionStorage.getItem(SEASON_PRICES_KEY) || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
     function seasonPriceDraft(experienceId) {
-        return SEASON_PRICE_DRAFTS[experienceId] || null;
+        const draft = SEASON_PRICE_DRAFTS[experienceId];
+        if (!draft) return null;
+        const stored = readStoredSeasonPrices()[experienceId];
+        return {
+            ...draft,
+            seasons: Array.isArray(stored) ? stored : draft.seasons
+        };
     }
 
     function saveSeasonPriceDraft(experienceId, seasons) {
         const draft = SEASON_PRICE_DRAFTS[experienceId];
         if (!draft || !Array.isArray(seasons)) return false;
         draft.seasons = seasons;
+        const all = readStoredSeasonPrices();
+        all[experienceId] = seasons;
+        try {
+            sessionStorage.setItem(SEASON_PRICES_KEY, JSON.stringify(all));
+        } catch (e) {}
         return true;
     }
 

@@ -6,7 +6,7 @@
 
     const { icon, escapeHtml, showToast } = window.MolofyUI;
     const { EXPERIENCES, operatorName } = window.MolofyCatalog;
-    const { STATUS, getDeparture, saveDeparture, refreshStatus } = window.MolofyDepartures;
+    const { STATUS, getDeparture, saveDeparture, refreshStatus, getManualBookings, saveManualBookings } = window.MolofyDepartures;
 
     const USER = { name: 'Testbenutzer', email: 'molofy@test.com' };
     const DEPOSIT_RATE = 0.2;
@@ -26,6 +26,8 @@
     };
 
     const root = document.getElementById('departure-details-root');
+    const closeDepartureModal = document.getElementById('close-departure-modal');
+    const createBookingModal = document.getElementById('create-booking-modal');
     const dayFmt = new Intl.DateTimeFormat('de-DE', {
         day: '2-digit', month: 'short', year: 'numeric'
     });
@@ -34,8 +36,8 @@
     });
 
     const BOOKING_OVERRIDES_KEY = 'molofy-departure-booking-overrides';
+    const BOOKING_LOOKUP_KEY = 'molofy-departure-booking-lookup';
 
-    let activeAction = null;
     let departureId = new URLSearchParams(window.location.search).get('id') || '';
     let tableSearch = '';
     let currentPage = 1;
@@ -124,12 +126,30 @@
     }
 
     function buildBookings(item) {
-        if (!item.sold) return [];
-
         const experience = EXPERIENCES[item.experienceId];
         const todayIso = new Date().toISOString().slice(0, 10);
-        const bookings = [];
-        let remainingGuests = item.sold;
+        const bookings = getManualBookings(item.id).map((manual) => {
+            const value = manual.adults * experience.priceAdult + manual.children * experience.priceChild;
+            return {
+                ref: manual.ref,
+                guest: manual.guest,
+                email: manual.email || '',
+                mobile: manual.mobile || manual.contact || '',
+                address: manual.address || '',
+                note: manual.note || '',
+                date: item.date,
+                operator: item.operator,
+                experienceName: item.experienceName,
+                adults: manual.adults,
+                children: manual.children,
+                value,
+                deposit: Math.round(value * DEPOSIT_RATE),
+                refund: 0,
+                status: 'confirmed',
+                bookedBy: 'admin'
+            };
+        });
+        let remainingGuests = item.sold - bookings.reduce((sum, row) => sum + row.adults + row.children, 0);
         let index = 0;
 
         while (remainingGuests > 0 && index < 40) {
@@ -155,7 +175,8 @@
                 value,
                 deposit,
                 refund: status.startsWith('refunded') ? deposit : 0,
-                status
+                status,
+                bookedBy: 'guest'
             });
 
             remainingGuests -= party;
@@ -165,81 +186,55 @@
         return applyBookingOverrides(bookings);
     }
 
+    function saveBookingLookup(item, bookings) {
+        let lookup = {};
+        try {
+            lookup = JSON.parse(sessionStorage.getItem(BOOKING_LOOKUP_KEY) || '{}');
+        } catch (e) {
+            lookup = {};
+        }
+        bookings.forEach((booking, index) => {
+            const [firstName, ...rest] = booking.guest.split(' ');
+            const lastName = rest.join(' ');
+            const cancelled = booking.status === 'cancelled-late' || isRefundedStatus(booking.status);
+            lookup[booking.ref] = {
+                ref: booking.ref,
+                firstName,
+                lastName,
+                email: booking.email || `${firstName}.${lastName}`.toLowerCase()
+                    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                    .replace(/[^a-z.]/g, '') + '@example.com',
+                phoneCode: booking.mobile ? '' : '+49',
+                phone: booking.mobile || String(15100000000 + (hash(booking.ref) % 900000000)),
+                address: booking.address || '',
+                bookedBy: booking.bookedBy,
+                experience: item.experienceId,
+                date: item.date,
+                time: item.time,
+                adults: booking.adults,
+                children: booking.children,
+                bookingStatus: cancelled ? 'cancelled' : 'confirmed',
+                paymentStatus: isRefundedStatus(booking.status) && booking.status !== 'cancelled-late' ? 'refunded' : 'paid',
+                boardingStatus: cancelled ? null : booking.status === 'completed' ? 'checked-in' : 'not-checked-in',
+                checkedInAt: booking.status === 'completed' ? `${item.date}T08:30:00` : null,
+                stripe: `pi_3MolofyDep${String(index + 1).padStart(2, '0')}${booking.ref.replace(/\D/g, '').slice(-4)}`,
+                note: booking.note || '',
+                departureId: item.id
+            };
+        });
+        sessionStorage.setItem(BOOKING_LOOKUP_KEY, JSON.stringify(lookup));
+    }
+
     function filteredBookings() {
         if (!tableSearch) return departureBookings;
         return departureBookings.filter((booking) => {
             const statusLabel = BOOKING_STATUSES[booking.status].label;
             const haystack = [
                 booking.ref, booking.guest, booking.experienceName, operatorName(booking.operator),
-                booking.status, statusLabel, booking.date
+                booking.status, statusLabel, booking.date, booking.bookedBy === 'admin' ? 'admin' : 'gast'
             ].join(' ').toLowerCase();
             return haystack.includes(tableSearch);
         });
-    }
-
-    function actionPanelHtml(item) {
-        if (activeAction === 'adjust') {
-            const min = item.sold + item.held;
-            const max = item.boatCapacity;
-            return `
-                <div class="action-panel-body">
-                    <p class="text-muted">Die Verfügbarkeit beginnt beim Online-Platzlimit des Erlebnisses (${item.onlineLimit}). Sie dürfen nicht unter verkaufte oder reservierte Plätze (${min}) fallen oder die Bootskapazität (${max}) überschreiten.</p>
-                    <div class="form-field mb-0">
-                        <label class="form-label" for="adjust-seats">Zugewiesene Plätze *</label>
-                        <input type="number" class="form-control" id="adjust-seats" min="${min}" max="${max}" value="${item.allocated}">
-                    </div>
-                </div>
-                <div class="action-panel-footer">
-                    <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
-                    <button type="button" class="btn btn-primary" data-panel-action="save-adjust">Zuweisung speichern</button>
-                </div>`;
-        }
-
-        if (activeAction === 'close') {
-            if (item.status === 'closed') {
-                return `
-                    <div class="action-panel-body">
-                        <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
-                        <div class="form-field mb-0" style="margin-top:12px;">
-                            <label class="form-label" for="close-internal-note">Interne Notiz</label>
-                            <textarea class="form-control" id="close-internal-note" rows="4"
-                                placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
-                        </div>
-                    </div>
-                    <div class="action-panel-footer">
-                        <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
-                        <button type="button" class="btn btn-primary" data-panel-action="confirm-reopen">Abfahrt wieder öffnen</button>
-                    </div>`;
-            }
-            return `
-                <div class="action-panel-body">
-                    ${item.sold > 0 ? `
-                        <div class="alert alert-warning close-refund-alert">
-                            ${icon('info')}
-                            <div>
-                                <strong>Diese Abfahrt hat ${item.sold} bestätigte Buchungsplatz${item.sold === 1 ? '' : 'e'}.</strong>
-                                <div>Beim Schließen kann der Administrator betroffene Buchungen in einem Schritt stornieren und erstatten.</div>
-                            </div>
-                        </div>
-                        <label class="form-field close-refund-option">
-                            <input type="checkbox" id="close-refund" checked>
-                            <span>Betroffene Buchungen beim Schließen dieser Abfahrt stornieren und erstatten</span>
-                        </label>
-                        <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
-                        <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
-                    <div class="form-field mb-0" style="margin-top:12px;">
-                        <label class="form-label" for="close-internal-note">Interne Notiz</label>
-                        <textarea class="form-control" id="close-internal-note" rows="4"
-                            placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
-                    </div>
-                </div>
-                <div class="action-panel-footer">
-                    <button type="button" class="btn btn-light" data-panel-action="cancel">Abbrechen</button>
-                    <button type="button" class="btn btn-danger" data-panel-action="confirm-close">Abfahrt schließen</button>
-                </div>`;
-        }
-
-        return '';
     }
 
     function renderNotFound() {
@@ -267,20 +262,13 @@
         document.getElementById('breadcrumb-label').textContent =
             dayFmt.format(new Date(`${item.date}T00:00:00`));
 
-        const actions = [
-            { id: 'adjust', label: 'Verfügbare Plätze anpassen', icon: 'equalizer' },
-            {
-                id: 'close',
-                label: item.status === 'closed' ? 'Abfahrt wieder öffnen' : 'Abfahrt schließen',
-                icon: item.status === 'closed' ? 'check' : 'calendar-close',
-                danger: item.status !== 'closed'
-            }
-        ];
-
+        const isClosed = item.status === 'closed';
         const stillToBoard = Math.max(item.sold - item.checkedIn, 0);
         const boardingProgress = item.sold ? Math.round((item.checkedIn / item.sold) * 100) : 0;
         activeDeparture = item;
         departureBookings = buildBookings(item);
+        if (item.status === 'closed' && item.closedWithBulkRefund) refundBookings(departureBookings);
+        saveBookingLookup(item, departureBookings);
 
         root.innerHTML = `
             <section class="card departure-details-card">
@@ -289,13 +277,20 @@
                         <h4 class="card-title">Abfahrtsdetails</h4>
                         <p class="text-muted mb-0">${escapeHtml(item.experienceName)} · ${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)}</p>
                     </div>
-                    <a class="btn btn-light" href="departures.html">Zurück zur Liste</a>
+                    <div class="departure-top-actions">
+                        <button type="button" class="btn btn-primary-blue" data-open-booking${isClosed || !item.remaining ? ' disabled' : ''}>
+                            ${icon('ticket')}<span>Buchung erstellen</span>
+                        </button>
+                        <button type="button" class="btn ${isClosed ? 'btn-primary' : 'btn-danger'}" data-open-close>
+                            ${icon(isClosed ? 'check' : 'calendar-close')}<span>${isClosed ? 'Wieder öffnen' : 'Abfahrt schließen'}</span>
+                        </button>
+                        <a class="btn btn-light" href="departures.html">Zurück zur Liste</a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="kpi-grid departure-kpi-grid">
                         ${[
                             { label: 'Online-Platzlimit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
-                            { label: 'Zugewiesene Plätze', value: item.allocated, icon: 'equalizer', tone: 'info' },
                             { label: 'Verkaufte Plätze', value: item.sold, icon: 'check', tone: 'success' },
                             { label: 'Verbleibende Plätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
                         ].map((kpi) => `
@@ -351,20 +346,6 @@
 
                     ${item.note ? `<div class="alert alert-info close-refund-alert">${icon('info')}<div><strong>Interne Notiz</strong><div>${escapeHtml(item.note)}</div></div></div>` : ''}
 
-                    <section class="departure-actions">
-                        <h5 class="section-title">Abfahrtsaktionen</h5>
-                        <ul class="action-list">
-                            ${actions.map((action) => `
-                                <li class="action-item${action.danger ? ' is-danger' : ''}${activeAction === action.id ? ' is-open' : ''}" data-panel="${action.id}">
-                                    <button type="button" class="action-toggle${action.danger ? ' is-danger' : ''}" data-departure-action="${action.id}" aria-expanded="${activeAction === action.id}">
-                                        <span class="action-icon">${icon(action.icon)}</span>
-                                        <span class="action-label">${escapeHtml(action.label)}</span>
-                                        <span class="action-chevron">${icon('arrow-down')}</span>
-                                    </button>
-                                    <div class="action-panel">${activeAction === action.id ? actionPanelHtml(item) : ''}</div>
-                                </li>`).join('')}
-                        </ul>
-                    </section>
                 </div>
             </section>
 
@@ -401,6 +382,7 @@
                                 <th scope="col" class="text-end">Buchungswert</th>
                                 <th scope="col" class="text-end">Anzahlung</th>
                                 <th scope="col" class="text-end">Erstattung</th>
+                                <th scope="col">Gebucht von</th>
                                 <th scope="col">Status</th>
                                 <th scope="col" class="text-end">Aktionen</th>
                             </tr>
@@ -488,6 +470,7 @@
                     <td class="text-end">${money.format(booking.value)}</td>
                     <td class="text-end">${money.format(booking.deposit)}</td>
                     <td class="text-end">${booking.refund ? money.format(booking.refund) : '–'}</td>
+                    <td><span class="badge tone-${booking.bookedBy === 'admin' ? 'info' : 'secondary'}">${booking.bookedBy === 'admin' ? 'Admin' : 'Gast'}</span></td>
                     <td><span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span></td>
                     <td class="text-end">
                         <div class="table-row-actions">
@@ -503,7 +486,7 @@
                     </td>
                 </tr>`;
             }).join('')
-            : `<tr><td colspan="11" class="table-empty">${departureBookings.length
+            : `<tr><td colspan="12" class="table-empty">${departureBookings.length
                 ? 'Keine Buchungen entsprechen dieser Suche.'
                 : 'Dieser Abfahrt sind keine Buchungen zugewiesen.'}</td></tr>`;
 
@@ -511,15 +494,216 @@
         renderBookingsPagination(bookings.length, totalPages, start);
     }
 
+    function showModal(el) {
+        el.hidden = false;
+        document.body.classList.add('modal-open');
+    }
+
+    function hideModal(el) {
+        el.hidden = true;
+        if (!document.querySelector('.modal-root:not([hidden])')) {
+            document.body.classList.remove('modal-open');
+        }
+    }
+
+    function openCloseModal() {
+        const item = getDeparture(departureId);
+        if (!item) return;
+        const isClosed = item.status === 'closed';
+        const noteField = `
+            <div class="form-field mb-0" style="margin-top:12px;">
+                <label class="form-label" for="close-modal-note">Interne Notiz</label>
+                <textarea class="form-control" id="close-modal-note" rows="4"
+                    placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+            </div>`;
+
+        document.getElementById('close-departure-modal-title').textContent =
+            isClosed ? 'Abfahrt wieder öffnen' : 'Abfahrt schließen';
+        document.getElementById('close-departure-modal-subtitle').textContent =
+            `${item.experienceName} · ${dayFmt.format(new Date(`${item.date}T00:00:00`))} · ${item.time} – ${item.returnTime}`;
+        document.getElementById('close-departure-modal-body').innerHTML = isClosed
+            ? `
+                <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
+                ${noteField}`
+            : `
+                ${item.sold > 0 ? `
+                    <div class="alert alert-warning close-refund-alert">
+                        ${icon('info')}
+                        <div>
+                            <strong>Diese Abfahrt hat ${item.sold} bestätigte ${item.sold === 1 ? 'Buchungsplatz' : 'Buchungsplätze'}.</strong>
+                            <div>Beim Schließen kann der Administrator betroffene Buchungen in einem Schritt stornieren und erstatten.</div>
+                        </div>
+                    </div>
+                    <label class="form-field close-refund-option">
+                        <input type="checkbox" id="close-modal-refund" checked>
+                        <span>Betroffene Buchungen beim Schließen dieser Abfahrt stornieren und erstatten</span>
+                    </label>
+                    <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
+                    <p class="mb-0">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
+                ${noteField}`;
+        document.getElementById('close-departure-modal-footer').innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            <button type="button" class="btn ${isClosed ? 'btn-primary' : 'btn-danger'}" data-confirm-close="${isClosed ? 'reopen' : 'close'}">
+                ${icon(isClosed ? 'check' : 'calendar-close')}<span>${isClosed ? 'Wieder öffnen' : 'Abfahrt schließen'}</span>
+            </button>`;
+        showModal(closeDepartureModal);
+    }
+
+    function confirmCloseModal(action) {
+        const item = getDeparture(departureId);
+        if (!item) return;
+        item.note = document.getElementById('close-modal-note')?.value.trim() || item.note || '';
+
+        if (action === 'close') {
+            const withRefund = Boolean(document.getElementById('close-modal-refund')?.checked);
+            item.status = 'closed';
+            item.remaining = 0;
+            item.closedWithBulkRefund = withRefund;
+            saveDeparture(item);
+            if (withRefund) refundBookings(buildBookings(item));
+            hideModal(closeDepartureModal);
+            showToast(withRefund
+                ? 'Abfahrt geschlossen. Betroffene Buchungen zur Stornierung und Erstattung markiert.'
+                : 'Abfahrt geschlossen. Nutzen Sie „Erstatten“ in der Buchungsliste unten, wenn Sie bereit sind.');
+        } else {
+            item.status = 'available';
+            item.closedWithBulkRefund = false;
+            refreshStatus(item);
+            saveDeparture(item);
+            hideModal(closeDepartureModal);
+            showToast('Abfahrt wieder geöffnet.');
+        }
+        render();
+    }
+
+    function openCreateBookingModal() {
+        const item = getDeparture(departureId);
+        if (!item || item.status === 'closed') return;
+
+        document.getElementById('create-booking-modal-subtitle').textContent =
+            `${item.experienceName} · ${dayFmt.format(new Date(`${item.date}T00:00:00`))} · ${item.time} – ${item.returnTime}`;
+        document.getElementById('create-booking-modal-body').innerHTML = `
+            <fieldset>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-first-name">Vorname *</label>
+                    <input type="text" class="form-control" id="cb-first-name" required>
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-last-name">Nachname *</label>
+                    <input type="text" class="form-control" id="cb-last-name" required>
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-email">E-Mail</label>
+                    <input type="email" class="form-control" id="cb-email">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-mobile">Telefonnummer</label>
+                    <input type="tel" class="form-control" id="cb-mobile">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-adults">Erwachsene *</label>
+                    <input type="number" class="form-control" id="cb-adults" min="0" max="${item.remaining}" value="1">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-children">Kinder</label>
+                    <input type="number" class="form-control" id="cb-children" min="0" max="${item.remaining}" value="0">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-street">Straße und Hausnummer</label>
+                    <input type="text" class="form-control" id="cb-street" placeholder="Beispielstraße 12">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-city">PLZ und Ort</label>
+                    <input type="text" class="form-control" id="cb-city" placeholder="80331 München">
+                </div>
+                <div class="form-field mb-0">
+                    <label class="form-label" for="cb-country">Land</label>
+                    <select class="form-control" id="cb-country">
+                        <option value="">— Bitte wählen —</option>
+                        <option value="Deutschland">Deutschland</option>
+                        <option value="Österreich">Österreich</option>
+                        <option value="Schweiz">Schweiz</option>
+                        <option value="Italien">Italien</option>
+                        <option value="Frankreich">Frankreich</option>
+                        <option value="Niederlande">Niederlande</option>
+                        <option value="Belgien">Belgien</option>
+                        <option value="Spanien">Spanien</option>
+                        <option value="Vereinigtes Königreich">Vereinigtes Königreich</option>
+                        <option value="Sonstiges">Sonstiges</option>
+                    </select>
+                </div>
+                <div class="form-field mb-0 seat-booking-note">
+                    <label class="form-label" for="cb-note">Notiz</label>
+                    <textarea class="form-control" id="cb-note" rows="2"></textarea>
+                </div>
+            </fieldset>`;
+        showModal(createBookingModal);
+        document.getElementById('cb-first-name')?.focus();
+    }
+
+    function submitCreateBooking(event) {
+        event.preventDefault();
+        const item = getDeparture(departureId);
+        if (!item || item.status === 'closed') return;
+
+        const firstName = document.getElementById('cb-first-name').value.trim();
+        const lastName = document.getElementById('cb-last-name').value.trim();
+        const adults = Number(document.getElementById('cb-adults').value);
+        const children = Number(document.getElementById('cb-children').value);
+        if (!firstName || !lastName) {
+            showToast('Bitte Vor- und Nachname eingeben.');
+            return;
+        }
+        if (!Number.isInteger(adults) || !Number.isInteger(children) || adults < 0 || children < 0 || adults + children < 1) {
+            showToast('Bitte mindestens einen Platz angeben.');
+            return;
+        }
+        if (adults + children > item.remaining) {
+            showToast(`Es sind nur noch ${item.remaining} Plätze verfügbar.`);
+            return;
+        }
+
+        const guest = `${firstName} ${lastName}`;
+        const address = [
+            document.getElementById('cb-street').value.trim(),
+            document.getElementById('cb-city').value.trim(),
+            document.getElementById('cb-country').value.trim()
+        ].filter(Boolean).join(', ');
+        const booking = {
+            ref: `MLF-M${Date.now().toString().slice(-6)}`,
+            guest,
+            email: document.getElementById('cb-email').value.trim(),
+            mobile: document.getElementById('cb-mobile').value.trim(),
+            address,
+            adults,
+            children,
+            note: document.getElementById('cb-note').value.trim()
+        };
+        saveManualBookings(item.id, [booking, ...getManualBookings(item.id)]);
+        item.sold += adults + children;
+        refreshStatus(item);
+        saveDeparture(item);
+        tableSearch = '';
+        currentPage = 1;
+        hideModal(createBookingModal);
+        showToast(`Buchung ${booking.ref} für ${guest} erstellt. ${adults + children} ${adults + children === 1 ? 'Platz' : 'Plätze'} gebucht, verfügbar: ${item.remaining}.`);
+        render();
+    }
+
     function bindEvents() {
         root.addEventListener('click', (event) => {
-            const actionBtn = event.target.closest('[data-departure-action]');
-            if (actionBtn) {
-                const nextAction = actionBtn.dataset.departureAction;
-                activeAction = activeAction === nextAction ? null : nextAction;
-                render();
+            const bookingBtn = event.target.closest('[data-open-booking]');
+            if (bookingBtn && !bookingBtn.disabled) {
+                openCreateBookingModal();
                 return;
             }
+
+            const closeBtn = event.target.closest('[data-open-close]');
+            if (closeBtn) {
+                openCloseModal();
+                return;
+            }
+
 
             const pageBtn = event.target.closest('[data-booking-page]');
             if (pageBtn) {
@@ -568,68 +752,6 @@
                 return;
             }
 
-            const panelBtn = event.target.closest('[data-panel-action]');
-            if (!panelBtn) return;
-
-            const item = getDeparture(departureId);
-            if (!item) return;
-            const action = panelBtn.dataset.panelAction;
-
-            if (action === 'cancel') {
-                activeAction = null;
-                render();
-                return;
-            }
-
-            if (action === 'save-adjust') {
-                const value = Number(document.getElementById('adjust-seats').value);
-                const min = item.sold + item.held;
-                const max = item.boatCapacity;
-                if (!Number.isFinite(value) || value < min) {
-                    showToast(`Die Zuweisung darf nicht unter verkaufte und reservierte Plätze (${min}) fallen.`);
-                    return;
-                }
-                if (value > max) {
-                    showToast(`Die Zuweisung darf die Bootskapazität (${max}) nicht überschreiten.`);
-                    return;
-                }
-                item.allocated = value;
-                refreshStatus(item);
-                saveDeparture(item);
-                activeAction = null;
-                showToast('Platzzuweisung aktualisiert.');
-                render();
-                return;
-            }
-
-            if (action === 'confirm-reopen') {
-                item.note = document.getElementById('close-internal-note')?.value.trim() || item.note || '';
-                item.status = 'available';
-                item.closedWithBulkRefund = false;
-                refreshStatus(item);
-                saveDeparture(item);
-                activeAction = null;
-                showToast('Abfahrt wieder geöffnet.');
-                render();
-                return;
-            }
-
-            if (action === 'confirm-close') {
-                const refund = document.getElementById('close-refund');
-                const withRefund = Boolean(refund && refund.checked);
-                item.note = document.getElementById('close-internal-note')?.value.trim() || item.note || '';
-                item.status = 'closed';
-                item.closedWithBulkRefund = withRefund;
-                saveDeparture(item);
-                if (withRefund) {
-                    refundBookings(buildBookings(item));
-                }
-                activeAction = null;
-                showToast(withRefund
-                    ? 'Abfahrt geschlossen. Betroffene Buchungen zur Stornierung und Erstattung markiert.'
-                    : 'Abfahrt geschlossen. Nutzen Sie „Erstatten“ in der Buchungsliste unten, wenn Sie bereit sind.');
-                render();
-            }
         });
 
         root.addEventListener('input', (event) => {
@@ -637,6 +759,25 @@
             tableSearch = event.target.value.trim().toLowerCase();
             currentPage = 1;
             renderBookingsTable();
+        });
+
+        closeDepartureModal.addEventListener('click', (event) => {
+            if (event.target.closest('[data-modal-close]')) {
+                hideModal(closeDepartureModal);
+                return;
+            }
+            const confirmBtn = event.target.closest('[data-confirm-close]');
+            if (confirmBtn) confirmCloseModal(confirmBtn.dataset.confirmClose);
+        });
+
+        createBookingModal.addEventListener('click', (event) => {
+            if (event.target.closest('[data-modal-close]')) hideModal(createBookingModal);
+        });
+        document.getElementById('create-booking-form').addEventListener('submit', submitCreateBooking);
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            hideModal(closeDepartureModal);
+            hideModal(createBookingModal);
         });
     }
 

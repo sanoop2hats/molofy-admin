@@ -273,7 +273,9 @@
                                     ['Vorname', escapeHtml(booking.firstName)],
                                     ['Nachname', escapeHtml(booking.lastName)],
                                     ['E-Mail-Adresse', escapeHtml(booking.email)],
-                                    ['Mobilnummer', escapeHtml(`${booking.phoneCode} ${booking.phone}`)]
+                                    ['Mobilnummer', escapeHtml(`${booking.phoneCode} ${booking.phone}`.trim())],
+                                    ...(booking.address ? [['Adresse', escapeHtml(booking.address)]] : []),
+                                    ...(booking.bookedBy ? [['Gebucht von', booking.bookedBy === 'admin' ? 'Admin' : 'Gast']] : [])
                                 ])}
                                 <div class="detail-box-actions">
                                     <button type="button" class="btn btn-light btn-sm" data-action="edit-guest">${icon('pencil', 'me-1')}Gastdaten bearbeiten</button>
@@ -1054,13 +1056,22 @@
         });
     }
 
+    function departureBooking(ref) {
+        try {
+            const raw = JSON.parse(sessionStorage.getItem('molofy-departure-booking-lookup') || '{}')[ref];
+            return raw && EXPERIENCES[raw.experience] ? enrichBooking(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     function init() {
         document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = USER.name; });
         document.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = USER.email; });
         document.getElementById('footer-year').textContent = new Date().getFullYear();
 
         const ref = new URLSearchParams(window.location.search).get('ref') || 'MLF-2026-00001';
-        booking = BOOKINGS.find((item) => item.ref === ref) || null;
+        booking = BOOKINGS.find((item) => item.ref === ref) || departureBooking(ref);
         if (!booking) {
             root.innerHTML = `
                 <section class="card"><div class="card-body">

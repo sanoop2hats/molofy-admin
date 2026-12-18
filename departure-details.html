@@ -52,14 +52,14 @@
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
     <link rel="stylesheet" href="css/booking-details.css?v=17">
-    <link rel="stylesheet" href="css/departures.css?v=44">
+    <link rel="stylesheet" href="css/departures.css?v=62">
 
     <link rel="stylesheet" href="css/responsive.css?v=11">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=8" defer></script>
-    <script src="js/departures-data.js?v=4" defer></script>
-    <script src="js/departure-details.js?v=18" defer></script>
+    <script src="js/departures-data.js?v=5" defer></script>
+    <script src="js/departure-details.js?v=30" defer></script>
     <script src="js/main.js?v=2" defer></script>
 </head>
 
@@ -237,6 +237,49 @@
     </div>
 
     <div class="sidenav-backdrop" data-action="close-sidenav"></div>
+
+    <div class="modal-root" id="close-departure-modal" hidden>
+        <div class="modal-backdrop" data-modal-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="close-departure-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h4 class="modal-title" id="close-departure-modal-title">Abfahrt schließen</h4>
+                    <p class="text-muted mb-0" id="close-departure-modal-subtitle"></p>
+                </div>
+                <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Schließen">
+                    <svg class="icon">
+                        <use href="#ri-close"></use>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="close-departure-modal-body"></div>
+            <div class="modal-footer" id="close-departure-modal-footer"></div>
+        </div>
+    </div>
+
+    <div class="modal-root" id="create-booking-modal" hidden>
+        <div class="modal-backdrop" data-modal-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="create-booking-modal-title">
+            <form id="create-booking-form" class="seat-booking-form" novalidate>
+                <div class="modal-header">
+                    <div>
+                        <h4 class="modal-title" id="create-booking-modal-title">Buchung erstellen</h4>
+                        <p class="text-muted mb-0" id="create-booking-modal-subtitle"></p>
+                    </div>
+                    <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Schließen">
+                        <svg class="icon">
+                            <use href="#ri-close"></use>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body" id="create-booking-modal-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+                    <button type="submit" class="btn btn-primary-blue">Buchung erstellen</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 
 </html>

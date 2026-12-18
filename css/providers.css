@@ -630,6 +630,74 @@ body.modal-open {
     background-color: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
+.season-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.season-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 16px;
+    text-align: center;
+}
+
+.season-month-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.season-month-chip {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
+}
+
+.season-month-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.season-month-chip span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--surface-card);
+    color: var(--body-color);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.season-month-chip input:checked + span {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.season-month-chip input:focus-visible + span {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .season-month-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 991.98px) {
     .modal-root {
         padding: 12px;

@@ -9,8 +9,24 @@
         buildProvider,
         boatById,
         saveExperienceSettings,
-        seasonPriceDraft
+        seasonPriceDraft,
+        saveSeasonPriceDraft
     } = window.MolofyCatalog;
+
+    const MONTHS = [
+        { id: 'january', name: 'Januar', short: 'Jan' },
+        { id: 'february', name: 'Februar', short: 'Feb' },
+        { id: 'march', name: 'März', short: 'Mär' },
+        { id: 'april', name: 'April', short: 'Apr' },
+        { id: 'may', name: 'Mai', short: 'Mai' },
+        { id: 'june', name: 'Juni', short: 'Jun' },
+        { id: 'july', name: 'Juli', short: 'Jul' },
+        { id: 'august', name: 'August', short: 'Aug' },
+        { id: 'september', name: 'September', short: 'Sep' },
+        { id: 'october', name: 'Oktober', short: 'Okt' },
+        { id: 'november', name: 'November', short: 'Nov' },
+        { id: 'december', name: 'Dezember', short: 'Dez' }
+    ];
 
     const money = new Intl.NumberFormat('de-DE', {
         style: 'currency',
@@ -161,31 +177,48 @@
         const draft = seasonPriceDraft(experience.id);
         if (!draft) return '';
 
+        const hasSeasons = draft.seasons.length > 0;
+
         return `
             <section class="card">
-                <div class="card-header">
+                <div class="card-header season-card-header">
                     <h4 class="card-title mb-0">Saisonpreise ${draft.year}</h4>
+                    ${hasSeasons ? `<button type="button" class="btn btn-primary" data-action="add-season">Saisonpreis hinzufügen</button>` : ''}
                 </div>
                 <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table provider-price-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Monate</th>
-                                    <th scope="col">Erwachsene (9–99)</th>
-                                    <th scope="col">Kinder (2–8)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${draft.seasons.map((season) => `
+                    ${hasSeasons ? `
+                        <div class="table-responsive">
+                            <table class="table provider-price-table">
+                                <thead>
                                     <tr>
-                                        <td>${escapeHtml(season.months)}</td>
-                                        <td>${escapeHtml(money.format(season.adult))}</td>
-                                        <td>${escapeHtml(money.format(season.child))}</td>
-                                    </tr>`).join('')}
-                            </tbody>
-                        </table>
-                    </div>
+                                        <th scope="col">Monate</th>
+                                        <th scope="col">Erwachsene (9–99)</th>
+                                        <th scope="col">Kinder (2–8)</th>
+                                        <th scope="col" class="text-end">Aktion</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${draft.seasons.map((season) => `
+                                        <tr>
+                                            <td>${escapeHtml(season.months)}</td>
+                                            <td>${escapeHtml(money.format(season.adult))}</td>
+                                            <td>${escapeHtml(money.format(season.child))}</td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-light btn-icon" data-action="edit-season-row"
+                                                    data-season="${escapeHtml(season.id)}" aria-label="${escapeHtml(season.months)} bearbeiten">
+                                                    ${icon('pencil')}
+                                                </button>
+                                            </td>
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : `
+                        <div class="season-empty-state">
+                            <p class="text-muted mb-0">Noch keine Saisonpreise für ${draft.year} angelegt.</p>
+                            <button type="button" class="btn btn-primary" data-action="add-season">Saisonpreis hinzufügen</button>
+                        </div>
+                    `}
                 </div>
             </section>`;
     }
@@ -248,6 +281,81 @@
         bindFormSubmit();
     }
 
+    function openAddSeason() {
+        const draft = seasonPriceDraft(experience.id);
+        if (!draft) return;
+
+        modalMode = 'add-season';
+        modalTitle.textContent = 'Saisonpreis hinzufügen';
+        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise ${draft.year}`;
+
+        modalBody.innerHTML = `
+            <form id="boat-edit-form" data-form="add-season" autocomplete="off">
+                <div class="form-field mb-3">
+                    <label class="form-label">Monate (Januar – Dezember)</label>
+                    <div class="season-month-grid" id="season-month-grid">
+                        ${MONTHS.map((m, i) => `
+                            <label class="season-month-chip">
+                                <input type="checkbox" name="months" value="${escapeHtml(m.id)}" data-month-index="${i}"${i >= 3 && i <= 9 ? ' checked' : ''}>
+                                <span>${escapeHtml(m.name)}</span>
+                            </label>`).join('')}
+                    </div>
+                </div>
+
+                <div class="provider-edit-grid provider-edit-grid-prices">
+                    <div class="form-field">
+                        <label class="form-label" for="add-season-adult">Erwachsene (9–99)</label>
+                        <input type="number" class="form-control" id="add-season-adult"
+                            name="adult" min="0" step="1" value="${experience.priceAdult ?? 0}" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="add-season-child">Kinder (2–8)</label>
+                        <input type="number" class="form-control" id="add-season-child"
+                            name="child" min="0" step="1" value="${experience.priceChild ?? 0}" required>
+                    </div>
+                </div>
+            </form>`;
+        modalFooter.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            <button type="submit" class="btn btn-primary" form="boat-edit-form">Speichern</button>`;
+
+        openModal();
+        bindFormSubmit();
+    }
+
+    function openSeasonEdit(seasonId) {
+        const draft = seasonPriceDraft(experience.id);
+        const season = draft?.seasons.find((item) => item.id === seasonId);
+        if (!draft || !season) {
+            showToast('Saisonpreis nicht gefunden.');
+            return;
+        }
+
+        modalMode = 'season';
+        modalTitle.textContent = `${season.months} bearbeiten`;
+        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise ${draft.year}`;
+        modalBody.innerHTML = `
+            <form id="boat-edit-form" data-form="season" data-season="${escapeHtml(season.id)}" autocomplete="off">
+                <div class="provider-edit-grid provider-edit-grid-prices">
+                    <div class="form-field">
+                        <label class="form-label" for="season-adult">Erwachsene (9–99)</label>
+                        <input type="number" class="form-control" id="season-adult"
+                            name="adult" min="0" step="1" value="${season.adult}" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="season-child">Kinder (2–8)</label>
+                        <input type="number" class="form-control" id="season-child"
+                            name="child" min="0" step="1" value="${season.child}" required>
+                    </div>
+                </div>
+            </form>`;
+        modalFooter.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            <button type="submit" class="btn btn-primary" form="boat-edit-form">Speichern</button>`;
+        openModal();
+        bindFormSubmit();
+    }
+
     function saveBaseForm(form) {
         const baseAdult = Number(form.querySelector('input[name="adult-base"]').value);
         const baseChild = Number(form.querySelector('input[name="child-base"]').value);
@@ -295,6 +403,66 @@
         render();
     }
 
+    function saveAddSeasonForm(form) {
+        const draft = seasonPriceDraft(experience.id);
+        if (!draft) return;
+
+        const selectedIds = new Set(
+            [...form.querySelectorAll('input[name="months"]:checked')].map((cb) => cb.value)
+        );
+        if (!selectedIds.size) {
+            showToast('Wählen Sie mindestens einen Monat aus.');
+            return;
+        }
+
+        const adult = Number(form.querySelector('input[name="adult"]').value);
+        const child = Number(form.querySelector('input[name="child"]').value);
+        if (!Number.isInteger(adult) || adult < 0 || !Number.isInteger(child) || child < 0) {
+            showToast('Geben Sie ganzzahlige Preise ab 0 € ein.');
+            return;
+        }
+
+        const byId = new Map(draft.seasons.map((season) => [season.id, season]));
+        MONTHS.forEach((month) => {
+            if (!selectedIds.has(month.id)) return;
+            byId.set(month.id, {
+                id: month.id,
+                name: month.name,
+                months: month.name,
+                adult,
+                child
+            });
+        });
+
+        const next = MONTHS.map((month) => byId.get(month.id)).filter(Boolean);
+        saveSeasonPriceDraft(experience.id, next);
+        closeModal();
+        showToast(`Saisonpreise für ${selectedIds.size} ${selectedIds.size === 1 ? 'Monat' : 'Monate'} gespeichert.`);
+        render();
+    }
+
+    function saveSeasonForm(form) {
+        const draft = seasonPriceDraft(experience.id);
+        const seasonId = form.dataset.season;
+        const target = draft?.seasons.find((item) => item.id === seasonId);
+        if (!draft || !target) return;
+
+        const adult = Number(form.querySelector('input[name="adult"]').value);
+        const child = Number(form.querySelector('input[name="child"]').value);
+        if (!Number.isInteger(adult) || adult < 0 || !Number.isInteger(child) || child < 0) {
+            showToast('Geben Sie ganzzahlige Preise ab 0 € ein.');
+            return;
+        }
+
+        const next = draft.seasons.map((season) => (
+            season.id === seasonId ? { ...season, adult, child } : season
+        ));
+        saveSeasonPriceDraft(experience.id, next);
+        closeModal();
+        showToast(`Preise für ${target.months} gespeichert.`);
+        render();
+    }
+
     function bindFormSubmit() {
         const form = document.getElementById('boat-edit-form');
         if (!form) return;
@@ -302,6 +470,8 @@
             event.preventDefault();
             if (form.dataset.form === 'base') saveBaseForm(form);
             else if (form.dataset.form === 'times') saveTimesForm(form);
+            else if (form.dataset.form === 'add-season') saveAddSeasonForm(form);
+            else if (form.dataset.form === 'season') saveSeasonForm(form);
         });
     }
 
@@ -354,6 +524,8 @@
 
             if (action === 'edit-base') openBaseEdit();
             else if (action === 'edit-times') openTimesEdit();
+            else if (action === 'add-season') openAddSeason();
+            else if (action === 'edit-season-row') openSeasonEdit(actionBtn.dataset.season);
         });
 
         modal.addEventListener('click', (event) => {
