@@ -44,9 +44,11 @@
     let departureBookings = [];
     let activeDeparture = null;
 
-    function badge(statusKey) {
+    function badge(statusKey, prominent = false) {
         const status = STATUS[statusKey] || STATUS.available;
-        return `<span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span>`;
+        const tone = statusKey === 'closed' ? 'danger' : status.tone;
+        const classes = prominent ? 'badge departure-status-badge' : 'badge';
+        return `<span class="${classes} tone-${tone}">${escapeHtml(status.label)}</span>`;
     }
 
     function hash(value) {
@@ -274,7 +276,10 @@
             <section class="card departure-details-card">
                 <div class="card-header">
                     <div>
-                        <h4 class="card-title">Abfahrtsdetails</h4>
+                        <div class="departure-heading-row">
+                            <h4 class="card-title mb-0">Abfahrtsdetails</h4>
+                            ${isClosed ? badge(item.status, true) : ''}
+                        </div>
                         <p class="text-muted mb-0">${escapeHtml(item.experienceName)} · ${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)}</p>
                     </div>
                     <div class="departure-top-actions">

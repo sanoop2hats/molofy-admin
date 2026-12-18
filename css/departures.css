@@ -443,6 +443,23 @@
     gap: 1rem;
 }
 
+.departure-heading-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.departure-status-badge {
+    padding: 6px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background-color: var(--tone);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+
 .departure-bookings-card {
     margin-top: 1.25rem;
 }

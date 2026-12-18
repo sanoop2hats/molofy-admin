@@ -93,10 +93,7 @@
                                 <strong>${escapeHtml(boat.boatName)}</strong>
                                 <span>${escapeHtml(boat.boatType)} · ${escapeHtml(boat.boatSize)} · Bis zu ${boat.capacity} Gäste</span>
                             </div>
-                            <a class="btn btn-light btn-icon" href="${boatDetailsHref(boat.id)}"
-                                aria-label="${escapeHtml(boat.boatName)} Details anzeigen">
-                                ${icon('eye')}
-                            </a>
+                            <a class="btn btn-primary" href="${boatDetailsHref(boat.id)}">Boot verwalten</a>
                         </div>
                     </li>`).join('')}
             </ul>`;
