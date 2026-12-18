@@ -182,7 +182,7 @@
         return `
             <section class="card">
                 <div class="card-header season-card-header">
-                    <h4 class="card-title mb-0">Saisonpreise ${draft.year}</h4>
+                    <h4 class="card-title mb-0">Saisonpreise</h4>
                     ${hasSeasons ? `<button type="button" class="btn btn-primary" data-action="add-season">Saisonpreis hinzufügen</button>` : ''}
                 </div>
                 <div class="card-body">
@@ -215,7 +215,7 @@
                         </div>
                     ` : `
                         <div class="season-empty-state">
-                            <p class="text-muted mb-0">Noch keine Saisonpreise für ${draft.year} angelegt.</p>
+                            <p class="text-muted mb-0">Noch keine Saisonpreise angelegt.</p>
                             <button type="button" class="btn btn-primary" data-action="add-season">Saisonpreis hinzufügen</button>
                         </div>
                     `}
@@ -287,7 +287,7 @@
 
         modalMode = 'add-season';
         modalTitle.textContent = 'Saisonpreis hinzufügen';
-        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise ${draft.year}`;
+        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise`;
 
         modalBody.innerHTML = `
             <form id="boat-edit-form" data-form="add-season" autocomplete="off">
@@ -333,7 +333,7 @@
 
         modalMode = 'season';
         modalTitle.textContent = `${season.months} bearbeiten`;
-        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise ${draft.year}`;
+        modalSubtitle.textContent = `${boat.boatName} · Saisonpreise`;
         modalBody.innerHTML = `
             <form id="boat-edit-form" data-form="season" data-season="${escapeHtml(season.id)}" autocomplete="off">
                 <div class="provider-edit-grid provider-edit-grid-prices">
