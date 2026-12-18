@@ -28,6 +28,8 @@
         { id: 'december', name: 'Dezember', short: 'Dez' }
     ];
 
+    const ADD_SEASON_SELECTION_KEY = 'molofy-season-add-selection';
+
     const money = new Intl.NumberFormat('de-DE', {
         style: 'currency',
         currency: 'EUR',
@@ -46,6 +48,38 @@
     let boat = null;
     let experience = null;
     let modalMode = null;
+
+    function readAddSeasonSelections() {
+        try {
+            const parsed = JSON.parse(sessionStorage.getItem(ADD_SEASON_SELECTION_KEY) || '{}');
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAddSeasonSelection(experienceId, monthIds) {
+        const validIds = new Set(MONTHS.map((month) => month.id));
+        const all = readAddSeasonSelections();
+        all[experienceId] = MONTHS
+            .map((month) => month.id)
+            .filter((id) => monthIds.includes(id) && validIds.has(id));
+        try {
+            sessionStorage.setItem(ADD_SEASON_SELECTION_KEY, JSON.stringify(all));
+        } catch (e) {}
+    }
+
+    function initialAddSeasonSelection(draft) {
+        const validIds = new Set(MONTHS.map((month) => month.id));
+        const stored = readAddSeasonSelections()[experience.id];
+        if (Array.isArray(stored)) {
+            return new Set(stored.filter((id) => validIds.has(id)));
+        }
+        if (draft.seasons.length) {
+            return new Set(draft.seasons.map((season) => season.id).filter((id) => validIds.has(id)));
+        }
+        return new Set(MONTHS.slice(3, 10).map((month) => month.id));
+    }
 
     function queryId() {
         return new URLSearchParams(window.location.search).get('id') || '';
@@ -289,6 +323,7 @@
         modalTitle.textContent = 'Saisonpreis hinzufügen';
         modalSubtitle.textContent = `${boat.boatName} · Saisonpreise`;
 
+        const checkedIds = initialAddSeasonSelection(draft);
         modalBody.innerHTML = `
             <form id="boat-edit-form" data-form="add-season" autocomplete="off">
                 <div class="form-field mb-3">
@@ -296,7 +331,7 @@
                     <div class="season-month-grid" id="season-month-grid">
                         ${MONTHS.map((m, i) => `
                             <label class="season-month-chip">
-                                <input type="checkbox" name="months" value="${escapeHtml(m.id)}" data-month-index="${i}"${i >= 3 && i <= 9 ? ' checked' : ''}>
+                                <input type="checkbox" name="months" value="${escapeHtml(m.id)}" data-month-index="${i}"${checkedIds.has(m.id) ? ' checked' : ''}>
                                 <span>${escapeHtml(m.name)}</span>
                             </label>`).join('')}
                     </div>
@@ -318,6 +353,16 @@
         modalFooter.innerHTML = `
             <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
             <button type="submit" class="btn btn-primary" form="boat-edit-form">Speichern</button>`;
+
+        const monthInputs = [...modalBody.querySelectorAll('input[name="months"]')];
+        monthInputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                saveAddSeasonSelection(
+                    experience.id,
+                    monthInputs.filter((item) => item.checked).map((item) => item.value)
+                );
+            });
+        });
 
         openModal();
         bindFormSubmit();
@@ -422,19 +467,17 @@
             return;
         }
 
-        const byId = new Map(draft.seasons.map((season) => [season.id, season]));
-        MONTHS.forEach((month) => {
-            if (!selectedIds.has(month.id)) return;
-            byId.set(month.id, {
+        saveAddSeasonSelection(experience.id, [...selectedIds]);
+
+        const next = MONTHS
+            .filter((month) => selectedIds.has(month.id))
+            .map((month) => ({
                 id: month.id,
                 name: month.name,
                 months: month.name,
                 adult,
                 child
-            });
-        });
-
-        const next = MONTHS.map((month) => byId.get(month.id)).filter(Boolean);
+            }));
         saveSeasonPriceDraft(experience.id, next);
         closeModal();
         showToast(`Saisonpreise für ${selectedIds.size} ${selectedIds.size === 1 ? 'Monat' : 'Monate'} gespeichert.`);
