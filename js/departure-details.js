@@ -278,7 +278,7 @@
                         <p class="text-muted mb-0">${escapeHtml(item.experienceName)} · ${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)}</p>
                     </div>
                     <div class="departure-top-actions">
-                        <button type="button" class="btn btn-primary-blue" data-open-booking${isClosed || !item.remaining ? ' disabled' : ''}>
+                        <button type="button" class="btn btn-primary-blue" data-open-booking${isClosed || !item.remaining ? ' disabled' : ''}${isClosed ? ' title="Abfahrt ist geschlossen"' : !item.remaining ? ' title="Keine freien Plätze verfügbar"' : ''}>
                             ${icon('ticket')}<span>Buchung erstellen</span>
                         </button>
                         <button type="button" class="btn ${isClosed ? 'btn-primary' : 'btn-danger'}" data-open-close>

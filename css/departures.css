@@ -659,6 +659,16 @@
     --btn-hover-color: #fff;
 }
 
+.btn:disabled,
+.btn-primary-blue:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    --btn-hover-bg: var(--btn-bg);
+    --btn-hover-border: var(--btn-border);
+    --btn-hover-color: var(--btn-color);
+}
+
 body.modal-open {
     overflow: hidden;
 }
