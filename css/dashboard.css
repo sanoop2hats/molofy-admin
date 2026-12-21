@@ -427,3 +427,9 @@
     opacity: 1;
     transform: translate(-50%, -50%);
 }
+
+.toast.toast-danger {
+    color: #fff;
+    background-color: var(--danger);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--danger) 40%, rgba(0, 0, 0, 0.25));
+}

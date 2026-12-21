@@ -175,7 +175,7 @@
 
     /* ---------- Toast ---------- */
     let toastTimer;
-    function showToast(message) {
+    function showToast(message, tone = '') {
         let toast = document.querySelector('.toast');
         if (!toast) {
             toast = document.createElement('div');
@@ -184,6 +184,7 @@
             toast.setAttribute('aria-live', 'polite');
             document.body.appendChild(toast);
         }
+        toast.classList.toggle('toast-danger', tone === 'danger');
         toast.textContent = message;
         requestAnimationFrame(() => toast.classList.add('show'));
         clearTimeout(toastTimer);

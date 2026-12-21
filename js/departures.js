@@ -183,7 +183,7 @@
         item.remaining = 0;
         saveDeparture(item);
         renderCalendar();
-        showToast('Abfahrt für diesen Tag geschlossen.');
+        showToast('Abfahrt für diesen Tag geschlossen.', 'danger');
     }
 
     function openConfirmModal(config) {
@@ -223,11 +223,11 @@
                 id,
                 note,
                 withRefund,
-                title: 'Abfahrt wirklich schließen?',
+                title: 'Abfahrt schließen',
                 text: item.sold > 0 && withRefund
                     ? `Möchten Sie diese Abfahrt wirklich schließen und ${item.sold} gebuchte ${item.sold === 1 ? 'Platz' : 'Plätze'} stornieren und erstatten?`
                     : 'Möchten Sie diese Abfahrt für diesen Tag wirklich schließen?',
-                submitLabel: 'Ja, Abfahrt schließen'
+                submitLabel: 'Abfahrt schließen'
             });
         } else if (action === 'reopen') {
             openConfirmModal({
@@ -235,7 +235,7 @@
                 id,
                 title: 'Abfahrt wirklich wieder öffnen?',
                 text: 'Möchten Sie diese Abfahrt wieder für Buchungen öffnen?',
-                submitLabel: 'Ja, wieder öffnen'
+                submitLabel: 'wieder öffnen'
             });
         }
     }

@@ -636,7 +636,7 @@
 
 .modal-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 1.25rem 1.35rem;
