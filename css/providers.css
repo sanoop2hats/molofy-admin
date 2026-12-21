@@ -583,9 +583,13 @@
     box-shadow: var(--box-shadow-lg);
 }
 
+.modal-dialog.modal-dialog-sm {
+    width: min(440px, 100%);
+}
+
 .modal-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 1.25rem 1.35rem;
@@ -606,7 +610,16 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 0 1.35rem 1.35rem;
+    padding: 1rem 1.35rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-danger {
+    --btn-color: #fff;
+    --btn-bg: var(--danger);
+    --btn-border: var(--danger);
+    --btn-hover-bg: #a83232;
+    --btn-hover-border: #a83232;
 }
 
 body.modal-open {

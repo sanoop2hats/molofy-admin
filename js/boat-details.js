@@ -85,17 +85,11 @@
         const adult = experience?.priceAdult ?? 0;
         const child = experience?.priceChild ?? 0;
         const senior = Math.max(0, Math.round(adult * 0.85));
-        const extraLabel = boat?.boatType === 'Katamaran'
-            ? 'VIP-Ticket'
-            : boat?.boatType === 'Segelyacht'
-                ? 'Komfort-Ticket'
-                : 'Premium-Ticket';
         return [
             { key: 'adult', label: 'Erwachsene (9–99)', defaultValue: adult },
             { key: 'child', label: 'Kinder (2–8)', defaultValue: child },
             { key: 'senior', label: 'Senioren (65+)', defaultValue: senior },
-            { key: 'toddler', label: 'Kleinkinder (0–1)', defaultValue: 0 },
-            { key: 'ticketClass', label: extraLabel, defaultValue: Math.round(adult * 1.25) }
+            { key: 'toddler', label: 'Kleinkinder (0–1)', defaultValue: 0 }
         ];
     }
 
@@ -534,6 +528,19 @@
         render();
     }
 
+    function openDeleteSeasonConfirm(seasonId) {
+        const draft = seasonPriceDraft(experience.id);
+        const target = draft?.seasons.find((item) => item.id === seasonId);
+        if (!draft || !target) return;
+
+        modalMode = 'delete-season';
+        modalTitle.textContent = 'Saisonpreis löschen';
+        modalSubtitle.textContent = '';
+        modalBody.innerHTML = `<p class="mb-0">Möchten Sie den Saisonpreis für <strong>${escapeHtml(target.months)}</strong> wirklich löschen?</p>`;
+        modalFooter.innerHTML = `<button type="button" class="btn btn-danger" data-action="confirm-delete-season" data-season="${escapeHtml(seasonId)}">Löschen</button>`;
+        openModal();
+    }
+
     function deleteSeasonRow(seasonId) {
         const draft = seasonPriceDraft(experience.id);
         const target = draft?.seasons.find((item) => item.id === seasonId);
@@ -541,7 +548,8 @@
 
         const next = draft.seasons.filter((season) => season.id !== seasonId);
         saveSeasonPriceDraft(experience.id, next);
-        showToast(`Saisonpreis für ${target.months} gelöscht.`);
+        closeModal();
+        showToast(`Saisonpreis für ${target.months} gelöscht.`, 'danger');
         render();
     }
 
@@ -608,11 +616,16 @@
             else if (action === 'edit-times') openTimesEdit();
             else if (action === 'add-season') openAddSeason();
             else if (action === 'edit-season-row') openSeasonEdit(actionBtn.dataset.season);
-            else if (action === 'delete-season-row') deleteSeasonRow(actionBtn.dataset.season);
+            else if (action === 'delete-season-row') openDeleteSeasonConfirm(actionBtn.dataset.season);
         });
 
         modal.addEventListener('click', (event) => {
-            if (event.target.closest('[data-modal-close]')) closeModal();
+            if (event.target.closest('[data-modal-close]')) {
+                closeModal();
+                return;
+            }
+            const confirmDelete = event.target.closest('[data-action="confirm-delete-season"]');
+            if (confirmDelete) deleteSeasonRow(confirmDelete.dataset.season);
         });
 
         document.addEventListener('keydown', (event) => {

@@ -18,6 +18,7 @@
     let selectedDate = '2026-12-13';
     let listPage = 1;
     let closingId = null;
+    let adjustingId = null;
     let pendingClose = null;
 
     const modal = document.getElementById('day-departure-modal');
@@ -94,10 +95,25 @@
             </div>`;
     }
 
-    function departureBlockHtml(item) {
-        const isClosed = item.status === 'closed';
-        const min = item.sold + item.held;
+    function adjustSeatsFormHtml(item) {
         const id = escapeHtml(item.id);
+        const maxRemaining = Math.max(0, item.boatCapacity - item.sold - item.held);
+        return `
+            <div class="day-departure-adjust">
+                <div class="form-field mb-0">
+                    <label class="form-label" for="adjust-remaining-${id}">Verbleibende Plätze</label>
+                    <input type="number" class="form-control" id="adjust-remaining-${id}"
+                        min="0" max="${maxRemaining}" step="1" value="${item.remaining}">
+                    <p class="text-muted close-refund-hint mb-0">Maximal ${maxRemaining} verbleibende Plätze (Bootkapazität: ${item.boatCapacity}, verkauft: ${item.sold}).</p>
+                </div>
+                <div class="day-departure-actions">
+                    <button type="button" class="btn btn-light" data-day-action="cancel-adjust" data-id="${id}">Abbrechen</button>
+                    <button type="button" class="btn btn-primary" data-day-action="save-adjust" data-id="${id}">${icon('check')}<span>Speichern</span></button>
+                </div>
+            </div>`;
+    }
+
+    function departureBlockHtml(item) {
         return `
             <article class="day-departure-block">
                 <div class="day-departure-block-head">
@@ -108,19 +124,11 @@
                     ${badge(item.status)}
                 </div>
                 <dl class="day-departure-rows">
+                    <div><dt>Zugewiesene Plätze</dt><dd>${item.allocated}</dd></div>
                     <div><dt>Verkaufte Plätze</dt><dd>${item.sold}</dd></div>
                     <div><dt>Verbleibende Plätze</dt><dd>${item.remaining}</dd></div>
                 </dl>
-                <div class="capacity-stepper">
-                    <span class="capacity-stepper-label">Tageskapazität</span>
-                    <div class="capacity-stepper-controls">
-                        <button type="button" class="btn btn-light btn-icon" data-day-action="decrease" data-id="${id}"
-                            aria-label="Kapazität verringern"${isClosed || item.allocated <= min ? ' disabled' : ''}>−</button>
-                        <span class="capacity-stepper-value">${item.allocated}</span>
-                        <button type="button" class="btn btn-light btn-icon" data-day-action="increase" data-id="${id}"
-                            aria-label="Kapazität erhöhen"${isClosed || item.allocated >= item.boatCapacity ? ' disabled' : ''}>+</button>
-                    </div>
-                </div>
+                ${adjustingId === item.id ? adjustSeatsFormHtml(item) : ''}
                 ${closingId === item.id ? closeFormHtml(item) : ''}
             </article>`;
     }
@@ -134,6 +142,9 @@
         const first = items[0];
         const firstId = escapeHtml(first.id);
         const isClosed = first.status === 'closed';
+        const adjustBtn = !isClosed && adjustingId !== first.id
+            ? `<button type="button" class="btn btn-light" data-day-action="adjust" data-id="${firstId}">${icon('equalizer')}<span>Plätze anpassen</span></button>`
+            : '';
         const closeBtn = closingId === first.id ? '' : isClosed
             ? `<button type="button" class="btn btn-primary" data-day-action="reopen" data-id="${firstId}">${icon('check')}<span>Wieder öffnen</span></button>`
             : `<button type="button" class="btn btn-danger" data-day-action="close" data-id="${firstId}">${icon('calendar-close')}<span>Abfahrt schließen</span></button>`;
@@ -141,7 +152,7 @@
         modalSubtitle.textContent = `${dayFmt.format(new Date(`${dateIso}T00:00:00`))} · ${activeBoat().boatName}`;
         modalBody.innerHTML = items.map(departureBlockHtml).join('');
         modalFooter.innerHTML = `
-            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            ${adjustBtn}
             ${closeBtn}
             <a class="btn btn-primary" href="${detailsHref(first.id)}">${icon('pencil')}<span>Buchung verwalten</span></a>`;
         modal.hidden = false;
@@ -152,6 +163,7 @@
         modal.hidden = true;
         document.body.classList.remove('modal-open');
         closingId = null;
+        adjustingId = null;
     }
 
     function closeConfirmModal() {
@@ -201,16 +213,31 @@
         const item = getDeparture(id);
         if (!item) return;
 
-        if (action === 'increase' || action === 'decrease') {
-            const next = item.allocated + (action === 'increase' ? 1 : -1);
-            if (next < item.sold + item.held || next > item.boatCapacity) return;
-            item.allocated = next;
+        if (action === 'adjust') {
+            adjustingId = id;
+            closingId = null;
+            openDayModal(selectedDate);
+        } else if (action === 'cancel-adjust') {
+            adjustingId = null;
+            openDayModal(selectedDate);
+        } else if (action === 'save-adjust') {
+            const input = document.getElementById(`adjust-remaining-${id}`);
+            const maxRemaining = Math.max(0, item.boatCapacity - item.sold - item.held);
+            const value = Number(input?.value);
+            if (!Number.isInteger(value) || value < 0 || value > maxRemaining) {
+                showToast(`Verbleibende Plätze müssen zwischen 0 und ${maxRemaining} liegen.`, 'danger');
+                return;
+            }
+            item.allocated = item.sold + item.held + value;
             refreshStatus(item);
             saveDeparture(item);
+            adjustingId = null;
             renderCalendar();
             openDayModal(selectedDate);
+            showToast('Plätze aktualisiert.');
         } else if (action === 'close') {
             closingId = id;
+            adjustingId = null;
             openDayModal(selectedDate);
         } else if (action === 'cancel-close') {
             closingId = null;
@@ -528,6 +555,7 @@
             if (!day || day.disabled) return;
             selectedDate = day.dataset.date;
             closingId = null;
+            adjustingId = null;
             renderCalendar();
             openDayModal(selectedDate);
         });

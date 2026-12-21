@@ -347,8 +347,8 @@
 }
 
 .cal-event.is-closed {
-    color: #6c757d;
-    background: color-mix(in srgb, #6c757d 12%, #fff);
+    color: #9d2235;
+    background: color-mix(in srgb, #9d2235 12%, #fff);
     text-decoration: line-through;
 }
 
@@ -378,7 +378,7 @@
 .dot--ok { background: var(--success); }
 .dot--few { background: #c47a10; }
 .dot--full { background: var(--danger); }
-.dot--closed { background: #8b93a7; }
+.dot--closed { background: #9d2235; }
 
 @media (max-width: 767.98px) {
     .cal-toolbar {
@@ -413,7 +413,7 @@
 .legend-dot.is-available { background-color: var(--success); }
 .legend-dot.is-limited { background-color: #c47b1a; }
 .legend-dot.is-soldout { background-color: var(--danger); }
-.legend-dot.is-closed { background-color: #8b93a7; }
+.legend-dot.is-closed { background-color: #9d2235; }
 
 .departure-day-list {
     display: grid;
@@ -805,10 +805,11 @@ body.modal-open {
     font-weight: var(--font-weight-semibold);
 }
 
-.capacity-stepper-value {
-    min-width: 2.5rem;
+.capacity-stepper-input {
+    width: 72px;
+    padding: 6px 8px;
     text-align: center;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--heading-color);
 }
