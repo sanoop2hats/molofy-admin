@@ -292,17 +292,19 @@
         modalTitle.textContent = 'Grundpreis bearbeiten';
         modalSubtitle.textContent = `${boat.boatName} · ${experience.name}`;
         modalBody.innerHTML = `
-            <form id="boat-edit-form" data-form="base" autocomplete="off">
+            <form id="boat-edit-form" data-form="base" autocomplete="off" novalidate>
                 <div class="provider-edit-grid provider-edit-grid-prices">
                     <div class="form-field">
                         <label class="form-label" for="price-adult-base">Erwachsene (9–99)</label>
                         <input type="number" class="form-control" id="price-adult-base"
-                            name="adult-base" min="0" step="1" value="${experience.priceAdult ?? 0}" required>
+                            name="adult-base" min="1" step="1" value="${experience.priceAdult ?? 1}" required>
+                        <div class="field-error" data-error-for="adult-base" hidden></div>
                     </div>
                     <div class="form-field">
                         <label class="form-label" for="price-child-base">Kinder (2–8)</label>
                         <input type="number" class="form-control" id="price-child-base"
-                            name="child-base" min="0" step="1" value="${experience.priceChild ?? 0}" required>
+                            name="child-base" min="1" step="1" value="${experience.priceChild ?? 1}" required>
+                        <div class="field-error" data-error-for="child-base" hidden></div>
                     </div>
                 </div>
             </form>`;
@@ -425,13 +427,27 @@
         bindFormSubmit();
     }
 
-    function saveBaseForm(form) {
-        const baseAdult = Number(form.querySelector('input[name="adult-base"]').value);
-        const baseChild = Number(form.querySelector('input[name="child-base"]').value);
-        if (!Number.isInteger(baseAdult) || baseAdult < 0 || !Number.isInteger(baseChild) || baseChild < 0) {
-            showToast('Geben Sie ganzzahlige Preise ab 0 € ein.');
-            return;
+    function setFieldError(form, name, message) {
+        const input = form.querySelector(`input[name="${name}"]`);
+        const errorEl = form.querySelector(`[data-error-for="${name}"]`);
+        if (input) input.classList.toggle('is-invalid', Boolean(message));
+        if (errorEl) {
+            errorEl.textContent = message || '';
+            errorEl.hidden = !message;
         }
+    }
+
+    function saveBaseForm(form) {
+        const adultInput = form.querySelector('input[name="adult-base"]');
+        const childInput = form.querySelector('input[name="child-base"]');
+        const baseAdult = Number(adultInput.value);
+        const baseChild = Number(childInput.value);
+        const adultInvalid = !adultInput.value.trim() || !Number.isInteger(baseAdult) || baseAdult < 1;
+        const childInvalid = !childInput.value.trim() || !Number.isInteger(baseChild) || baseChild < 1;
+
+        setFieldError(form, 'adult-base', adultInvalid ? 'Bitte einen gültigen Preis ab 1 € eingeben.' : '');
+        setFieldError(form, 'child-base', childInvalid ? 'Bitte einen gültigen Preis ab 1 € eingeben.' : '');
+        if (adultInvalid || childInvalid) return;
 
         saveExperienceSettings(experience.id, {
             priceAdult: baseAdult,
