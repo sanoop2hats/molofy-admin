@@ -51,13 +51,13 @@
     <script src="js/auth.js?v=3"></script>
     <link rel="stylesheet" href="css/sidebar.css?v=18">
     <link rel="stylesheet" href="css/dashboard.css?v=23">
-    <link rel="stylesheet" href="css/departures.css?v=62">
+    <link rel="stylesheet" href="css/departures.css?v=67">
     <link rel="stylesheet" href="css/responsive.css?v=11">
 
     <script src="js/components.js?v=20" defer></script>
     <script src="js/catalog.js?v=8" defer></script>
     <script src="js/departures-data.js?v=5" defer></script>
-    <script src="js/departures.js?v=49" defer></script>
+    <script src="js/departures.js?v=56" defer></script>
     <script src="js/main.js?v=2" defer></script>
 </head>
 
@@ -263,18 +263,45 @@
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <th class="is-sticky-col">Erlebnis</th>
-                                        <th>Boot</th>
-                                        <th>Betreiber</th>
-                                        <th>Abfahrt</th>
-                                        <th>Rückkehr</th>
-                                        <th class="text-end">Zugewiesen</th>
-                                        <th class="text-end">Verkauft</th>
-                                        <th class="text-end">Vorgehalten</th>
-                                        <th class="text-end">Verbleibend</th>
-                                        <th class="text-end">Eingecheckt</th>
-                                        <th>Status</th>
-                                        <th class="text-end">Aktionen</th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="table-sort-btn"
+                                                data-sort="operator"><span>Betreiber</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" aria-sort="ascending"><button type="button"
+                                                class="table-sort-btn" data-sort="departure"><span>Abfahrt</span><span
+                                                    class="sort-indicator" aria-hidden="true"></span></button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="table-sort-btn"
+                                                data-sort="returnTime"><span>Rückkehr</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end" aria-sort="none"><button type="button"
+                                                class="table-sort-btn is-end"
+                                                data-sort="allocated"><span>Zugewiesen</span><span
+                                                    class="sort-indicator" aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end" aria-sort="none"><button type="button"
+                                                class="table-sort-btn is-end"
+                                                data-sort="sold"><span>Verkauft</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end" aria-sort="none"><button type="button"
+                                                class="table-sort-btn is-end"
+                                                data-sort="held"><span>Vorgehalten</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end" aria-sort="none"><button type="button"
+                                                class="table-sort-btn is-end"
+                                                data-sort="remaining"><span>Verbleibend</span><span
+                                                    class="sort-indicator" aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end" aria-sort="none"><button type="button"
+                                                class="table-sort-btn is-end"
+                                                data-sort="checkedIn"><span>Eingecheckt</span><span
+                                                    class="sort-indicator" aria-hidden="true"></span></button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="table-sort-btn"
+                                                data-sort="status"><span>Status</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="table-sort-btn"
+                                                data-sort="experience"><span>Erlebnis</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" aria-sort="none"><button type="button" class="table-sort-btn"
+                                                data-sort="boat"><span>Boot</span><span class="sort-indicator"
+                                                    aria-hidden="true"></span></button></th>
+                                        <th scope="col" class="text-end">Aktionen</th>
                                     </tr>
                                 </thead>
                                 <tbody id="departures-list-body"></tbody>
@@ -310,6 +337,46 @@
     </div>
 
     <div class="sidenav-backdrop" data-action="close-sidenav"></div>
+
+    <div class="modal-root" id="day-departure-modal" hidden>
+        <div class="modal-backdrop" data-modal-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="day-departure-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h4 class="modal-title" id="day-departure-modal-title">Abfahrten</h4>
+                    <p class="text-muted mb-0" id="day-departure-modal-subtitle"></p>
+                </div>
+                <button type="button" class="btn btn-light btn-icon" data-modal-close aria-label="Schließen">
+                    <svg class="icon">
+                        <use href="#ri-close"></use>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="day-departure-modal-body"></div>
+            <div class="modal-footer" id="day-departure-modal-footer"></div>
+        </div>
+    </div>
+
+    <div class="modal-root" id="confirm-close-modal" hidden>
+        <div class="modal-backdrop" data-confirm-cancel></div>
+        <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-close-title">
+            <div class="modal-header">
+                <h4 class="modal-title" id="confirm-close-title">Abfahrt wirklich schließen?</h4>
+                <button type="button" class="btn btn-light btn-icon" data-confirm-cancel aria-label="Schließen">
+                    <svg class="icon">
+                        <use href="#ri-close"></use>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="confirm-close-text">Möchten Sie diese Abfahrt für diesen Tag wirklich schließen?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-confirm-cancel>Abbrechen</button>
+                <button type="button" class="btn btn-danger" id="confirm-close-submit">Ja, Abfahrt schließen</button>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

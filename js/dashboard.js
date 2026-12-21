@@ -70,7 +70,7 @@
         };
     });
 
-    const money = new Intl.NumberFormat('en-IE', {
+    const money = new Intl.NumberFormat('de-DE', {
         style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0
     });
     const shortDate = new Intl.DateTimeFormat('de-DE', {

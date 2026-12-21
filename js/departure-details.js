@@ -602,8 +602,8 @@
                     <input type="email" class="form-control" id="cb-email">
                 </div>
                 <div class="form-field mb-0">
-                    <label class="form-label" for="cb-mobile">Telefonnummer</label>
-                    <input type="tel" class="form-control" id="cb-mobile">
+                    <label class="form-label" for="cb-mobile">Mobilnummer *</label>
+                    <input type="tel" class="form-control" id="cb-mobile" placeholder="+49 151 23456789" required>
                 </div>
                 <div class="form-field mb-0">
                     <label class="form-label" for="cb-adults">Erwachsene *</label>
@@ -634,6 +634,11 @@
                         <option value="Belgien">Belgien</option>
                         <option value="Spanien">Spanien</option>
                         <option value="Vereinigtes Königreich">Vereinigtes Königreich</option>
+                        <option value="Luxemburg">Luxemburg</option>
+                        <option value="Norwegen">Norwegen</option>
+                        <option value="Schweden">Schweden</option>
+                        <option value="USA">USA</option>
+                        <option value="Australien">Australien</option>
                         <option value="Sonstiges">Sonstiges</option>
                     </select>
                 </div>
@@ -653,10 +658,15 @@
 
         const firstName = document.getElementById('cb-first-name').value.trim();
         const lastName = document.getElementById('cb-last-name').value.trim();
+        const mobile = document.getElementById('cb-mobile').value.trim();
         const adults = Number(document.getElementById('cb-adults').value);
         const children = Number(document.getElementById('cb-children').value);
         if (!firstName || !lastName) {
             showToast('Bitte Vor- und Nachname eingeben.');
+            return;
+        }
+        if (!mobile || !/^[+\d][\d\s\-()]{6,}$/.test(mobile)) {
+            showToast('Bitte eine gültige Mobilnummer eingeben.');
             return;
         }
         if (!Number.isInteger(adults) || !Number.isInteger(children) || adults < 0 || children < 0 || adults + children < 1) {
@@ -678,7 +688,7 @@
             ref: `MLF-M${Date.now().toString().slice(-6)}`,
             guest,
             email: document.getElementById('cb-email').value.trim(),
-            mobile: document.getElementById('cb-mobile').value.trim(),
+            mobile,
             address,
             adults,
             children,

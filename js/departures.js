@@ -17,6 +17,21 @@
     let calendarMonth = new Date(2026, 11, 1);
     let selectedDate = '2026-12-13';
     let listPage = 1;
+    let closingId = null;
+    let pendingClose = null;
+
+    const modal = document.getElementById('day-departure-modal');
+    const modalSubtitle = document.getElementById('day-departure-modal-subtitle');
+    const modalBody = document.getElementById('day-departure-modal-body');
+    const modalFooter = document.getElementById('day-departure-modal-footer');
+    const confirmModal = document.getElementById('confirm-close-modal');
+    const confirmTitle = document.getElementById('confirm-close-title');
+    const confirmText = document.getElementById('confirm-close-text');
+    const confirmSubmit = document.getElementById('confirm-close-submit');
+    let sortKey = 'departure';
+    let sortDir = 'asc';
+
+    const NUMERIC_SORTS = new Set(['allocated', 'sold', 'held', 'remaining', 'checkedIn']);
 
     const dayFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
     const monthFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
@@ -48,6 +63,181 @@
     function badge(statusKey) {
         const status = STATUS[statusKey] || STATUS.available;
         return `<span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span>`;
+    }
+
+    function closeFormHtml(item) {
+        return `
+            <div class="day-departure-adjust">
+                ${item.sold > 0 ? `
+                    <div class="alert alert-warning close-refund-alert mb-0">
+                        ${icon('info')}
+                        <div>
+                            <strong>Diese Abfahrt hat ${item.sold} bestätigte ${item.sold === 1 ? 'Buchungsplatz' : 'Buchungsplätze'}.</strong>
+                            <div>Beim Schließen kann der Administrator betroffene Buchungen in einem Schritt stornieren und erstatten.</div>
+                        </div>
+                    </div>
+                    <label class="form-field close-refund-option mb-0">
+                        <input type="checkbox" id="close-refund-${escapeHtml(item.id)}" checked>
+                        <span>Betroffene Buchungen beim Schließen dieser Abfahrt stornieren und erstatten</span>
+                    </label>
+                    <p class="text-muted close-refund-hint mb-0">Wenn Sie dies deaktiviert lassen, können Sie einzelne Buchungen später in der Buchungsliste unten erstatten.</p>` : `
+                    <p class="mb-0 text-muted">Dieser Abfahrt sind derzeit keine bestätigten Buchungen zugewiesen.</p>`}
+                <div class="form-field mb-0">
+                    <label class="form-label" for="close-note-${escapeHtml(item.id)}">Interne Notiz</label>
+                    <textarea class="form-control" id="close-note-${escapeHtml(item.id)}" rows="3"
+                        placeholder="Nur für Administratoren sichtbar">${escapeHtml(item.note || '')}</textarea>
+                </div>
+                <div class="day-departure-actions">
+                    <button type="button" class="btn btn-light" data-day-action="cancel-close" data-id="${escapeHtml(item.id)}">Abbrechen</button>
+                    <button type="button" class="btn btn-danger" data-day-action="confirm-close" data-id="${escapeHtml(item.id)}">${icon('calendar-close')}<span>Schließen bestätigen</span></button>
+                </div>
+            </div>`;
+    }
+
+    function departureBlockHtml(item) {
+        const isClosed = item.status === 'closed';
+        const min = item.sold + item.held;
+        const id = escapeHtml(item.id);
+        return `
+            <article class="day-departure-block">
+                <div class="day-departure-block-head">
+                    <div>
+                        <strong>${escapeHtml(item.experienceName)}</strong>
+                        <div class="text-muted">${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)} · ${escapeHtml(item.boatName)}</div>
+                    </div>
+                    ${badge(item.status)}
+                </div>
+                <dl class="day-departure-rows">
+                    <div><dt>Verkaufte Plätze</dt><dd>${item.sold}</dd></div>
+                    <div><dt>Verbleibende Plätze</dt><dd>${item.remaining}</dd></div>
+                </dl>
+                <div class="capacity-stepper">
+                    <span class="capacity-stepper-label">Tageskapazität</span>
+                    <div class="capacity-stepper-controls">
+                        <button type="button" class="btn btn-light btn-icon" data-day-action="decrease" data-id="${id}"
+                            aria-label="Kapazität verringern"${isClosed || item.allocated <= min ? ' disabled' : ''}>−</button>
+                        <span class="capacity-stepper-value">${item.allocated}</span>
+                        <button type="button" class="btn btn-light btn-icon" data-day-action="increase" data-id="${id}"
+                            aria-label="Kapazität erhöhen"${isClosed || item.allocated >= item.boatCapacity ? ' disabled' : ''}>+</button>
+                    </div>
+                </div>
+                ${closingId === item.id ? closeFormHtml(item) : ''}
+            </article>`;
+    }
+
+    function openDayModal(dateIso) {
+        const items = filteredDepartures()
+            .filter((item) => item.date === dateIso)
+            .sort((a, b) => a.time.localeCompare(b.time));
+        if (!items.length) return;
+
+        const first = items[0];
+        const firstId = escapeHtml(first.id);
+        const isClosed = first.status === 'closed';
+        const closeBtn = closingId === first.id ? '' : isClosed
+            ? `<button type="button" class="btn btn-primary" data-day-action="reopen" data-id="${firstId}">${icon('check')}<span>Wieder öffnen</span></button>`
+            : `<button type="button" class="btn btn-danger" data-day-action="close" data-id="${firstId}">${icon('calendar-close')}<span>Abfahrt schließen</span></button>`;
+
+        modalSubtitle.textContent = `${dayFmt.format(new Date(`${dateIso}T00:00:00`))} · ${activeBoat().boatName}`;
+        modalBody.innerHTML = items.map(departureBlockHtml).join('');
+        modalFooter.innerHTML = `
+            <button type="button" class="btn btn-light" data-modal-close>Abbrechen</button>
+            ${closeBtn}
+            <a class="btn btn-primary" href="${detailsHref(first.id)}">${icon('pencil')}<span>Buchung verwalten</span></a>`;
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+    }
+
+    function closeDayModal() {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        closingId = null;
+    }
+
+    function closeConfirmModal() {
+        confirmModal.hidden = true;
+        document.body.classList.remove('modal-open');
+        pendingClose = null;
+    }
+
+    function executeConfirmAction() {
+        if (!pendingClose) return;
+        const { type, id, note, withRefund } = pendingClose;
+        const item = getDeparture(id);
+        closeConfirmModal();
+        if (!item) return;
+
+        if (type === 'reopen') {
+            item.status = 'available';
+            item.closedWithBulkRefund = false;
+            refreshStatus(item);
+            saveDeparture(item);
+            renderCalendar();
+            showToast('Abfahrt wieder geöffnet.');
+            return;
+        }
+
+        item.note = note;
+        item.closedWithBulkRefund = withRefund;
+        item.status = 'closed';
+        item.remaining = 0;
+        saveDeparture(item);
+        renderCalendar();
+        showToast('Abfahrt für diesen Tag geschlossen.');
+    }
+
+    function openConfirmModal(config) {
+        pendingClose = config;
+        closeDayModal();
+        confirmTitle.textContent = config.title;
+        confirmText.textContent = config.text;
+        confirmSubmit.textContent = config.submitLabel;
+        confirmSubmit.className = `btn ${config.type === 'reopen' ? 'btn-primary' : 'btn-danger'}`;
+        confirmModal.hidden = false;
+        document.body.classList.add('modal-open');
+    }
+
+    function handleDayAction(action, id) {
+        const item = getDeparture(id);
+        if (!item) return;
+
+        if (action === 'increase' || action === 'decrease') {
+            const next = item.allocated + (action === 'increase' ? 1 : -1);
+            if (next < item.sold + item.held || next > item.boatCapacity) return;
+            item.allocated = next;
+            refreshStatus(item);
+            saveDeparture(item);
+            renderCalendar();
+            openDayModal(selectedDate);
+        } else if (action === 'close') {
+            closingId = id;
+            openDayModal(selectedDate);
+        } else if (action === 'cancel-close') {
+            closingId = null;
+            openDayModal(selectedDate);
+        } else if (action === 'confirm-close') {
+            const withRefund = Boolean(document.getElementById(`close-refund-${id}`)?.checked);
+            const note = document.getElementById(`close-note-${id}`)?.value.trim() || '';
+            openConfirmModal({
+                type: 'close',
+                id,
+                note,
+                withRefund,
+                title: 'Abfahrt wirklich schließen?',
+                text: item.sold > 0 && withRefund
+                    ? `Möchten Sie diese Abfahrt wirklich schließen und ${item.sold} gebuchte ${item.sold === 1 ? 'Platz' : 'Plätze'} stornieren und erstatten?`
+                    : 'Möchten Sie diese Abfahrt für diesen Tag wirklich schließen?',
+                submitLabel: 'Ja, Abfahrt schließen'
+            });
+        } else if (action === 'reopen') {
+            openConfirmModal({
+                type: 'reopen',
+                id,
+                title: 'Abfahrt wirklich wieder öffnen?',
+                text: 'Möchten Sie diese Abfahrt wieder für Buchungen öffnen?',
+                submitLabel: 'Ja, wieder öffnen'
+            });
+        }
     }
 
     function fillBoatTabs() {
@@ -188,22 +378,48 @@
         )).join('');
     }
 
+    function sortValue(item, key) {
+        if (key === 'departure') return `${item.date}T${item.time}`;
+        if (key === 'returnTime') return item.returnTime;
+        if (key === 'operator') return item.operator;
+        if (key === 'experience') return item.experienceName;
+        if (key === 'boat') return item.boatName;
+        if (key === 'status') return (STATUS[item.status] || STATUS.available).label;
+        return Number(item[key] ?? 0);
+    }
+
+    function compareDepartures(a, b) {
+        const av = sortValue(a, sortKey);
+        const bv = sortValue(b, sortKey);
+        let diff = typeof av === 'number' && typeof bv === 'number'
+            ? av - bv
+            : String(av).localeCompare(String(bv), 'de');
+        if (diff === 0) diff = `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`);
+        return sortDir === 'asc' ? diff : -diff;
+    }
+
+    function syncSortHeaders() {
+        document.querySelectorAll('#list-view [data-sort]').forEach((btn) => {
+            const th = btn.closest('th');
+            const active = btn.dataset.sort === sortKey;
+            btn.classList.toggle('is-sorted', active);
+            btn.dataset.dir = active ? sortDir : '';
+            if (th) th.setAttribute('aria-sort', active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+        });
+    }
+
     function renderList() {
-        const items = filteredDepartures().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+        const items = filteredDepartures().sort(compareDepartures);
         const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
         if (listPage > totalPages) listPage = totalPages;
         const start = (listPage - 1) * PAGE_SIZE;
         const pageItems = items.slice(start, start + PAGE_SIZE);
 
+        syncSortHeaders();
         document.getElementById('list-caption').textContent = `${items.length} Abfahrten · ${activeBoat().boatName}`;
         document.getElementById('departures-list-body').innerHTML = pageItems.length
             ? pageItems.map((item) => `
                 <tr>
-                    <td class="is-sticky-col">
-                        <div class="fw-semibold">${escapeHtml(item.experienceName)}</div>
-                        <div class="text-muted">${escapeHtml(item.experienceShort)}</div>
-                    </td>
-                    <td>${escapeHtml(item.boatName)}</td>
                     <td>${escapeHtml(item.operator)}</td>
                     <td>${dayFmt.format(new Date(`${item.date}T00:00:00`))}, ${escapeHtml(item.time)}</td>
                     <td>${escapeHtml(item.returnTime)}</td>
@@ -213,6 +429,11 @@
                     <td class="text-end">${item.remaining}</td>
                     <td class="text-end">${item.checkedIn}</td>
                     <td>${badge(item.status)}</td>
+                    <td>
+                        <div class="fw-semibold">${escapeHtml(item.experienceName)}</div>
+                        <div class="text-muted">${escapeHtml(item.experienceShort)}</div>
+                    </td>
+                    <td>${escapeHtml(item.boatName)}</td>
                     <td class="text-end">
                         <a class="btn btn-view btn-icon" href="${detailsHref(item.id)}" aria-label="Abfahrtsdetails anzeigen">
                             ${icon('eye')}
@@ -268,6 +489,20 @@
             setView('list');
         });
 
+        document.getElementById('list-view').addEventListener('click', (event) => {
+            const sortBtn = event.target.closest('[data-sort]');
+            if (!sortBtn) return;
+            const key = sortBtn.dataset.sort;
+            if (sortKey === key) {
+                sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortKey = key;
+                sortDir = NUMERIC_SORTS.has(key) ? 'desc' : 'asc';
+            }
+            listPage = 1;
+            renderList();
+        });
+
         document.getElementById('departures-list-pagination').addEventListener('click', (event) => {
             const pageNumber = event.target.closest('[data-page-number]')?.dataset.pageNumber;
             const direction = event.target.closest('[data-page]')?.dataset.page;
@@ -292,10 +527,34 @@
             const day = event.target.closest('[data-date]');
             if (!day || day.disabled) return;
             selectedDate = day.dataset.date;
-            const item = filteredDepartures()
-                .filter((row) => row.date === selectedDate)
-                .sort((a, b) => a.time.localeCompare(b.time))[0];
-            if (item) window.location.href = detailsHref(item.id);
+            closingId = null;
+            renderCalendar();
+            openDayModal(selectedDate);
+        });
+
+        modal.addEventListener('click', (event) => {
+            if (event.target.closest('[data-modal-close]')) {
+                closeDayModal();
+                return;
+            }
+            const btn = event.target.closest('[data-day-action]');
+            if (btn && !btn.disabled) handleDayAction(btn.dataset.dayAction, btn.dataset.id);
+        });
+
+        confirmModal.addEventListener('click', (event) => {
+            if (event.target.closest('[data-confirm-cancel]')) {
+                closeConfirmModal();
+                return;
+            }
+            if (event.target.closest('#confirm-close-submit')) {
+                executeConfirmAction();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            if (!confirmModal.hidden) closeConfirmModal();
+            else if (!modal.hidden) closeDayModal();
         });
 
     }
