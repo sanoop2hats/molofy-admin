@@ -46,7 +46,7 @@
             <section class="card">
                 <div class="card-header">
                     <div>
-                        <h4 class="card-title">Verfügbare Plätze</h4>
+                        <h4 class="card-title">Verfügbare Sitzplätze</h4>
                         <p class="text-muted mb-0">${escapeHtml(item.boatName)} · ${dateLabel} · ${escapeHtml(item.time)} – ${escapeHtml(item.returnTime)}</p>
                     </div>
                     <span class="badge tone-${status.tone}">${escapeHtml(status.label)}</span>
@@ -55,9 +55,9 @@
                     <div class="kpi-grid departure-kpi-grid">
                         ${[
                             { label: 'Online-Platzlimit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
-                            { label: 'Zugewiesene Plätze', value: item.allocated, icon: 'equalizer', tone: 'info' },
-                            { label: 'Verkaufte Plätze', value: item.sold, icon: 'check', tone: 'success' },
-                            { label: 'Verfügbare Plätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
+                            { label: 'Zugewiesene Sitzplätze', value: item.allocated, icon: 'equalizer', tone: 'info' },
+                            { label: 'Verkaufte Sitzplätze', value: item.sold, icon: 'check', tone: 'success' },
+                            { label: 'Verbleibende Sitzplätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
                         ].map((kpi) => `
                             <div class="kpi">
                                 <span class="kpi-icon tone-${kpi.tone}">${icon(kpi.icon)}</span>

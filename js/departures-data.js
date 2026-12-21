@@ -10,7 +10,7 @@
 
     const STATUS = {
         available: { label: 'Verfügbar', tone: 'success' },
-        limited: { label: 'Begrenzte Plätze', tone: 'warning' },
+        limited: { label: 'Begrenzte Sitzplätze', tone: 'warning' },
         soldout: { label: 'Ausverkauft', tone: 'danger' },
         closed: { label: 'Geschlossen', tone: 'muted' }
     };

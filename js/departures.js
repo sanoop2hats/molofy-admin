@@ -101,10 +101,9 @@
         return `
             <div class="day-departure-adjust">
                 <div class="form-field mb-0">
-                    <label class="form-label" for="adjust-remaining-${id}">Verbleibende Plätze</label>
+                    <label class="form-label" for="adjust-remaining-${id}">Verbleibende Sitzplätze</label>
                     <input type="number" class="form-control" id="adjust-remaining-${id}"
                         min="0" max="${maxRemaining}" step="1" value="${item.remaining}">
-                    <p class="text-muted close-refund-hint mb-0">Maximal ${maxRemaining} verbleibende Plätze (Bootkapazität: ${item.boatCapacity}, verkauft: ${item.sold}).</p>
                 </div>
                 <div class="day-departure-actions">
                     <button type="button" class="btn btn-light" data-day-action="cancel-adjust" data-id="${id}">Abbrechen</button>
@@ -124,9 +123,9 @@
                     ${badge(item.status)}
                 </div>
                 <dl class="day-departure-rows">
-                    <div><dt>Zugewiesene Plätze</dt><dd>${item.allocated}</dd></div>
-                    <div><dt>Verkaufte Plätze</dt><dd>${item.sold}</dd></div>
-                    <div><dt>Verbleibende Plätze</dt><dd>${item.remaining}</dd></div>
+                    <div><dt>Zugewiesene Sitzplätze</dt><dd>${item.allocated}</dd></div>
+                    <div><dt>Verkaufte Sitzplätze</dt><dd>${item.sold}</dd></div>
+                    <div><dt>Verbleibende Sitzplätze</dt><dd>${item.remaining}</dd></div>
                 </dl>
                 ${adjustingId === item.id ? adjustSeatsFormHtml(item) : ''}
                 ${closingId === item.id ? closeFormHtml(item) : ''}
@@ -143,7 +142,7 @@
         const firstId = escapeHtml(first.id);
         const isClosed = first.status === 'closed';
         const adjustBtn = !isClosed && adjustingId !== first.id
-            ? `<button type="button" class="btn btn-light" data-day-action="adjust" data-id="${firstId}">${icon('equalizer')}<span>Plätze anpassen</span></button>`
+            ? `<button type="button" class="btn btn-light" data-day-action="adjust" data-id="${firstId}">${icon('equalizer')}<span>Sitzplätze anpassen</span></button>`
             : '';
         const closeBtn = closingId === first.id ? '' : isClosed
             ? `<button type="button" class="btn btn-primary" data-day-action="reopen" data-id="${firstId}">${icon('check')}<span>Wieder öffnen</span></button>`
@@ -225,7 +224,7 @@
             const maxRemaining = Math.max(0, item.boatCapacity - item.sold - item.held);
             const value = Number(input?.value);
             if (!Number.isInteger(value) || value < 0 || value > maxRemaining) {
-                showToast(`Verbleibende Plätze müssen zwischen 0 und ${maxRemaining} liegen.`, 'danger');
+                showToast(`Verbleibende Sitzplätze müssen zwischen 0 und ${maxRemaining} liegen.`, 'danger');
                 return;
             }
             item.allocated = item.sold + item.held + value;
@@ -234,7 +233,7 @@
             adjustingId = null;
             renderCalendar();
             openDayModal(selectedDate);
-            showToast('Plätze aktualisiert.');
+            showToast('Sitzplätze aktualisiert.');
         } else if (action === 'close') {
             closingId = id;
             adjustingId = null;
@@ -365,7 +364,7 @@
             </div>
             <ul class="cal-legend">
                 <li><span class="dot dot--ok"></span>Verfügbar</li>
-                <li><span class="dot dot--few"></span>Begrenzte Plätze</li>
+                <li><span class="dot dot--few"></span>Begrenzte Sitzplätze</li>
                 <li><span class="dot dot--full"></span>Ausverkauft</li>
                 <li><span class="dot dot--closed"></span>Geschlossen</li>
             </ul>`;

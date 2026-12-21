@@ -296,8 +296,8 @@
                     <div class="kpi-grid departure-kpi-grid">
                         ${[
                             { label: 'Online-Platzlimit', value: item.onlineLimit, icon: 'ticket', tone: 'primary' },
-                            { label: 'Verkaufte Plätze', value: item.sold, icon: 'check', tone: 'success' },
-                            { label: 'Verbleibende Plätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
+                            { label: 'Verkaufte Sitzplätze', value: item.sold, icon: 'check', tone: 'success' },
+                            { label: 'Verbleibende Sitzplätze', value: item.remaining, icon: 'calendar', tone: 'secondary' }
                         ].map((kpi) => `
                             <div class="kpi">
                                 <span class="kpi-icon tone-${kpi.tone}">${icon(kpi.icon)}</span>
@@ -338,7 +338,7 @@
                             <div class="card-body">
                                 <dl class="detail-rows">
                                     ${[
-                                        ['Verkaufte Plätze', String(item.sold)],
+                                        ['Verkaufte Sitzplätze', String(item.sold)],
                                         ['Eingecheckte Gäste', String(item.checkedIn)],
                                         ['Noch nicht geboardet', String(stillToBoard)],
                                         ['Boarding-Fortschritt', `${boardingProgress}%`]
@@ -528,7 +528,7 @@
             `${item.experienceName} · ${dayFmt.format(new Date(`${item.date}T00:00:00`))} · ${item.time} – ${item.returnTime}`;
         document.getElementById('close-departure-modal-body').innerHTML = isClosed
             ? `
-                <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Plätze erneut buchen können.</p>
+                <p class="mb-0">Öffnen Sie diese Abfahrt wieder, damit Gäste verbleibende Sitzplätze erneut buchen können.</p>
                 ${noteField}`
             : `
                 ${item.sold > 0 ? `
